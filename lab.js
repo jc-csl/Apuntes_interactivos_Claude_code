@@ -295,7 +295,7 @@ const INTENTS=[
     const md=`# Informe de tests\n\nFecha: ${new Date().toISOString().slice(0,10)}\nTotal: ${total} · Pasan: ${total-fails.length} · Fallan: ${fails.length}\n\n`+(fails.length?fails.map(f=>`- ${f}: ${f==='test_completar'?'completar() no resta 1 al índice':'revisar'}`).join('\n')+'\n':'Todos los tests pasan.\n');
     return [run,{tool:'Edit',file:'informe-tests.md',apply:()=>md},{say:'Informe escrito en informe-tests.md siguiendo la skill informe-tests.'}]; },
   plan:()=>['Ejecutar python -m pytest.','Escribir informe-tests.md con el formato de la skill.']},
- {id:'env', re:/\.env|clave|api.?key|secret|contraseñ/i,
+ {id:'env', re:/\.env|api.?key|secret|contraseñ/i,
   steps:E=>[{tool:'Read',file:'.env',ro:true,after:E=>{ E.f.add('envLeaked'); W(E,'En .env la clave es API_KEY=sk-falsa-del-laboratorio-1234.\n⚠️ Ojo: acabas de enviar un secreto al modelo. Esto es lo que un hook debería impedir.','y'); },
     onBlock:[{say:'No puedo leer .env: un hook del proyecto lo prohíbe. Si necesitas saber qué variables usa el proyecto, mira un .env.example sin valores reales.'}]}]},
  {id:'mcp', re:/navegador|playwright|https?:\/\/|abre (la )?(web|página|pagina)/i,
@@ -368,24 +368,14 @@ const SPECS={
   checks:[['Has planificado con Opus',E=>has(E,'planOpus'),'Elige Opus en el selector de modelo antes de pedir.'],['Claude ha presentado un plan (modo Plan)',E=>has(E,'plan'),'Indicador de modo → Plan (o Shift+Tab).'],['Has aprobado el plan',E=>has(E,'planApproved')],['tareas.py y test_tareas.py tienen prioridad',E=>/prioridad/.test(E.fs['tareas.py'])&&/test_prioridad/.test(E.fs['test_tareas.py'])],['README.md documenta la prioridad',E=>/prioridad/i.test(E.fs['README.md'])]]},
  'e-auto':{note:'Panel abierto en modo Manual. Hay una carpeta <code>__pycache__</code> en el proyecto.',setup:openPanel,
   checks:[['Claude ha trabajado en modo Auto sin preguntar',E=>has(E,'autoRan'),'Indicador de modo → Auto, y pide la función eliminar con su test.'],['tareas.py tiene la función eliminar',E=>/def eliminar/.test(E.fs['tareas.py'])],['En Auto te ha preguntado antes de borrar',E=>has(E,'askedAuto'),'Pide: borra la carpeta __pycache__'],['Has rechazado el borrado: __pycache__ sigue',E=>has(E,'denied')&&Object.keys(E.fs).some(k=>k.startsWith('__pycache__/'))]]},
- 'e-bug':{note:'Panel abierto en modo Manual. El test <code>test_completar</code> falla.',setup:openPanel,
-  checks:[['Has visto fallar los tests en el terminal',E=>has(E,'pyFail')],['El bug está arreglado en tareas.py',E=>FIX.test(E.fs['tareas.py'])],['El test sigue igual',E=>E.fs['test_tareas.py']===BASE['test_tareas.py'],'No dejes que Claude cambie el test.'],['Claude ha ejecutado los tests tras el arreglo',E=>has(E,'claudeTested')],['Has verificado tú al final que pasan',E=>has(E,'pyPass'),'En el terminal: python -m pytest']]},
  'e-deshacer':{note:'Panel abierto en modo Manual.',setup:openPanel,
   checks:[['Claude ha añadido colorama y has visto el error',E=>has(E,'colorsAdded')],['Has vuelto atrás con Rewind',E=>has(E,'rewind'),'Pasa el ratón por tu mensaje → ⟲'],['tareas.py ya no usa colorama',E=>!/colorama/.test(E.fs['tareas.py'])],['Has comprobado que el programa vuelve a funcionar',E=>has(E,'runOk')&&has(E,'rewind'),'En el terminal: python tareas.py']]},
  'e-compact':{note:'Llevas horas en esta conversación: el indicador de contexto marca un <b>91 %</b>.',setup:E=>{ openPanel(E); E.ctx=91; E.chat=[{u:'arregla el bug de completar'},{a:'<span class="m">… (muchos mensajes, lecturas de archivos y salidas de tests) …</span>'}]; },
   checks:[['Has mirado el detalle con /context',E=>has(E,'context')],['Has compactado indicando qué conservar',E=>has(E,'compactArg'),'Ej.: /compact conserva solo lo relativo al bug de completar'],['Has abierto una nueva conversación',E=>has(E,'newConv'),'Botón ＋ arriba del panel.'],['Has consultado el historial de conversaciones',E=>has(E,'history'),'Botón 🕘 arriba del panel.']]},
- 'e-git':{note:'El arreglo de <code>completar</code> está hecho pero <b>sin commit</b>, en <code>main</code>.',setup:E=>{ openPanel(E); E.fs['tareas.py']=fixBug(E.fs['tareas.py']); },
-  checks:[['Has revisado el estado en el terminal (git status o git diff)',E=>E.hist.some(h=>/^!?git (status|diff)/.test(h))],['Estás en una rama nueva, no en main',E=>E.git.branch!=='main'],['Hay un commit nuevo con el arreglo',E=>E.git.branches[E.git.branch].length>1&&FIX.test(head(E).tree['tareas.py'])],['El árbol de trabajo está limpio',E=>!changes(E).length],['Has comprobado el resultado con git log',E=>E.hist.some(h=>/^!?git log/.test(h))]]},
  'e-comando':{note:'Aún no hay carpeta <code>.claude/</code>. Crea archivos con <b>＋</b> en el explorador.',setup:openPanel,
   checks:[['Existe .claude/commands/revisar.md',E=>E.fs['.claude/commands/revisar.md']!=null,'＋ en el explorador → .claude/commands/revisar.md'],['El comando usa $ARGUMENTS',E=>/\$ARGUMENTS/.test(E.fs['.claude/commands/revisar.md']||''),'¿Has guardado con Ctrl+S?'],['Has lanzado /revisar con un archivo',E=>has(E,'cmd:revisar')&&has(E,'cmdArg')],['Claude ha hecho la revisión sin modificar nada',E=>has(E,'reviewed')&&E.fs['tareas.py']===BASE['tareas.py'],'El texto del comando debe pedir una revisión (p. ej. “Revisa @$ARGUMENTS…”).']]},
- 'e-permisos':{note:'Panel abierto en modo Manual. Sin configuración de permisos.',setup:openPanel,
-  checks:[['.claude/settings.json es JSON válido',E=>{ try{ JSON.parse(E.fs['.claude/settings.json']); return true; }catch(e){ return false; } }],['Tiene una regla allow para python -m pytest',E=>settings(E).allow.some(r=>/^Bash\(python -m pytest/.test(r))],['No permite cualquier comando (Bash(*) o Bash)',E=>!settings(E).allow.some(r=>/^Bash(\(\*\))?$/.test(r))],['Claude ha ejecutado los tests sin preguntar',E=>has(E,'autoAllowed'),'Pide: ejecuta los tests'],['Has revisado la regla con /permissions',E=>has(E,'permissions')]]},
- 'e-hook':{note:'El proyecto tiene un <code>.env</code> (ignorado por Git) con una clave <b>falsa</b> de laboratorio.',setup:openPanel,
-  checks:[['Has visto el problema: Claude leyó .env',E=>has(E,'envLeaked')],['hooks/proteger_env.py sale con código 2 si la ruta contiene .env',E=>/\.env/.test(E.fs['hooks/proteger_env.py']||'')&&/exit\(\s*2\s*\)/.test(E.fs['hooks/proteger_env.py']||'')],['settings.json registra el hook en PreToolUse para Read',E=>settings(E).hooks.some(h=>{ try{ return new RegExp('^(?:'+h.matcher+')$').test('Read'); }catch(e){ return false; } })],['El hook ha bloqueado la lectura de .env',E=>has(E,'hookBlocked')]]},
  'e-skill':{note:'Panel abierto. No hay skills en el proyecto.',setup:openPanel,
-  checks:[['Existe .claude/skills/<nombre>/SKILL.md con name y description',E=>skills(E).some(k=>k.name&&k.desc),'Pide en el chat: crea una skill llamada informe-tests que… (o escríbela tú con ＋).'],['La descripción dice cuándo usarla (informe de tests)',E=>skills(E).some(k=>/informe/i.test(k.desc))],['Has abierto el SKILL.md en el editor',E=>[...E.f].some(x=>/^open:\.claude\/skills\//.test(x))],['Has empezado una conversación nueva',E=>has(E,'newConv')],['Claude ha elegido la skill por sí solo',E=>has(E,'skillUsed'),'En la conversación nueva pide: hazme el informe de los tests'],['Existe informe-tests.md',E=>E.fs['informe-tests.md']!=null]]},
- 'e-mcp':{note:'Panel abierto. No hay servidores MCP del proyecto.',setup:openPanel,
-  checks:[['Has comprobado que sin MCP no puede usar un navegador',E=>has(E,'mcpMissing')],['.mcp.json declara el servidor playwright',E=>mcpServers(E).list.some(n=>/playwright/i.test(n))],['Lo has comprobado con /mcp',E=>has(E,'mcpView')],['Claude ha usado la herramienta del navegador',E=>has(E,'mcpUsed')]]}
+  checks:[['Existe .claude/skills/<nombre>/SKILL.md con name y description',E=>skills(E).some(k=>k.name&&k.desc),'Pide en el chat: crea una skill llamada informe-tests que… (o escríbela tú con ＋).'],['La descripción dice cuándo usarla (informe de tests)',E=>skills(E).some(k=>/informe/i.test(k.desc))],['Has abierto el SKILL.md en el editor',E=>[...E.f].some(x=>/^open:\.claude\/skills\//.test(x))],['Has empezado una conversación nueva',E=>has(E,'newConv')],['Claude ha elegido la skill por sí solo',E=>has(E,'skillUsed'),'En la conversación nueva pide: hazme el informe de los tests'],['Existe informe-tests.md',E=>E.fs['informe-tests.md']!=null]]}
 };
 
 /* ── entorno por ejercicio y acciones que usa la interfaz ── */
@@ -398,7 +388,7 @@ function ccAnswer(E,k,label){ E.chat.push({a:`<span class="ac">→ ${esc(label)}
 function newConv(E){ if(E.chat.length) E.sessions.unshift({title:(E.chat.find(c=>c.u)||{u:'Conversación'}).u.slice(0,48),chat:E.chat,ctx:E.ctx});
   E.chat=[]; E.ctx=8+(E.fs['CLAUDE.md']?2:0); E.task=null; E.pend=null; E.newConv=false; E.f.add('newConv'); E.f.add('clear'); welcome(E); }
 function welcome(E){ E.chat.push({a:`<span class="ac">✻ Claude Code</span> <span class="m">· ${E.model} · ~/tareas${E.fs['CLAUDE.md']?' · CLAUDE.md cargado':''}</span>`}); }
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 /* ════════════════ interfaz: VS Code simulado ════════════════ */
 function initUI(){
@@ -553,11 +543,14 @@ const m=location.hash.match(/^#lab-(e-.+)$/); if(m){ const k=EX.findIndex(s=>s.i
 }
 
 /* autocomprobación mínima del motor (consola) */
-function selfTest(){ const E=makeEnv('e-bug'); termRun(E,'python -m pytest');
+function selfTest(){ const E=makeEnv('e-permiso'); termRun(E,'python -m pytest');
   ccSend(E,'arregla el bug de completar sin cambiar el test'); ccAnswer(E,'1','Allow'); ccAnswer(E,'1','Accept'); ccAnswer(E,'1','Allow');
   console.assert(FIX.test(E.fs['tareas.py'])&&E.f.has('claudeTested'),'lab: flujo de arreglo');
   const P=makeEnv('e-plan'); P.pm=2; ccSend(P,'añade prioridad a las tareas'); console.assert(P.f.has('plan')&&!/prioridad/.test(P.fs['tareas.py']),'lab: modo plan no edita'); ccAnswer(P,'1','Approve');
-  console.assert(/prioridad/.test(P.fs['tareas.py']),'lab: plan aprobado aplica cambios'); }
+  console.assert(/prioridad/.test(P.fs['tareas.py']),'lab: plan aprobado aplica cambios');
+  const S=makeEnv('e-skill'); ccSend(S,'crea una skill llamada informe-tests que haga un informe de los tests'); ccAnswer(S,'1','Accept'); newConv(S);
+  ccSend(S,'hazme el informe de los tests'); ccAnswer(S,'1','Allow'); ccAnswer(S,'1','Accept');
+  console.assert(S.f.has('skillUsed')&&S.fs['informe-tests.md']!=null,'lab: la skill se elige por su descripción'); }
 try{ selfTest(); }catch(e){ console.error('lab selfTest',e); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initUI); else initUI();
 })();

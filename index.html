@@ -1740,7 +1740,7 @@ EX.forEach((s,i)=>{ const n=i+1; s.dataset.n=n; const k=s.querySelector('.kicker
 (function exIndex(){ let h='', open=false, head='';
   $$('main > section').forEach(s=>{
     if(s.dataset.unit){ if(open) h+='</div>'; open=false; head=`<div class="grp"><h4>${s.dataset.unit} · ${s.dataset.title.replace(/^Unidad \d+ · /,'')}</h4>`; }
-    else if(s.classList.contains('ex')){ if(!open){ h+=head; open=true; } const lv=LV[s.dataset.level]||LV[1]; h+=`<a href="#${s.id}"><b>${s.dataset.n}</b><span>${s.dataset.title.replace(/^Ej \d+ · /,'')} <span class="pill ${lv[1]}" style="font-size:.6em">${lv[0][0].toUpperCase()}</span></span></a>`; } });
+    else if(s.classList.contains('ex')){ if(!open){ h+=head; open=true; } const lv=LV[s.dataset.level]||LV[1]; h+=`<a href="#${s.id}"><b>${s.dataset.n}</b><span>${s.dataset.title.replace(/^Ej \d+ · /,'')} <span class="pill ${lv[1]}">${lv[0][0].toUpperCase()}</span></span></a>`; } });
   if(open) h+='</div>'; $('#exIndex').innerHTML=h; })();
 
 /* ── índice lateral ── */
@@ -1844,6 +1844,7 @@ document.addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase(); if(['input','select','textarea'].includes(tag)||document.body.classList.contains('lab-on')) return;
   if(!present && (e.key==='p'||e.key==='P')){ enter(); e.preventDefault(); return; }
   if(!present) return;
+  if(e.key===' '&&e.target.closest&&e.target.closest('button,a,summary')) return; // espacio pulsa el botón con foco
   if(['ArrowRight','PageDown',' '].includes(e.key)){ show(cur+1); e.preventDefault(); }
   else if(['ArrowLeft','PageUp'].includes(e.key)){ show(cur-1); e.preventDefault(); }
   else if(e.key==='Home') show(0); else if(e.key==='End') show(pres.length-1);
