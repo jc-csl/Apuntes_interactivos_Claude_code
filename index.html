@@ -14,6 +14,7 @@
   --bg:#f3f5fa; --surface:#ffffff; --surface-2:#eef1f8; --ink:#171c2c; --muted:#596079; --line:#dbe0ec;
   --accent:#b25f25; --accent-soft:#f6e6d9; --indigo:#3c4fc4; --indigo-soft:#e5e8fb;
   --ok:#0b8763; --ok-soft:#dcf3ea; --bad:#cc3434; --bad-soft:#fbe3e3; --warn:#b77400; --warn-soft:#fbf0d9;
+  --ok-ink:#07704f; --warn-ink:#875400; --bad-ink:#b02424; --on-accent:#ffffff;
   --code-bg:#121729; --code-ink:#e3e7f5;
   --f-display:"Archivo","Segoe UI",system-ui,sans-serif; --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
   --r:12px; color-scheme:light;
@@ -22,11 +23,13 @@
   --bg:#0d111d; --surface:#151a2b; --surface-2:#1c2236; --ink:#e7eaf4; --muted:#a2a9c2; --line:#2b3250;
   --accent:#e58d52; --accent-soft:#3a2617; --indigo:#93a0ff; --indigo-soft:#232a4f;
   --ok:#3dcc9c; --ok-soft:#123327; --bad:#ff7070; --bad-soft:#3a1a1d; --warn:#f0b443; --warn-soft:#382a10;
+  --ok-ink:#3dcc9c; --warn-ink:#f0b443; --bad-ink:#ff7070; --on-accent:#151a2b;
   --code-bg:#0a0d17; --code-ink:#e3e7f5; color-scheme:dark; }}
 :root[data-theme="dark"]{
   --bg:#0d111d; --surface:#151a2b; --surface-2:#1c2236; --ink:#e7eaf4; --muted:#a2a9c2; --line:#2b3250;
   --accent:#e58d52; --accent-soft:#3a2617; --indigo:#93a0ff; --indigo-soft:#232a4f;
   --ok:#3dcc9c; --ok-soft:#123327; --bad:#ff7070; --bad-soft:#3a1a1d; --warn:#f0b443; --warn-soft:#382a10;
+  --ok-ink:#3dcc9c; --warn-ink:#f0b443; --bad-ink:#ff7070; --on-accent:#151a2b;
   --code-bg:#0a0d17; --code-ink:#e3e7f5; color-scheme:dark; }
 
 *{box-sizing:border-box}
@@ -34,7 +37,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0 0 .5em}
 h2{font-size:1.75rem;font-weight:800;letter-spacing:-.01em}
-h3{font-size:1.15rem;font-weight:700}
+h3{font-size:1.15em;font-weight:700}
 p{margin:0 0 .8em}
 a{color:var(--indigo)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
@@ -55,9 +58,10 @@ th{font-family:var(--f-display);font-weight:700;font-size:.92em;background:var(-
 .brand{font-family:var(--f-display);font-weight:800;font-size:1.02rem;white-space:nowrap;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
 .brand svg{flex:none}
 .topbar .sp{flex:1}
+.toc-btn{display:none}
 .btn{font:600 .95rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.45em .9em;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:.45em;text-decoration:none}
 .btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn.small{font-size:.85rem;padding:.3em .7em}
 .btn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr)}
@@ -89,16 +93,16 @@ main{padding:24px clamp(16px,3vw,48px) 80px;min-width:0;overflow-x:hidden}
 .card p:last-child{margin-bottom:0}
 .card.tint{background:var(--surface-2);border-color:transparent}
 .card.ok{border:2px solid var(--ok)} .card.bad{border:2px solid var(--bad)} .card.warn{border:2px solid var(--warn)} .card.ind{border:2px solid var(--indigo)} .card.cop{border:2px solid var(--accent)}
-.card .big{font:800 2rem/1 var(--f-display);color:var(--accent);display:block;margin-bottom:.2em}
-.callout{border-left:5px solid var(--indigo);background:var(--indigo-soft);border-radius:0 var(--r) var(--r) 0;padding:12px 16px;margin:.6em 0}
-.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
-.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
-.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
-.callout.copper{border-color:var(--accent);background:var(--accent-soft)}
+.card .big{font:800 2em/1 var(--f-display);color:var(--accent);display:block;margin-bottom:.2em}
+.callout{--c:var(--indigo);--s:var(--indigo-soft);background:var(--s);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-radius:var(--r);padding:12px 16px;margin:.6em 0}
+.callout.warn{--c:var(--warn);--s:var(--warn-soft)}
+.callout.bad{--c:var(--bad);--s:var(--bad-soft)}
+.callout.ok{--c:var(--ok);--s:var(--ok-soft)}
+.callout.copper{--c:var(--accent);--s:var(--accent-soft)}
 .callout b:first-child{font-family:var(--f-display)}
 .callout p:last-child{margin-bottom:0}
-.pill{display:inline-block;padding:.08em .6em;border-radius:999px;font:700 .72rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
-.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.ind{background:var(--indigo-soft);color:var(--indigo)}
+.pill{display:inline-block;padding:.08em .6em;border-radius:999px;font:700 .72em var(--f-display);letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
+.pill.ok{background:var(--ok-soft);color:var(--ok-ink)} .pill.bad{background:var(--bad-soft);color:var(--bad-ink)} .pill.warn{background:var(--warn-soft);color:var(--warn-ink)} .pill.ind{background:var(--indigo-soft);color:var(--indigo)}
 .unit-cover{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,4vw,48px);align-items:center;background:linear-gradient(135deg,var(--surface) 55%,var(--accent-soft))}
 .unit-cover .num{font:800 clamp(5rem,12vw,9rem)/0.9 var(--f-display);color:var(--accent);letter-spacing:-.04em}
 .unit-cover h2{font-size:clamp(1.9rem,3.6vw,2.8rem)}
@@ -113,7 +117,7 @@ details[open] summary{margin-bottom:.4em}
 .ex .goal{margin:0;padding-left:1.25em}
 .ex .goal li{margin:.25em 0}
 .cmds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:.6em}
-.cmds>span{font:700 .75rem var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.cmds>span{font:700 .75em var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .cmds code{background:var(--indigo-soft);color:var(--indigo);font-weight:600}
 details.sol{border:2px solid var(--ok-soft);background:var(--surface);padding:.6em 1em;margin-top:1em}
 details.sol>summary{color:var(--ok);font-family:var(--f-display);font-size:1rem;list-style:none;display:flex;align-items:center;gap:.5em}
@@ -136,7 +140,7 @@ pre.txt .c{color:var(--muted)}
 .codewrap{position:relative}
 .codewrap .copy{position:absolute;top:8px;right:8px;z-index:2;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:.4em 0}
-.tabs button{font:600 .88rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:.3em .8em;border-radius:8px;cursor:pointer}
+.tabs button{font:600 .88em var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:.3em .8em;border-radius:8px;cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 
 /* bucle agéntico */
@@ -145,10 +149,10 @@ pre.txt .c{color:var(--muted)}
 .loop .card[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 .loop .card b{font-family:var(--f-display);display:block}
 .loop .card small{color:var(--muted)}
-.loop .card::before{counter-increment:lp;content:counter(lp);font:800 1.6rem var(--f-display);color:var(--accent);display:block}
-.ctxbar{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line);font:600 .75rem var(--f-mono)}
+.loop .card::before{counter-increment:lp;content:counter(lp);font:800 1.6em var(--f-display);color:var(--accent);display:block}
+.ctxbar{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line);font:600 .8em var(--f-mono)}
 .ctxbar span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}
-.tree{font:500 .86rem/1.6 var(--f-mono);background:var(--surface-2);border-radius:var(--r);padding:12px 16px;white-space:pre;overflow-x:auto}
+.tree{font:500 .86em/1.6 var(--f-mono);background:var(--surface-2);border-radius:var(--r);padding:12px 16px;white-space:pre;overflow-x:auto}
 .tree b{color:var(--accent)} .tree i{color:var(--muted);font-style:normal}
 
 /* portada */
@@ -158,7 +162,7 @@ pre.txt .c{color:var(--muted)}
 .hero .meta{font-size:.95rem;color:#aab0d6;margin-top:1.2em}
 .hero .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.4em}
 .hero .btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
-.hero .btn.primary{background:var(--accent);border-color:var(--accent)}
+.hero .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .hero canvas{position:absolute;right:-20px;top:0;width:min(520px,58%);height:auto;opacity:.55;pointer-events:none}
 .hero .inner{position:relative;z-index:1}
 .logos-main{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:1.4em}
@@ -167,21 +171,40 @@ pre.txt .c{color:var(--muted)}
 .ia-decl{display:flex;align-items:center;gap:14px;font-size:.85rem;line-height:1.4;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);max-width:1180px;margin:0 auto 22px}
 .ia-decl img{height:58px;width:auto;flex:none}
 .hero .ia-decl{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#d5d9ee;margin:1.2em 0 0;max-width:720px}
-.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-top:6px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:12px;margin-top:6px}
 .units a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--surface)}
 .units a:hover{border-color:var(--accent)}
-.units b{display:block;font:800 1.6rem var(--f-display);color:var(--accent)}
+.units b{display:block;font:800 1.6em var(--f-display);color:var(--accent)}
 .units span{font-weight:700;font-family:var(--f-display)}
-.units small{display:block;color:var(--muted);margin-top:.2em}
-.exindex{columns:3 260px;column-gap:22px;font-size:.93rem}
-.exindex .grp{break-inside:avoid;margin-bottom:14px}
-.exindex h4{font:700 .82rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 .3em}
-.exindex a{display:flex;gap:.5em;text-decoration:none;color:var(--ink);padding:1px 0;line-height:1.35}
+.units small{display:block;color:var(--muted);margin-top:.2em;font-size:.92em}
+.exindex{columns:3 16em;column-gap:1.6em;font-size:1.1em}
+.exindex .grp{break-inside:avoid;margin-bottom:1em}
+.exindex h4{font:700 .85em var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 .3em}
+.exindex a{display:flex;gap:.5em;text-decoration:none;color:var(--ink);padding:.15em 0;line-height:1.4}
 .exindex a b{color:var(--muted);min-width:1.8em;text-align:right;font-variant-numeric:tabular-nums}
 .exindex a:hover{color:var(--accent)}
 
+/* esquemas: flujo con flechas, viñetas, chips, escala */
+.flow{display:flex;gap:30px;margin:.3em 0}
+.flow>div{flex:1 1 0;min-width:0;border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--surface);position:relative;text-align:center}
+.flow>div:not(:last-child)::after{content:"→";position:absolute;right:-26px;top:50%;transform:translateY(-50%);font:800 1.4em var(--f-display);color:var(--accent)}
+.flow>.ind{border-color:var(--indigo)} .flow>.cop{border-color:var(--accent)} .flow>.ok{border-color:var(--ok)} .flow>.warn{border-color:var(--warn)} .flow>.bad{border-color:var(--bad);background:var(--bad-soft)}
+.flow b{display:block;font-family:var(--f-display)}
+.flow small{display:block;color:var(--muted);font-size:.88em;margin-top:.15em}
+.flow .ico{display:block;font:800 1.5em/1.1 var(--f-display);color:var(--accent);margin-bottom:.15em}
+.flow.col{flex-direction:column;gap:26px}
+.flow.col>div:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-27px;transform:translateX(-50%)}
+ul.dots{list-style:none;padding:0;margin:0;display:grid;gap:.4em}
+ul.dots li{padding-left:1.1em;position:relative}
+ul.dots li::before{content:"";position:absolute;left:0;top:.6em;width:.45em;height:.45em;border-radius:50%;background:var(--accent)}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.1em;max-width:62ch}
+.hero .chips span{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:999px;padding:.25em .8em;font-size:.95rem}
+.scale{display:flex;justify-content:space-between;margin:.5em 0 14px;padding-top:.4em;border-top:3px solid;border-image:linear-gradient(90deg,var(--indigo),var(--warn)) 1;font:700 .8em var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scale span:last-child::after{content:" →"} .scale span:first-child::before{content:"← "}
+@media (max-width:700px){ .flow{flex-direction:column;gap:26px} .flow>div:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-27px;transform:translateX(-50%)} }
+
 /* glosario */
-.gl-search{font:500 1rem var(--f-body);padding:.6em .9em;border:1px solid var(--line);border-radius:999px;width:min(420px,100%);background:var(--surface);color:var(--ink)}
+.gl-search{font:500 1em var(--f-body);padding:.6em .9em;border:1px solid var(--line);border-radius:999px;width:min(420px,100%);background:var(--surface);color:var(--ink)}
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:12px}
 .gl .card b{font-family:var(--f-display)}
 .gl .try{margin:.5em 0 0;font-size:.9em;background:var(--surface-2);border-radius:8px;padding:.35em .6em}
@@ -192,14 +215,14 @@ footer.footer{max-width:1180px;margin:10px auto 0;color:var(--muted);font-size:.
 /* taller: pasos, checklist y maqueta del resultado */
 ol.steps{counter-reset:st;list-style:none;padding:0;margin:0;display:grid;gap:8px}
 ol.steps>li{counter-increment:st;position:relative;padding:8px 12px 8px 3em;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-ol.steps>li::before{content:counter(st);position:absolute;left:.7em;top:.35em;font:800 1.35rem var(--f-display);color:var(--accent)}
+ol.steps>li::before{content:counter(st);position:absolute;left:.7em;top:.35em;font:800 1.35em var(--f-display);color:var(--accent)}
 ul.check{list-style:none;padding-left:0}
 ul.check li::before{content:"☐ ";color:var(--ok);font-weight:700}
 .codewrap.light .copy{background:var(--surface);color:var(--ink);border-color:var(--line)}
-.demo{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;padding:16px;border-radius:18px;background:radial-gradient(500px 220px at 90% 0%,rgba(229,141,82,.45),transparent 60%),linear-gradient(150deg,#0f1530,#24194a);color:#eef0fa;font-size:.88rem}
+.demo{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;padding:16px;border-radius:18px;background:radial-gradient(500px 220px at 90% 0%,rgba(229,141,82,.45),transparent 60%),linear-gradient(150deg,#0f1530,#24194a);color:#eef0fa;font-size:.88em}
 .demo-form{display:grid;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px}
-.demo-t{font:800 1.05rem var(--f-display)}
-.demo label{display:grid;gap:3px;font-weight:600;color:#c7cbe4;font-size:.8rem}
+.demo-t{font:800 1.05em var(--f-display)}
+.demo label{display:grid;gap:3px;font-weight:600;color:#c7cbe4;font-size:.9em}
 .demo-in{background:#0a0d17;border:1px solid #3a4260;border-radius:8px;padding:5px 8px;color:#fff;font-weight:400}
 .demo-in.ok{border-color:#3dcc9c}
 .demo-chips{display:flex;gap:5px;flex-wrap:wrap}
@@ -209,11 +232,11 @@ ul.check li::before{content:"☐ ";color:var(--ok);font-weight:700}
 .demo-range i{display:block;height:100%;background:linear-gradient(90deg,#93a0ff,#e58d52)}
 .demo-btn{justify-self:start;background:#e58d52;color:#151a2b;font-weight:800;border-radius:999px;padding:5px 14px}
 .demo-card{display:grid;justify-items:center;align-content:center;gap:6px;text-align:center;border-radius:16px;padding:16px 12px;background:linear-gradient(160deg,#fff,#f6e6d9);color:#171c2c;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:rotate(2deg)}
-.demo-av{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#3c4fc4,#e58d52);color:#fff;font:800 1.2rem var(--f-display)}
-.demo-card b{font:800 1.1rem var(--f-display)}
+.demo-av{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#3c4fc4,#e58d52);color:#fff;font:800 1.2em var(--f-display)}
+.demo-card b{font:800 1.1em var(--f-display)}
 .demo-card small{color:#596079}
 .demo-qr{width:54px;height:54px;background:repeating-conic-gradient(#171c2c 0 25%,#fff 0 50%) 0 0/12px 12px;border:3px solid #171c2c;border-radius:4px}
-.demo-card em{font:700 .66rem var(--f-display);letter-spacing:.12em;color:#b25f25;font-style:normal}
+.demo-card em{font:700 .75em var(--f-display);letter-spacing:.12em;color:#8a4415;font-style:normal}
 @media (max-width:520px){ .demo{grid-template-columns:1fr} }
 
 @media print{ .topbar,.sidebar,.pres-ui,.btn{display:none!important} .layout{display:block} .slide{break-inside:avoid;border:none} body{background:#fff} details{display:block} details>*{display:block} }
@@ -231,7 +254,26 @@ body.present .slide.active>*{width:100%;max-width:1500px;margin-left:auto;margin
 body.present .slide.unit-cover.active{display:grid;align-content:center}
 body.present .slide.active h2{font-size:2em}
 body.present pre{font-size:.8em}
-body.present .hero.active h1{font-size:clamp(2.6rem,5.5vw,5rem)}
+body.present th,body.present td{padding:.32em .7em}
+body.present .hero.active h1{max-width:none}
+body.present .hero .ia-decl{font-size:.6em}
+body.present .hero.active canvas{display:none}
+body.present .hero .web-online{font-size:.75em!important}
+body.present .unit-cover h2{font-size:2.6em}
+body.present .unit-cover .num{font-size:7em}
+body.present .card h3{font-size:1.2em}
+body.present .hero .btns{display:none}
+body.present #glosario.active{justify-content:flex-start}
+body.present #glosario.active>.gl{flex:1 1 auto;min-height:0;overflow:auto;align-content:start;padding-bottom:8px}
+body.present .hero.active{text-align:center}
+body.present .hero.active .inner{display:flex;flex-direction:column;align-items:center}
+body.present .hero.active h1{font-size:3.3em;max-width:none}
+body.present .hero.active .sub{font-size:1.45em;max-width:none}
+body.present .hero.active .chips{justify-content:center;max-width:none}
+body.present .hero.active .chips span{font-size:.9em}
+body.present .hero.active .meta{font-size:.8em}
+body.present .hero.active .ia-decl{text-align:left}
+body.present .hero.active canvas{right:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,80vh);opacity:.18}
 body.present .pres-ui{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;align-items:center;gap:10px;padding:8px 14px;background:color-mix(in srgb,var(--bg) 85%,transparent);border-top:1px solid var(--line)}
 .pres-ui .prog{flex:1;height:5px;background:var(--surface-2);border-radius:5px;overflow:hidden}
 .pres-ui .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
@@ -250,7 +292,7 @@ body.lab-on{overflow:hidden}
 .lab-ex .cols,.lab-ex .cols.wide-l,.lab-ex .cols.wide-r{grid-template-columns:1fr}
 .lab-ex h2{font-size:1.45rem}
 .lab-tw{display:flex;flex-direction:column;min-height:0;padding:12px;gap:8px;position:relative}
-.lab-note{font-size:.92rem;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px}
+.lab-note{font-size:.92rem;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:8px;padding:8px 12px}
 .lab-note:empty{display:none}
 .lab-term{flex:1;min-height:0;overflow:auto;background:var(--code-bg);color:var(--code-ink);border-radius:12px 12px 0 0;padding:12px 14px;font:400 .84rem/1.5 var(--f-mono);cursor:text}
 #labOut{white-space:pre-wrap;word-break:break-word}
@@ -279,16 +321,16 @@ body.lab-on{overflow:hidden}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* esquema del panel (diapositiva 2.2) */
-.vsmock{border:2px solid var(--line);border-radius:14px;overflow:hidden;font:400 .86rem var(--f-body);background:var(--surface)}
+.vsmock{border:2px solid var(--line);border-radius:14px;overflow:hidden;font:400 .86em var(--f-body);background:var(--surface)}
 .vsmock .vm-h{display:flex;justify-content:space-between;padding:8px 12px;background:var(--surface-2);font-family:var(--f-display)}
 .vsmock .vm-log{padding:10px 12px;display:grid;gap:8px;min-height:120px}
 .vsmock .vm-u{justify-self:end;background:var(--indigo-soft);border-radius:10px;padding:6px 10px}
-.vsmock .vm-a{font-family:var(--f-mono);font-size:.8rem}
+.vsmock .vm-a{font-family:var(--f-mono);font-size:.9em}
 .vsmock .vm-box{border-top:1px solid var(--line);padding:8px 12px;display:grid;gap:6px}
-.vsmock .vm-sel{font-size:.78rem;color:var(--muted)}
+.vsmock .vm-sel{font-size:.9em;color:var(--muted)}
 .vsmock .vm-in{border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--muted)} .vsmock .vm-in i{font-size:.8em}
-.vsmock .vm-f{display:flex;gap:12px;font:600 .78rem var(--f-mono);color:var(--muted)} .vsmock .vm-f span:last-child{margin-left:auto}
-.vm-n{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--accent);color:#fff;font:700 .7rem var(--f-display);margin-right:3px;vertical-align:middle}
+.vsmock .vm-f{display:flex;gap:12px;font:600 .9em var(--f-mono);color:var(--muted)} .vsmock .vm-f span:last-child{margin-left:auto}
+.vm-n{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--accent);color:var(--on-accent);font:700 .75em var(--f-display);margin-right:3px;vertical-align:middle}
 
 /* ── laboratorio: VS Code simulado ── */
 .lab-body{grid-template-columns:minmax(260px,.62fr) minmax(0,2fr)}
@@ -347,6 +389,8 @@ body.lab-on{overflow:hidden}
   .lab-top{flex-wrap:wrap}
   .layout{grid-template-columns:1fr}
   .sidebar{display:none}
+  .toc-btn{display:inline-flex}
+  .sidebar.open{display:block;position:fixed;top:57px;left:0;bottom:0;height:auto;width:min(320px,86vw);z-index:40;background:var(--bg);box-shadow:0 16px 40px rgba(0,0,0,.28)}
   .cols,.cols.wide-l,.cols.wide-r{grid-template-columns:1fr}
   .cols4,.loop{grid-template-columns:repeat(2,1fr)}
   .cols3{grid-template-columns:1fr 1fr}
@@ -358,6 +402,7 @@ body.lab-on{overflow:hidden}
 </head>
 <body>
 <header class="topbar">
+  <button class="btn toc-btn" id="tocBtn" type="button" aria-controls="toc" aria-expanded="false" title="Índice">☰ <span class="hide-s">Índice</span></button>
   <a class="brand" href="#inicio"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="var(--accent)"/><path d="M7 9l4 4-4 4M13 18h6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Claude Code · Apuntes</a>
   <span class="sp"></span>
   <button class="btn" id="solBtn" type="button" aria-pressed="false" title="Abrir o cerrar todas las soluciones">✓ <span class="hide-s">Soluciones</span></button>
@@ -374,10 +419,14 @@ body.lab-on{overflow:hidden}
   <canvas id="heroCanvas" width="520" height="520" aria-hidden="true"></canvas>
   <div class="inner">
     <p class="meta" style="margin:0 0 .6em">Formación inicial · Programar con un agente de IA</p>
-    <h1>Claude Code en Visual Studio Code: apuntes prácticos</h1>
-    <p class="sub">Para quien ya ha usado un chat de IA pero nunca ha trabajado con un <b>agente</b> que lee, edita y ejecuta en su proyecto. Cómo preparar el entorno, elegir plan y modelo, arrancar un proyecto nuevo desde cero (taller guiado: una web con un formulario), trabajar con los modos, ahorrar tokens, los comandos slash y cómo encontrar las skills y plugins que merecen la pena. Los ejercicios se practican en un <b>laboratorio</b> con un VS Code simulado, sin cuenta y sin gastar nada.</p>
+    <h1>Claude Code en Visual Studio Code</h1>
+    <p class="sub">Del chat de IA a un <b>agente</b> que lee, edita y ejecuta en tu proyecto.</p>
+    <div class="chips">
+      <span>Entorno: VS Code + Git + GitHub</span><span>Taller: una web desde cero</span><span>Modos, modelo y esfuerzo</span>
+      <span>Ahorro de tokens</span><span>Comandos slash</span><span>Skills, hooks y MCP</span><span>🧪 Laboratorio sin cuenta</span>
+    </div>
     <div class="btns">
-      <a class="btn primary" href="#como">Empezar</a>
+      <a class="btn primary" href="#u0">Empezar</a>
       <button class="btn" type="button" data-present>▶ Presentar desde aquí</button>
       <a class="btn" href="#u2">Ir al taller</a>
       <a class="btn" href="#s5-1">Comandos slash</a>
@@ -400,7 +449,7 @@ body.lab-on{overflow:hidden}
     <a href="#u2"><b>2</b><span>Taller: proyecto nuevo</span><small>De un repositorio vacío a una web publicada</small></a>
     <a href="#u3"><b>3</b><span>Trabajar con Claude</span><small>Modos, modelo, esfuerzo, pedir bien, deshacer</small></a>
     <a href="#u4"><b>4</b><span>Contexto y tokens</span><small>Sesiones, /compact, /clear, ahorro</small></a>
-    <a href="#u5"><b>5</b><span>Comandos slash</span><small>Los esenciales, los útiles y los atajos</small></a>
+    <a href="#u5"><b>5</b><span>Comandos slash</span><small>Los esenciales y los de revisión</small></a>
     <a href="#u6"><b>6</b><span>Personalizar</span><small>CLAUDE.md, skills, hooks, MCP, plugins recomendados</small></a>
     <a href="#u7"><b>7</b><span>La terminal (CLI)</span><small>Instalar y usar <code>claude</code></small></a>
     <a href="#u8"><b>8</b><span>Referencia</span><small>Flujo de trabajo, glosario</small></a>
@@ -415,108 +464,79 @@ body.lab-on{overflow:hidden}
   <div class="exindex" id="exIndex"></div>
 </section>
 
-<section class="slide" id="como" data-title="Cómo usar estos apuntes">
-  <span class="kicker">Antes de empezar</span>
-  <h2>Cómo usar estos apuntes</h2>
-  <div class="cols wide-l">
-    <div class="prose">
-      <p>Hay dos tipos de práctica:</p>
-      <ol>
-        <li><b>El taller (unidad 2)</b>: creas un proyecto <b>real</b> con Claude Code, desde el repositorio vacío hasta la web publicada. Necesitas cuenta de GitHub y un plan de Claude con Claude Code.</li>
-        <li><b>Los ejercicios 🧪</b>: practicas la interfaz en un <b>VS Code simulado</b> sobre un mini-proyecto de ejemplo en Python (un gestor de tareas). No necesitas cuenta. Cada uno tiene situación, tareas, botón <b>Comprobar</b> y solución desplegable.</li>
-      </ol>
-      <h3>Cómo leer los bloques de código</h3>
-      <pre class="sh"><code># [clic] icono ✻ de la barra de estado      (acción en la interfaz)
-> explica qué hace @index.html              # lo escribes en el panel de Claude
-git clone https://github.com/…             # en el terminal de VS Code (Ctrl+ñ)
-│ ● Read index.html
-│ (lo que responde: el botón Copiar no lo copia)</code></pre>
-      <p style="font-size:.92em;color:var(--muted)">La extensión está en inglés y cambia entre versiones: los textos de botones son aproximados. Escribe <code>/</code> en el panel para ver los comandos de tu versión.</p>
-    </div>
-    <div class="stack">
-      <div class="callout copper"><b>Laboratorio ≠ Claude real.</b> En el laboratorio las respuestas son de guion. Con Claude de verdad cambian cada vez: <b>lee siempre lo que propone antes de aceptar</b>.</div>
-      <div class="callout bad"><b>⚠️ Cuidado.</b> Claude edita archivos y ejecuta comandos <b>en tu equipo</b>. Las marcas ⚠️ señalan pasos que pueden borrar trabajo o exponer datos.</div>
-      <div class="callout"><b>Datos que caducan.</b> Modelos, precios y comandos cambian a menudo. Aquí están revisados en noviembre de 2026 con la documentación oficial (<a href="https://code.claude.com/docs/es/overview">code.claude.com/docs</a>).</div>
-    </div>
-  </div>
-</section>
-
 <!-- ═════════════════════════════ UNIDAD 0 ═════════════════════════════ -->
 <section class="slide unit-cover" id="u0" data-title="Unidad 0 · Del chat al agente" data-unit="0">
   <div class="num">00</div>
   <div>
     <span class="kicker">Unidad 0</span>
     <h2>Del chat al agente</h2>
-    <p class="lead">En un chat, la IA te <b>contesta</b> y tú copias, pegas y pruebas. Con Claude Code la IA <b>hace</b>: lee tu proyecto, edita archivos, ejecuta comandos y comprueba el resultado. Eso cambia cómo se trabaja y qué hay que vigilar.</p>
-    <ul><li>Chat vs. agente: el bucle agéntico y las herramientas</li><li>Dónde se usa Claude</li><li>Qué plan y qué modelo elegir</li><li>Usarlo con cabeza</li></ul>
+    <p class="lead">En un chat la IA <b>contesta</b>. Con Claude Code la IA <b>hace</b>: lee, edita, ejecuta y comprueba.</p>
+    <ul><li>Chat vs. agente</li><li>Dónde se usa Claude</li><li>Qué plan y qué modelo elegir</li><li>Usarlo con cabeza</li></ul>
   </div>
 </section>
 
 <section class="slide" id="s0-1" data-title="Chat vs. agente">
   <span class="kicker">0.1</span>
-  <h2>Del chat al agente: el bucle agéntico</h2>
+  <h2>Del chat al agente</h2>
   <div class="cols">
-    <div class="prose">
-      <p>Un <b>agente</b> es un modelo de lenguaje que puede usar <b>herramientas</b> en bucle: pide leer un archivo, recibe el contenido, decide el siguiente paso, edita, ejecuta los tests… hasta terminar. Pulsa cada fase para ver un ejemplo.</p>
-      <div class="tw"><table>
-        <tr><th>Herramienta</th><th>Qué hace</th><th>¿Pide permiso?</th></tr>
-        <tr><td><code>Read</code> · <code>Glob</code> · <code>Grep</code></td><td>Leer y buscar en archivos</td><td><span class="pill ok">no</span></td></tr>
-        <tr><td><code>Edit</code> · <code>Write</code></td><td>Modificar o crear archivos</td><td><span class="pill warn">según modo</span></td></tr>
-        <tr><td><code>Bash</code></td><td>Ejecutar comandos (tests, git, instalar…)</td><td><span class="pill warn">sí</span> salvo solo lectura</td></tr>
-        <tr><td><code>WebSearch</code> · <code>WebFetch</code></td><td>Buscar o leer en internet</td><td><span class="pill warn">sí</span></td></tr>
-        <tr><td>Subagentes · <code>mcp__…</code></td><td>Delegar subtareas · herramientas externas</td><td>sus acciones sí</td></tr>
-      </table></div>
+    <div class="stack">
+      <div class="cols">
+        <div class="card ind"><h3>💬 Chat</h3><ul class="dots"><li>Te <b>contesta</b></li><li>Tú copias y pegas</li><li>Tú pruebas</li></ul></div>
+        <div class="card cop"><h3>🤖 Agente</h3><ul class="dots"><li><b>Hace</b> la tarea</li><li>Lee y edita tus archivos</li><li>Ejecuta y comprueba</li></ul></div>
+      </div>
+      <div class="callout"><b>Tú das permiso.</b> Leer es libre. Editar y ejecutar, según el modo (unidad 3).</div>
     </div>
     <div class="stack">
+      <p style="margin:0">Le pides: <b>«añade un botón Borrar al formulario»</b>. Pulsa cada fase:</p>
       <div class="loop" id="loop">
-        <button type="button" class="card" aria-pressed="true" data-i="0"><b>Recoger contexto</b><small>lee archivos, busca</small></button>
-        <button type="button" class="card" aria-pressed="false" data-i="1"><b>Planificar</b><small>decide qué hacer</small></button>
-        <button type="button" class="card" aria-pressed="false" data-i="2"><b>Actuar</b><small>edita, ejecuta</small></button>
-        <button type="button" class="card" aria-pressed="false" data-i="3"><b>Verificar</b><small>tests, salida</small></button>
+        <button type="button" class="card" aria-pressed="true" data-i="0"><b>Leer</b><small>mira tus archivos</small></button>
+        <button type="button" class="card" aria-pressed="false" data-i="1"><b>Planificar</b><small>decide los pasos</small></button>
+        <button type="button" class="card" aria-pressed="false" data-i="2"><b>Actuar</b><small>edita el código</small></button>
+        <button type="button" class="card" aria-pressed="false" data-i="3"><b>Comprobar</b><small>prueba el resultado</small></button>
       </div>
       <pre class="txt" id="loopTxt" aria-live="polite"></pre>
-      <div class="callout"><b>Idea clave.</b> El modelo no “ve” tu disco: Claude Code (el programa) ejecuta las herramientas en tu equipo y le devuelve el resultado. Por eso <b>tú das permiso</b> y decides cuánta autonomía tiene.</div>
     </div>
   </div>
 </section>
 
 <section class="slide" id="s0-2" data-title="Dónde se usa Claude">
   <span class="kicker">0.2</span>
-  <h2>Dónde se usa Claude: una cuenta, varias puertas</h2>
-  <p class="lead">Con la misma suscripción puedes usar todas a la vez, en distintos dispositivos. Para programar, en este curso usamos la extensión de VS Code.</p>
-  <div class="cols3">
-    <div class="card ind"><h3>Chat web · <a href="https://claude.ai">claude.ai</a></h3><p>En el navegador, desde cualquier sitio. Preguntas rápidas, documentos sueltos, redactar. <b>No ve tus archivos</b> salvo los que subas.</p></div>
-    <div class="card ind"><h3>App de escritorio</h3><p>Windows y Mac. Como la web pero integrada en el sistema (atajos globales). Tiene además una pestaña <b>Code</b> con Claude Code.</p></div>
-    <div class="card cop"><h3>Extensión de VS Code ★</h3><p>Panel de chat dentro del editor: ve tu proyecto, te enseña los cambios como <b>diffs</b> que aceptas o rechazas, y elige modo y modelo con un clic.</p></div>
-    <div class="card cop"><h3>Terminal (CLI)</h3><p>El comando <code>claude</code>. El mismo agente con teclado: imprescindible en servidores por SSH y para automatizar (unidad 7).</p></div>
-    <div class="card ok"><h3>En local o en la nube</h3><p>Tu proyecto puede estar en tu ordenador o en un <b>GitHub Codespace</b> (un VS Code con Linux en la nube). Lo vemos en la unidad 1.</p></div>
-    <div class="card warn"><h3>Lo que comparten</h3><p>Extensión, terminal y escritorio en un mismo equipo usan la misma configuración (<code>~/.claude/</code>), permisos, plugins e historial.</p></div>
+  <h2>Una cuenta, varias puertas</h2>
+  <div class="cols4">
+    <div class="card ind"><h3>🌐 Chat web</h3><ul class="dots"><li><a href="https://claude.ai">claude.ai</a></li><li>Preguntas y documentos</li><li><b>No ve tu proyecto</b></li></ul></div>
+    <div class="card ind"><h3>🖥️ App de escritorio</h3><ul class="dots"><li>Windows y Mac</li><li>Como la web, integrada en el sistema</li></ul></div>
+    <div class="card cop"><h3>★ Extensión VS Code</h3><ul class="dots"><li>Ve tu proyecto</li><li>Cambios como <b>diffs</b></li><li><b>La usamos en el curso</b></li></ul></div>
+    <div class="card cop"><h3>⌨️ Terminal (CLI)</h3><ul class="dots"><li>Comando <code>claude</code></li><li>Servidores y scripts</li></ul></div>
+  </div>
+  <div class="cols" style="margin-top:14px">
+    <div class="callout ok"><b>Todas a la vez</b> con la misma suscripción y en varios dispositivos.</div>
+    <div class="callout"><b>Local o en la nube:</b> tu proyecto en tu PC o en un GitHub Codespace (unidad 1).</div>
   </div>
 </section>
 
 <section class="slide" id="s0-3" data-title="Qué plan y qué modelo">
   <span class="kicker">0.3</span>
   <h2>Qué plan y qué modelo elegir</h2>
-  <div class="cols wide-r">
+  <div class="cols">
     <div class="stack">
       <div class="tw"><table>
-        <tr><th>Tu situación</th><th>Recomendación</th></tr>
-        <tr><td><b>Sin plan de pago</b> (Free)</td><td>El plan gratuito <b>no incluye Claude Code</b>. Usa el chat para aprender y preguntar; para programar con el agente necesitas como mínimo <b>Pro</b>, o una cuenta de la <a href="https://platform.claude.com">Console</a> pagando por uso.</td></tr>
-        <tr><td><b>Pro</b></td><td>Incluye Claude Code con límites de uso. Trabaja a diario con <b>Sonnet 5.5</b> y cambia a <b>Opus 5.5</b> para planificar o atascos difíciles: Opus agota antes el límite.</td></tr>
-        <tr><td><b>Max · Team · Enterprise</b></td><td><b>Opus 5.5</b> como modelo por defecto. Sonnet o Haiku para tareas mecánicas si quieres estirar el límite.</td></tr>
-        <tr><td>Pago por uso (API)</td><td>Pagas cada token: vigila <code>/usage</code> y empieza con Sonnet 5.5.</td></tr>
+        <tr><th>Plan</th><th>Claude Code</th><th>Modelo del día a día</th></tr>
+        <tr><td><b>Free</b></td><td><span class="pill bad">no incluido</span></td><td>Solo chat</td></tr>
+        <tr><td><b>Pro</b></td><td><span class="pill ok">sí</span> con límites</td><td>Sonnet 5.5 · Opus para planificar</td></tr>
+        <tr><td><b>Max · Team · Enterprise</b></td><td><span class="pill ok">sí</span></td><td>Opus 5.5</td></tr>
+        <tr><td><b>API</b> (pago por uso)</td><td><span class="pill warn">por token</span></td><td>Sonnet 5.5</td></tr>
       </table></div>
-      <p style="font-size:.9em;color:var(--muted)">Comprueba tu plan y sus límites en <a href="https://claude.com/pricing">claude.com/pricing</a>. Dentro de Claude Code, <code>/usage</code> muestra cuánto llevas gastado del límite.</p>
+      <p style="font-size:.9em;color:var(--muted);margin:0">Precios y límites: <a href="https://claude.com/pricing">claude.com/pricing</a> · lo gastado: <code>/usage</code></p>
     </div>
     <div class="stack">
-      <div class="tw"><table>
-        <tr><th>Modelo</th><th>Para qué</th><th>API · $ por millón de tokens (entrada / salida)</th></tr>
-        <tr><td><b>Opus 5.5</b></td><td>El más capaz de uso general: planificar, diseñar, bugs difíciles, tareas largas</td><td>4 / 20</td></tr>
-        <tr><td><b>Sonnet 5.5</b></td><td>Equilibrio: el día a día de programar</td><td>2 / 10</td></tr>
-        <tr><td><b>Haiku 5.5</b></td><td>Rápido y barato: cambios pequeños y mecánicos</td><td>0,10 / 0,50</td></tr>
-      </table></div>
-      <div class="callout copper"><b>Opus cuesta el doble por token que Sonnet</b> (no 5 veces). En tareas difíciles suele acertar antes y necesitar menos rondas de corrección, así que la diferencia en el <b>coste por tarea terminada</b> es menor. En una suscripción no pagas por token, pero Opus consume más límite.</div>
-      <div class="callout"><b>Esfuerzo (effort).</b> <code>low</code> · <code>medium</code> · <code>high</code> · <code>xhigh</code> · <code>max</code>: más esfuerzo = más razonamiento previo, mejores resultados en lo difícil, más lento y más tokens. Para empezar: <b>medium</b> o <b>high</b>.</div>
+      <div class="cols3">
+        <div class="card cop"><h3>Opus 5.5</h3><p>Planificar, bugs difíciles.</p><b>4 / 20 $</b></div>
+        <div class="card ind"><h3>Sonnet 5.5</h3><p>Equilibrio. El día a día.</p><b>2 / 10 $</b></div>
+        <div class="card ok"><h3>Haiku 5.5</h3><p>Rápido y barato. Cambios mecánicos.</p><b>0,10 / 0,50 $</b></div>
+      </div>
+      <p style="font-size:.9em;color:var(--muted);margin:0">API: $ por millón de tokens (entrada / salida).</p>
+      <div class="callout copper"><b>Opus: el doble por token</b>, pero suele necesitar menos rondas de corrección.</div>
+      <div class="callout"><b>Por encima de Opus:</b> <b>Fable 5.2</b>, el más capaz (8 / 40 $), y <b>Mythos 5.2</b>, igual pero solo para organizaciones verificadas. Más caros y lentos: para lo más difícil. Si tu plan los incluye, aparecen en <code>/model</code>.</div>
     </div>
   </div>
 </section>
@@ -526,11 +546,11 @@ git clone https://github.com/…             # en el terminal de VS Code (Ctrl+�
   <h2>Usarlo con cabeza</h2>
   <div class="cols">
     <div class="card bad"><h3>Lo que falla</h3>
-      <ul class="prose" style="padding-left:1.2em;margin:0"><li><b>Alucina</b>: inventa con seguridad funciones, opciones o datos.</li><li><b>Fecha de corte</b>: no conoce lo publicado después de su entrenamiento salvo que busque.</li><li><b>Contexto limitado</b>: en conversaciones muy largas pierde detalles.</li><li><b>Sin memoria</b> entre conversaciones salvo lo que pongas en <code>CLAUDE.md</code>.</li><li>Con prisa puede <b>“arreglar” un test</b> para que pase en vez de arreglar el código.</li></ul></div>
+      <ul class="dots"><li><b>Alucina</b>: inventa con seguridad</li><li>No sabe lo más <b>reciente</b> salvo que busque</li><li><b>Olvida</b> en conversaciones largas</li><li><b>Sin memoria</b> entre sesiones (salvo <code>CLAUDE.md</code>)</li><li>Puede “arreglar” el <b>test</b> en vez del código</li></ul></div>
     <div class="card ok"><h3>Cómo trabajar bien</h3>
-      <ul class="prose" style="padding-left:1.2em;margin:0"><li><b>Entiende lo que entregas</b>: pídele que explique antes de cambiar.</li><li><b>Lee los diffs</b> y prueba tú el resultado.</li><li><b>Nada de secretos</b>: lo que Claude lee viaja al modelo (contraseñas, <code>.env</code>, datos personales fuera).</li><li><b>Guarda en Git</b> a menudo: es tu red de seguridad.</li><li><b>Tú eres el autor</b>: respeta las normas sobre IA de tu centro o empresa y declara su uso.</li></ul></div>
+      <ul class="dots"><li>Pide que <b>explique</b> antes de cambiar</li><li><b>Lee los diffs</b> y prueba tú</li><li><b>Nada de secretos</b>: contraseñas, <code>.env</code></li><li><b>Commit</b> a menudo</li><li><b>Tú eres el autor</b>: declara el uso de IA</li></ul></div>
   </div>
-  <div class="callout copper"><b>Buenas peticiones para aprender:</b> “Explícame este error y dame una pista, sin resolverlo” · “¿Qué casos no estoy probando?” · “Revisa mi función y dime qué mejorarías, sin reescribirla”.</div>
+  <div class="callout copper"><b>Para aprender:</b> «dame una pista, sin resolverlo» · «¿qué casos no estoy probando?»</div>
 </section>
 
 <!-- ═════════════════════════════ UNIDAD 1 ═════════════════════════════ -->
@@ -539,7 +559,7 @@ git clone https://github.com/…             # en el terminal de VS Code (Ctrl+�
   <div>
     <span class="kicker">Unidad 1</span>
     <h2>Preparar el entorno de trabajo</h2>
-    <p class="lead">Cuatro piezas que trabajan juntas: el editor, el agente, el historial de cambios y la copia en la nube. Se configura una vez por equipo.</p>
+    <p class="lead">Cuatro piezas que trabajan juntas. Se configura una vez por equipo.</p>
     <ul><li>Las piezas: VS Code, Claude Code, Git, GitHub y Markdown</li><li>Instalar la extensión e iniciar sesión</li><li>En local o en GitHub Codespaces</li><li>El panel de Claude · ejercicios: primera conversación, señalar código</li></ul>
   </div>
 </section>
@@ -547,15 +567,15 @@ git clone https://github.com/…             # en el terminal de VS Code (Ctrl+�
 <section class="slide" id="s1-1" data-title="Las piezas del entorno">
   <span class="kicker">1.1</span>
   <h2>Las piezas del entorno</h2>
-  <div class="cols4">
-    <div class="card ind"><span class="big">1</span><h3>Visual Studio Code</h3><p>El editor. Explorador de archivos, terminal integrado (<kbd>Ctrl</kbd>+<kbd>ñ</kbd>) y vista de cambios.</p></div>
-    <div class="card cop"><span class="big">2</span><h3>Claude Code</h3><p>La IA que programa contigo, como extensión de VS Code. Lee, edita, ejecuta y <b>también usa Git por ti</b>.</p></div>
-    <div class="card ok"><span class="big">3</span><h3>Git</h3><p>Guarda el historial: cada <b>commit</b> es una foto del proyecto a la que puedes volver.</p></div>
-    <div class="card warn"><span class="big">4</span><h3>GitHub</h3><p>Web que aloja tus <b>repositorios</b> (carpetas con Git): copia en la nube, compartir y publicar webs con GitHub Pages.</p></div>
+  <div class="flow">
+    <div class="ind"><span class="ico">📝</span><b>VS Code</b><small>el editor</small></div>
+    <div class="cop"><span class="ico">✻</span><b>Claude Code</b><small>el agente que programa contigo</small></div>
+    <div class="ok"><span class="ico">🕘</span><b>Git</b><small>el historial: cada commit, una foto</small></div>
+    <div class="warn"><span class="ico">☁️</span><b>GitHub</b><small>copia en la nube y web publicada</small></div>
   </div>
-  <div class="cols" style="margin-top:14px">
-    <div class="callout copper"><b>Documenta en Markdown (.md).</b> Texto plano con títulos (<code>#</code>), listas (<code>-</code>) y código. Claude lo lee con <b>muchos menos tokens</b> que un PDF o una imagen, y GitHub lo muestra formateado. README, requisitos y notas del proyecto: todo en <code>.md</code>.</div>
-    <div class="callout"><b>Git sin miedo.</b> No necesitas dominar Git para empezar: puedes pedirle a Claude «haz commit de estos cambios con un buen mensaje y súbelo a GitHub», o recuperar «cómo estaba <code>index.html</code> en el commit de ayer». Revisa lo que propone antes de aprobarlo.</div>
+  <div class="cols" style="margin-top:18px">
+    <div class="callout copper"><b>Documenta en Markdown (.md).</b> Menos tokens que un PDF o una imagen.</div>
+    <div class="callout"><b>Git sin miedo:</b> pídeselo a Claude. «Haz commit y súbelo a GitHub».</div>
   </div>
 </section>
 
@@ -563,25 +583,17 @@ git clone https://github.com/…             # en el terminal de VS Code (Ctrl+�
   <span class="kicker">1.2</span>
   <h2>Instalar la extensión e iniciar sesión</h2>
   <div class="cols wide-l">
-    <div class="prose">
-      <ol>
-        <li><b>Instala</b> <a href="https://code.visualstudio.com">Visual Studio Code</a> y <a href="https://git-scm.com/downloads">Git</a> (en Windows, <i>Git for Windows</i>: Claude Code lo usa por debajo).</li>
-        <li>En VS Code: Extensiones (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>) → busca <b>Claude Code for VS Code</b>, publicada por <b>Anthropic</b> (con la marca de verificado) → <i>Install</i>. Hay extensiones de terceros con nombres parecidos: no son la oficial.</li>
-        <li><b>Abre el panel</b> de una de estas formas:
-          <ul>
-            <li>Icono <b>✻</b> en la barra lateral o en la parte superior del editor.</li>
-            <li><b>✻ Claude Code</b> en la barra de estado (abajo).</li>
-            <li><kbd>Ctrl</kbd>+<kbd>Esc</kbd>: salta entre el editor y Claude.</li>
-            <li>Paleta de comandos (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) → <i>Claude Code: Open in New Tab</i>.</li>
-          </ul></li>
-        <li><b>Inicia sesión</b> con tu cuenta de Claude cuando el panel lo pida: se abre el navegador para autorizar.</li>
-        <li><b>Inicia sesión en GitHub</b> dentro de VS Code: icono de <b>cuenta</b> (silueta, abajo a la izquierda) → <i>Iniciar sesión con GitHub</i>. Así podrás clonar y subir sin escribir contraseñas.</li>
-      </ol>
-    </div>
+    <ol class="steps">
+      <li>Instala <a href="https://code.visualstudio.com">VS Code</a> y <a href="https://git-scm.com/downloads">Git</a> (en Windows, <i>Git for Windows</i>).</li>
+      <li>Extensiones (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>) → <b>Claude Code for VS Code</b>, de <b>Anthropic</b> ✓.</li>
+      <li>Abre el panel: icono <b>✻</b> o <kbd>Ctrl</kbd>+<kbd>Esc</kbd>.</li>
+      <li>Inicia sesión con tu cuenta de <b>Claude</b> (se abre el navegador).</li>
+      <li>Inicia sesión en <b>GitHub</b>: icono de cuenta, abajo a la izquierda.</li>
+    </ol>
     <div class="stack">
-      <div class="callout"><b>Abre siempre una carpeta de proyecto</b> (<i>Archivo → Abrir carpeta</i>). Claude trabaja sobre la carpeta abierta: nunca abras <code>C:\</code> ni tu carpeta de usuario entera.</div>
-      <div class="callout ok"><b>No hace falta clave de API</b> si usas un plan Pro, Max, Team o Enterprise: basta con iniciar sesión.</div>
-      <div class="callout warn"><b>Varios ordenadores.</b> En cada equipo hay que instalar la extensión e iniciar sesión (Claude y GitHub). Lo del proyecto (<code>CLAUDE.md</code>, <code>.claude/</code>) viaja con Git; tu configuración personal (<code>~/.claude/</code>) no.</div>
+      <div class="callout"><b>Abre siempre una carpeta de proyecto.</b> Nunca <code>C:\</code> ni tu carpeta de usuario.</div>
+      <div class="callout ok"><b>Sin clave de API.</b> Con plan Pro o superior basta iniciar sesión.</div>
+      <div class="callout warn"><b>Otro ordenador = repetir 2 a 5.</b> El proyecto viaja con Git; tu configuración, no.</div>
     </div>
   </div>
 </section>
@@ -589,18 +601,18 @@ git clone https://github.com/…             # en el terminal de VS Code (Ctrl+�
 <section class="slide" id="s1-3" data-title="Local o Codespaces">
   <span class="kicker">1.3</span>
   <h2>¿En local o en GitHub Codespaces?</h2>
-  <div class="cols">
+  <div class="cols wide-l">
     <div class="tw"><table>
-      <tr><th></th><th>En tu ordenador (local)</th><th>GitHub Codespaces (nube)</th></tr>
-      <tr><td><b>Qué es</b></td><td>El proyecto clonado en tu disco</td><td>Un contenedor Linux en la nube con el repositorio ya descargado y herramientas preinstaladas; lo abres desde tu VS Code o el navegador</td></tr>
-      <tr><td><b>Preparar</b></td><td>Instalar VS Code, Git y la extensión, e iniciar sesión, <b>en cada equipo</b></td><td>Botón <b>Code → Codespaces → Create codespace</b> en GitHub; instalar la extensión e iniciar sesión <b>una vez por codespace</b></td></tr>
-      <tr><td><b>Cambiar de equipo</b></td><td>Repetir la configuración</td><td>Abres el mismo codespace desde cualquier equipo: archivos y configuración siguen ahí</td></tr>
-      <tr><td><b>Coste</b></td><td>—</td><td>Horas gratuitas al mes en cuentas personales; después se paga</td></tr>
-      <tr><td><b>Ideal para</b></td><td>Tu equipo habitual</td><td>Aulas con equipos compartidos, ordenadores lentos, trabajar desde varios sitios</td></tr>
+      <tr><th></th><th>💻 Local</th><th>☁️ Codespaces</th></tr>
+      <tr><td><b>Qué es</b></td><td>El proyecto en tu disco</td><td>VS Code + Linux en la nube</td></tr>
+      <tr><td><b>Preparar</b></td><td>Instalar todo en cada equipo</td><td><i>Code → Codespaces → Create</i></td></tr>
+      <tr><td><b>Otro equipo</b></td><td>Repetir la configuración</td><td>Abres el mismo codespace</td></tr>
+      <tr><td><b>Coste</b></td><td>Gratis</td><td>Horas gratis al mes, luego de pago</td></tr>
+      <tr><td><b>Ideal para</b></td><td>Tu equipo de siempre</td><td>Aulas y equipos compartidos</td></tr>
     </table></div>
     <div class="stack">
-      <div class="callout copper"><b>En los dos casos</b>, GitHub es la copia buena: haz commit y push a menudo. Un codespace que no usas se suspende y, tras un tiempo sin uso, se borra: lo que no esté subido a GitHub se pierde.</div>
-      <div class="callout"><b>Consejo para clase:</b> si cambias de ordenador a menudo, Codespaces evita reinstalar. Si trabajas siempre en el mismo equipo, local es más rápido y no consume horas.</div>
+      <div class="callout copper"><b>En los dos, GitHub es la copia buena.</b> Haz push a menudo.</div>
+      <div class="callout warn"><b>Un codespace sin uso se borra.</b> Lo que no esté en GitHub se pierde.</div>
     </div>
   </div>
 </section>
@@ -631,7 +643,7 @@ git clone https://github.com/…             # en el terminal de VS Code (Ctrl+�
       <tr><td>6</td><td><b>Modelo</b></td><td>Opus, Sonnet, Haiku y el esfuerzo</td></tr>
       <tr><td>7</td><td><b>Contexto</b></td><td>Cuánto de la memoria de trabajo está ocupado</td></tr>
     </table>
-    <p style="margin-top:.7em">En la caja: <code>@</code> menciona archivos o carpetas · <code>/</code> abre el menú de comandos · <kbd>Shift</kbd>+<kbd>Enter</kbd> nueva línea · pega una captura con <kbd>Ctrl</kbd>+<kbd>V</kbd> · arrastra archivos con <kbd>Shift</kbd> pulsado.</p></div>
+    <p style="margin-top:.6em;font-size:.92em"><code>@</code> archivos · <code>/</code> comandos · <kbd>Shift</kbd>+<kbd>Enter</kbd> nueva línea · <kbd>Ctrl</kbd>+<kbd>V</kbd> captura</p></div>
   </div>
 </section>
 
@@ -696,8 +708,8 @@ python -m pytest                             # en el terminal
   <div>
     <span class="kicker">Unidad 2 · Taller</span>
     <h2>Taller: un proyecto nuevo con Claude Code</h2>
-    <p class="lead">De un repositorio vacío a una web publicada: una página de <b>inscripción a un evento</b> con un formulario que genera en vivo una <b>acreditación</b>. Sencilla de construir, vistosa de enseñar, y con todos los pasos de un proyecto real.</p>
-    <ul><li>Crear el repositorio y abrirlo en VS Code</li><li>Escribir la documentación antes que el código</li><li><code>/init</code> y CLAUDE.md</li><li>Planificar con Opus en modo Plan</li><li>Construir por pasos, revisar, guardar y publicar</li></ul>
+    <p class="lead">De un repositorio vacío a una web publicada: un formulario de inscripción que genera una <b>acreditación</b> en vivo.</p>
+    <ul><li>Crear el repositorio y abrirlo en VS Code</li><li>Escribir la documentación antes que el código</li><li><code>/init</code> y CLAUDE.md</li><li>Planificar con Opus en modo Plan</li><li>Construir por pasos con Git</li><li>Revisar y publicar</li></ul>
   </div>
 </section>
 
@@ -707,14 +719,14 @@ python -m pytest                             # en el terminal
   <div class="cols wide-r">
     <div class="stack">
       <ol class="steps">
-        <li><b>Repositorio</b>: créalo en GitHub con un README y clónalo.</li>
-        <li><b>Documentación</b>: describe el proyecto en <code>README.md</code> y <code>docs/requisitos.md</code>.</li>
-        <li><b><code>/init</code></b>: Claude genera <code>CLAUDE.md</code>; lo revisas.</li>
-        <li><b>Plan</b>: con Opus en modo Plan, Claude propone cómo hacerlo. Tú lo corriges.</li>
-        <li><b>Construir</b>: un paso cada vez, revisando cada cambio en el navegador.</li>
-        <li><b>Cerrar</b>: revisión, commit, push y publicación en GitHub Pages.</li>
+        <li><b>Repositorio</b> en GitHub y clonarlo</li>
+        <li><b>Documentar</b>: README y requisitos</li>
+        <li><b><code>/init</code></b> → <code>CLAUDE.md</code></li>
+        <li><b>Planificar</b> con Opus</li>
+        <li><b>Construir</b> paso a paso + commit</li>
+        <li><b>Revisar</b>, push y publicar</li>
       </ol>
-      <p style="font-size:.92em;color:var(--muted)">Duración orientativa: 2 sesiones de 55 min. Tecnología: HTML, CSS y JavaScript sin librerías, para que todo se entienda.</p>
+      <p style="font-size:.92em;color:var(--muted);margin:0">2 sesiones de 55 min · HTML, CSS y JavaScript sin librerías</p>
     </div>
     <div class="demo" aria-label="Maqueta del resultado: formulario a la izquierda y acreditación a la derecha">
       <div class="demo-form">
@@ -740,61 +752,54 @@ python -m pytest                             # en el terminal
   <span class="kicker">Taller · paso 1</span>
   <h2>Crear el repositorio y abrirlo en VS Code</h2>
   <div class="cols wide-l">
-    <div class="prose">
-      <ol>
-        <li>En <a href="https://github.com/new">github.com/new</a>: nombre <code>inscripcion-evento</code>, público o privado, y marca <b>Add a README file</b>. <i>Create repository</i>.</li>
-        <li>Botón verde <b>Code</b> → copia la URL HTTPS.</li>
-        <li>En un terminal, clona y abre en VS Code:</li>
+    <div class="stack">
+      <ol class="steps">
+        <li><a href="https://github.com/new">github.com/new</a> → nombre <code>inscripcion-evento</code> → ✓ <b>Add a README</b> → <i>Create</i></li>
+        <li>Botón verde <b>Code</b> → copia la URL HTTPS</li>
+        <li>Clona y abre en VS Code:</li>
       </ol>
-      <div class="codewrap"><pre class="sh"><code>cd Documentos                                       # o la carpeta donde guardes tus proyectos
+      <div class="codewrap"><pre class="sh"><code>cd Documentos                     # tu carpeta de proyectos
 git clone https://github.com/TU-USUARIO/inscripcion-evento.git
 cd inscripcion-evento
-code .                                              # abre la carpeta en VS Code</code></pre></div>
-      <p>Sin terminal: en VS Code, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> → <i>Git: Clone</i> → pega la URL → elige carpeta → <i>Open</i>.</p>
+code .                            # abre VS Code aquí</code></pre></div>
+      <p style="margin:0;font-size:.92em;color:var(--muted)">Sin terminal: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> → <i>Git: Clone</i></p>
     </div>
     <div class="stack">
-      <div class="callout ok"><b>Con Codespaces</b>: en el repositorio, <b>Code → Codespaces → Create codespace on main</b>. Se abre un VS Code ya clonado; instala allí la extensión de Claude Code.</div>
-      <div class="callout"><b>Cuando VS Code pregunte</b> «¿Confía en los autores de esta carpeta?»: sí, es tu proyecto. No lo hagas con carpetas de origen desconocido.</div>
-      <div class="callout warn"><b>¿Error de permisos al clonar un repo privado?</b> Inicia sesión en GitHub desde VS Code (icono de cuenta) y vuelve a intentarlo.</div>
+      <div class="callout ok"><b>Con Codespaces:</b> <i>Code → Codespaces → Create</i>. Instala allí la extensión.</div>
+      <div class="callout"><b>«¿Confías en los autores?»</b> Sí: es tu proyecto.</div>
+      <div class="callout warn"><b>¿Error al clonar?</b> Inicia sesión en GitHub desde VS Code.</div>
     </div>
   </div>
 </section>
 
 <section class="slide" id="t-2" data-title="Paso 2 · Documentar">
   <span class="kicker">Taller · paso 2</span>
-  <h2>Documentar el proyecto antes de programar</h2>
+  <h2>Documentar antes de programar</h2>
   <div class="cols">
-    <div class="prose">
-      <p>La documentación es el <b>encargo</b> que le haces a Claude. Un buen README le ahorra preguntas, te ahorra tokens y evita que invente lo que no pediste. Crea dos archivos (o pídele a Claude que los cree con este texto):</p>
-      <ul>
-        <li><code>README.md</code>: visión, público, tecnología, estructura.</li>
-        <li><code>docs/requisitos.md</code>: qué debe hacer, cómo sabremos que está terminado y qué queda fuera.</li>
-      </ul>
-      <p>Plantillas completas para copiar: <a href="plantilla-proyecto/README.md">plantilla-proyecto/README.md</a> · <a href="plantilla-proyecto/docs/requisitos.md">plantilla-proyecto/docs/requisitos.md</a>.</p>
-      <div class="callout copper"><b>Criterios de aceptación.</b> Lo más útil de la documentación: frases comprobables («si el correo no tiene @, el campo se marca en rojo y se explica por qué»). Claude los usa para verificar su trabajo y tú para revisarlo.</div>
+    <div class="stack">
+      <p class="lead" style="margin:0">La documentación es <b>el encargo</b> que le haces a Claude.</p>
+      <div class="card tint"><b><code>README.md</code></b><ul class="dots"><li>Qué es y para quién</li><li>Tecnología y estructura</li></ul></div>
+      <div class="card tint"><b><code>docs/requisitos.md</code></b><ul class="dots"><li>Qué debe hacer</li><li>Cuándo está terminado</li><li>Qué queda fuera</li></ul></div>
+      <div class="callout copper"><b>Criterios de aceptación:</b> frases comprobables. «Correo sin @ → campo en rojo con mensaje».</div>
+      <p style="margin:0;font-size:.92em">Plantillas: <a href="plantilla-proyecto/README.md">README.md</a> · <a href="plantilla-proyecto/docs/requisitos.md">requisitos.md</a></p>
     </div>
     <div class="codewrap light"><pre class="txt"><code># Inscripción · Jornada de Robótica e IA
 
 ## Visión
-Web de una sola página para inscribirse en una jornada.
-Mientras rellenas el formulario se genera en vivo una
-acreditación con tu nombre, iniciales y taller elegido.
-Al enviar: animación de confeti y acreditación imprimible.
+Web de una página para inscribirse en una jornada.
+Al rellenar el formulario se genera en vivo una
+acreditación. Al enviar: confeti y versión imprimible.
 
 ## Público
-Alumnado de secundaria y FP. Uso en móvil y ordenador.
+Alumnado de secundaria y FP. Móvil y ordenador.
 
 ## Tecnología
-- HTML5, CSS3 y JavaScript sin librerías ni frameworks
-- Sin servidor: los datos se guardan en localStorage
+- HTML, CSS y JavaScript sin librerías
+- Datos en localStorage, sin servidor
 - Publicable en GitHub Pages
 
 ## Estructura
 index.html · css/styles.css · js/app.js · docs/
-
-## Estilo
-Colores vivos sobre fondo oscuro, tipografía grande,
-animaciones suaves. Accesible (contraste AA, teclado).
 
 Requisitos detallados: docs/requisitos.md</code></pre></div>
   </div>
@@ -804,26 +809,25 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
   <span class="kicker">Taller · paso 3</span>
   <h2><code>/init</code>: la memoria del proyecto</h2>
   <div class="cols wide-r">
-    <div class="prose">
-      <p>Cada conversación empieza de cero. <code>CLAUDE.md</code> es el archivo que Claude lee <b>siempre</b> al empezar: qué es el proyecto, cómo se prueba, normas. Escríbelo <b>corto y cierto</b>: cada línea ocupa contexto en todas las conversaciones.</p>
-      <div class="codewrap"><pre class="sh"><code># [clic] ✻ para abrir el panel
-> /init
-│ ● Read README.md · Read docs/requisitos.md
-│ ● Write CLAUDE.md          [Accept] [Reject]
-# lee el diff, acepta y abre CLAUDE.md para comprobar que todo es cierto
-> añade a CLAUDE.md: comentarios en español, sin librerías externas y
-  probar cada cambio abriendo index.html en el navegador</code></pre></div>
-      <div class="callout warn"><b>Revísalo siempre.</b> Si <code>/init</code> escribe algo falso, Claude lo creerá en todas las conversaciones.</div>
+    <div class="stack">
+      <p class="lead" style="margin:0"><code>CLAUDE.md</code> = lo que Claude lee <b>siempre</b> al empezar.</p>
+      <ul class="dots"><li>Qué es el proyecto</li><li>Cómo se prueba</li><li>Normas del equipo</li></ul>
+      <div class="callout warn"><b>Corto y cierto.</b> Si dice algo falso, Claude lo creerá siempre.</div>
     </div>
     <div class="stack">
+      <div class="codewrap"><pre class="sh"><code>> /init
+│ ● Read README.md · Read docs/requisitos.md
+│ ● Write CLAUDE.md          [Accept] [Reject]
+# lee el diff, acepta y revisa CLAUDE.md
+> añade a CLAUDE.md: comentarios en español, sin
+  librerías y probar cada cambio en el navegador</code></pre></div>
       <div class="tw"><table>
-        <tr><th>Archivo</th><th>Alcance</th><th>¿A Git?</th></tr>
-        <tr><td><code>CLAUDE.md</code> (raíz)</td><td>Todo el equipo, este proyecto</td><td><span class="pill ok">sí</span></td></tr>
+        <tr><th>Archivo</th><th>Para</th><th>¿A Git?</th></tr>
+        <tr><td><code>CLAUDE.md</code></td><td>Todo el equipo</td><td><span class="pill ok">sí</span></td></tr>
         <tr><td><code>CLAUDE.local.md</code></td><td>Solo tú, este proyecto</td><td><span class="pill bad">no</span></td></tr>
-        <tr><td><code>~/.claude/CLAUDE.md</code></td><td>Solo tú, todos tus proyectos</td><td>—</td></tr>
+        <tr><td><code>~/.claude/CLAUDE.md</code></td><td>Solo tú, todos los proyectos</td><td>—</td></tr>
       </table></div>
-      <div class="callout"><b>¿El proyecto ya tiene <code>AGENTS.md</code>?</b> Es el equivalente que usan otras herramientas de IA. Para no duplicar, pon en <code>CLAUDE.md</code> una línea <code>@AGENTS.md</code> y Claude lo importará.</div>
-      <div class="callout ok"><b>Editarlo</b>: es un archivo normal (ábrelo en el editor), o pídeselo a Claude («añade a CLAUDE.md que…»), o <code>/memory</code>.</div>
+      <p style="margin:0;font-size:.92em;color:var(--muted)">¿Ya hay <code>AGENTS.md</code>? Pon <code>@AGENTS.md</code> en <code>CLAUDE.md</code>.</p>
     </div>
   </div>
 </section>
@@ -879,22 +883,22 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
   <span class="kicker">Taller · paso 4</span>
   <h2>Planificar con Opus en modo Plan</h2>
   <div class="cols wide-l">
-    <div class="prose">
-      <p>En modo <b>Plan</b> Claude solo lee y propone; no toca nada hasta que apruebas. Es la forma más barata de corregir el rumbo: cambiar un plan cuesta unas líneas, rehacer código cuesta muchos tokens.</p>
-      <div class="codewrap"><pre class="sh"><code># [clic] selector de modelo → Opus 5.5 · selector de modo → Plan
-> Lee @README.md y @docs/requisitos.md. Propón la estructura de
-  archivos y un plan en pasos pequeños, cada uno comprobable en el
-  navegador. Si algo no está claro, pregúntame antes de planificar.
-│ ● Read README.md · Read docs/requisitos.md
-│ Preguntas: ¿la acreditación debe poder descargarse o basta con imprimirla?…
-> basta con imprimirla
-│ Plan: 1. index.html + estilos base · 2. acreditación en vivo …
+    <div class="stack">
+      <p class="lead" style="margin:0">En Plan, Claude lee y propone. <b>No toca nada</b> hasta que apruebas.</p>
+      <div class="codewrap"><pre class="sh"><code># [clic] modelo → Opus 5.5 · modo → Plan
+> Lee @README.md y @docs/requisitos.md. Propón un plan
+  en pasos pequeños, cada uno comprobable en el navegador.
+  Si algo no está claro, pregúntame antes.
+│ Preguntas: ¿la acreditación se descarga o se imprime?
+> se imprime
+│ Plan: 1. index.html + estilos · 2. acreditación en vivo …
 │ [Approve…] [Keep planning]</code></pre></div>
     </div>
     <div class="stack">
-      <div class="callout"><b>Lee el plan como un profesor.</b> ¿Respeta “sin librerías”? ¿Los pasos son pequeños? ¿Falta algún requisito? Si algo no encaja, elige <b>Keep planning</b> y díselo: «el paso 3 es demasiado grande, divídelo».</div>
-      <div class="callout ok"><b>Guarda el plan</b>: «guarda este plan en docs/plan.md». Así lo puedes retomar en otra conversación sin repetirlo.</div>
-      <div class="callout copper"><b>Con plan Pro</b>: planifica con Opus y cambia a Sonnet 5.5 para implementar.</div>
+      <div class="card tint"><b>Revisa el plan</b><ul class="check" style="margin:.3em 0 0"><li>¿Respeta «sin librerías»?</li><li>¿Pasos pequeños?</li><li>¿Cubre todos los requisitos?</li></ul></div>
+      <div class="callout"><b>¿No encaja?</b> <i>Keep planning</i>: «divide el paso 3».</div>
+      <div class="callout ok"><b>Guárdalo:</b> «guarda el plan en docs/plan.md».</div>
+      <div class="callout copper"><b>Plan Pro:</b> planifica con Opus, construye con Sonnet. <a href="#s3-5">Plantilla de entrevista →</a></div>
     </div>
   </div>
 </section>
@@ -902,29 +906,23 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
 <section class="slide" id="t-5" data-title="Paso 5 · Construir">
   <span class="kicker">Taller · paso 5</span>
   <h2>Construir por pasos</h2>
-  <div class="cols">
-    <div class="stack">
-      <div class="codewrap"><pre class="sh"><code># modo Manual (o Edit automatically cuando ya confíes en el plan)
-> Implementa el paso 1 del plan: index.html con el formulario y
+  <div class="flow">
+    <div class="cop"><span class="ico">1</span><b>Pide un paso</b><small>uno solo</small></div>
+    <div class="ind"><span class="ico">2</span><b>Revisa el diff</b><small>Accept / Reject</small></div>
+    <div class="ok"><span class="ico">3</span><b>Prueba</b><small>en el navegador</small></div>
+    <div class="warn"><span class="ico">4</span><b>Commit</b><small>y al siguiente paso ↺</small></div>
+  </div>
+  <div class="cols wide-l" style="margin-top:16px">
+    <div class="codewrap"><pre class="sh"><code>> Paso 1 del plan: index.html con el formulario y
   css/styles.css. Nada de JavaScript todavía.
-# abre index.html en el navegador y mira el resultado
-> Paso 2: la acreditación se actualiza en vivo al escribir (js/app.js).
-  Las iniciales salen del nombre y el color cambia según el taller.
-> Paso 3: validación accesible: mensajes bajo cada campo, aria-invalid,
-  y el botón no envía hasta que todo es correcto.
-> Paso 4: al enviar, confeti con canvas (sin librerías), guardar en
-  localStorage y botón «Imprimir acreditación».
-> El confeti no se ve en móvil. Te pego una captura: [Ctrl+V]</code></pre></div>
-    </div>
+> Paso 2: la acreditación se actualiza al escribir.
+> Paso 3: validación accesible con mensajes por campo.
+> Paso 4: confeti al enviar y botón «Imprimir».
+> El confeti no se ve en móvil. Captura: [Ctrl+V]</code></pre></div>
     <div class="stack">
-      <div class="cols">
-        <div class="card tint"><b>Un paso, una petición</b><p>Pide pequeño. Pruébalo. Si está bien, sigue; si no, corrige ese paso antes de avanzar.</p></div>
-        <div class="card tint"><b>Revisa el diff</b><p>Accept / Reject por bloque. Al rechazar, explica qué quieres distinto.</p></div>
-        <div class="card tint"><b>Prueba tú</b><p>Abre <code>index.html</code> en el navegador (o con la extensión <i>Live Server</i>) y recarga tras cada cambio.</p></div>
-        <div class="card tint"><b>¿Salió mal?</b><p>⟲ <b>Rewind</b> en tu mensaje deshace los cambios de Claude desde ahí.</p></div>
-      </div>
-      <div class="callout"><b>Pasa capturas.</b> Para fallos visuales, una captura pegada con <kbd>Ctrl</kbd>+<kbd>V</kbd> explica más que un párrafo.</div>
-      <div class="callout warn"><b>Commit tras cada paso que funcione</b>: «haz commit de este paso». Rewind solo deshace las ediciones de Claude; Git lo guarda todo.</div>
+      <div class="callout"><b>¿Salió mal?</b> ⟲ <b>Rewind</b> en tu mensaje.</div>
+      <div class="callout copper"><b>Fallo visual:</b> pega una captura con <kbd>Ctrl</kbd>+<kbd>V</kbd>.</div>
+      <div class="callout ok"><b>Modo:</b> Manual al principio; <i>Edit automatically</i> cuando confíes.</div>
     </div>
   </div>
 </section>
@@ -932,22 +930,22 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
 <section class="slide" id="t-6" data-title="Paso 6 · Revisar, guardar y publicar">
   <span class="kicker">Taller · paso 6</span>
   <h2>Revisar, guardar y publicar</h2>
-  <div class="cols">
+  <div class="flow">
+    <div class="ind"><b>Revisar</b><small><code>/code-review</code></small></div>
+    <div class="cop"><b>Requisitos</b><small>uno a uno ✓</small></div>
+    <div class="ok"><b>Commit + push</b><small>a GitHub</small></div>
+    <div class="warn"><b>Publicar</b><small>GitHub Pages</small></div>
+  </div>
+  <div class="cols wide-l" style="margin-top:16px">
+    <div class="codewrap"><pre class="sh"><code>> /code-review --fix          # busca errores y los corrige
+> Comprueba docs/requisitos.md punto por punto.
+> Haz commit con un buen mensaje y súbelo a GitHub.
+│ ● Bash git commit -m "…"    [Allow]
+│ ● Bash git push             [Allow]
+> Actualiza CLAUDE.md con lo que hemos decidido.</code></pre></div>
     <div class="stack">
-      <div class="codewrap"><pre class="sh"><code>> /code-review                       # busca errores en tus cambios
-> /code-review --fix                 # … y aplica las correcciones
-> Comprueba docs/requisitos.md punto por punto y dime cuáles
-  se cumplen y cuáles no.
-> Haz commit con un mensaje descriptivo y súbelo a GitHub.
-│ ● Bash git add … && git commit -m "…"    [Allow]
-│ ● Bash git push                          [Allow]
-> Explícame paso a paso cómo publicarlo con GitHub Pages.
-> Actualiza CLAUDE.md con las convenciones que hemos decidido.</code></pre></div>
-    </div>
-    <div class="stack">
-      <div class="callout ok"><b>GitHub Pages</b>: en el repositorio, <i>Settings → Pages → Deploy from a branch → main / (root)</i>. En un minuto la web está en <code>https://TU-USUARIO.github.io/inscripcion-evento/</code>.</div>
-      <div class="callout"><b>Pulido visual (opcional)</b>: con el plugin <b>impeccable</b> o <b>frontend-design</b> (unidad 6) puedes pedir una crítica de diseño y accesibilidad antes de publicar.</div>
-      <div class="callout bad"><b>⚠️ Antes de aprobar un push</b> lee el comando. No apruebes <code>git push --force</code> ni <code>git reset --hard</code> sin entender por qué: pueden borrar trabajo.</div>
+      <div class="callout ok"><b>GitHub Pages:</b> <i>Settings → Pages → main / (root)</i>. En un minuto: <code>TU-USUARIO.github.io/inscripcion-evento</code></div>
+      <div class="callout"><b>Pulido opcional:</b> plugin <b>impeccable</b> o <b>frontend-design</b> (unidad 6).</div>
     </div>
   </div>
 </section>
@@ -976,7 +974,7 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
   <div>
     <span class="kicker">Unidad 3</span>
     <h2>Trabajar con Claude: modos, modelo y cambios</h2>
-    <p class="lead">Claude puede editar y ejecutar, pero <b>tú decides cuánto</b>: aprobando cada cambio, dejándole editar solo, pidiéndole primero un plan o delegando en el modo Auto.</p>
+    <p class="lead"><b>Tú decides</b> cuánta autonomía tiene Claude.</p>
     <ul><li>Los cuatro modos</li><li>Cambiar modelo y esfuerzo</li><li>Cómo pedir bien</li><li>Revisar cambios y volver atrás</li><li>Ejercicios: aprobar cambios · plan con Opus · modo Auto · rewind</li></ul>
   </div>
 </section>
@@ -985,14 +983,21 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
   <span class="kicker">3.1</span>
   <h2>Los cuatro modos: clic en el indicador o <kbd>Shift</kbd>+<kbd>Tab</kbd></h2>
   <div class="cols4">
-    <div class="card ind"><h3>Manual</h3><p>Pide tu aprobación antes de cada edición y de casi todos los comandos. Ves el diff y aceptas o rechazas. <b>Empieza aquí.</b></p></div>
-    <div class="card cop"><h3>Edit automatically</h3><p>Edita archivos sin preguntar; los comandos siguen pidiendo permiso. Para tareas claras y de poco riesgo que ya has entendido.</p></div>
-    <div class="card ok"><h3>Plan</h3><p>Explora y propone un <b>plan</b>; no toca nada hasta que lo apruebas. El mejor para tareas grandes y para ahorrar tokens. También <code>/plan tarea</code>.</p></div>
-    <div class="card warn"><h3>Auto</h3><p>Ejecuta solo lo que pasa sus comprobaciones de seguridad y <b>te pregunta lo arriesgado</b>: borrar archivos, comandos destructivos, publicar…</p></div>
+    <div class="card ind"><h3>Manual</h3><p>Apruebas cada cambio.<br><b>Empieza aquí.</b></p></div>
+    <div class="card cop"><h3>Edit automatically</h3><p>Edita solo.<br>Los comandos preguntan.</p></div>
+    <div class="card ok"><h3>Plan</h3><p>Solo propone.<br>No toca nada.</p></div>
+    <div class="card warn"><h3>Auto</h3><p>Hace lo seguro.<br>Pregunta lo arriesgado.</p></div>
   </div>
-  <div class="cols" style="margin-top:14px">
-    <div class="callout"><b>¿Cuál uso?</b> Aprendiendo o código delicado → <b>Manual</b>. Proyecto nuevo o cambio grande → <b>Plan</b> primero. Tarea clara → <b>Edit automatically</b>. Muchas acciones seguidas con Git limpio → <b>Auto</b>.</div>
-    <div class="callout bad"><b>⚠️ Saltarse los permisos</b> (<code>bypassPermissions</code>) desactiva todas las preguntas. Solo en contenedores o máquinas desechables.</div>
+  <p class="scale"><span>más control</span><span>más autonomía</span></p>
+  <div class="cols">
+    <div class="tw"><table>
+      <tr><th>Situación</th><th>Modo</th></tr>
+      <tr><td>Aprendiendo o código delicado</td><td><b>Manual</b></td></tr>
+      <tr><td>Proyecto nuevo o cambio grande</td><td><b>Plan</b> primero</td></tr>
+      <tr><td>Tarea clara y pequeña</td><td><b>Edit automatically</b></td></tr>
+      <tr><td>Muchos pasos, con Git limpio</td><td><b>Auto</b></td></tr>
+    </table></div>
+    <div class="callout bad"><b>⚠️ <code>bypassPermissions</code></b> quita todas las preguntas. Solo en máquinas desechables.</div>
   </div>
 </section>
 
@@ -1000,24 +1005,23 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
   <span class="kicker">3.2</span>
   <h2>Cambiar de modelo y de esfuerzo</h2>
   <div class="cols">
-    <div class="prose">
-      <p>En el panel: clic en el <b>nombre del modelo</b>, abajo, y elige modelo y esfuerzo. Con comandos, en el panel o en la terminal:</p>
-      <div class="codewrap"><pre class="sh"><code>> /model                  # abre el selector (←/→ ajusta el esfuerzo)
-> /model opus             # alias: opus, sonnet, haiku
-> /model claude-sonnet-5-5
-> /effort medium          # low · medium · high · xhigh · max
-> /effort status          # muestra el actual</code></pre></div>
-      <p style="font-size:.92em;color:var(--muted)"><code>/model</code> guarda la elección como predeterminada para nuevas sesiones.</p>
+    <div class="stack">
+      <p style="margin:0">Clic en el <b>nombre del modelo</b>, abajo en el panel. O con comandos:</p>
+      <div class="codewrap"><pre class="sh"><code>> /model                  # selector (←/→ esfuerzo)
+> /model opus             # opus · sonnet · haiku
+> /effort medium          # low · medium · high · xhigh · max</code></pre></div>
+      <div class="callout"><b>Esfuerzo</b> = cuánto piensa antes de responder. Más esfuerzo: mejor en lo difícil, más lento y más tokens.</div>
     </div>
     <div class="stack">
       <div class="tw"><table>
         <tr><th>Tarea</th><th>Modelo · esfuerzo</th></tr>
-        <tr><td>Planificar un proyecto, diseñar, bug difícil</td><td>Opus 5.5 · high</td></tr>
-        <tr><td>Implementar pasos de un plan, tests</td><td>Sonnet 5.5 (u Opus) · medium</td></tr>
-        <tr><td>Renombrar, formatear, cambios mecánicos</td><td>Haiku 5.5 · low</td></tr>
-        <tr><td>Preguntas sobre el código</td><td>El que tengas · low o medium</td></tr>
+        <tr><td>Planificar, diseñar, bug difícil</td><td>Opus · high</td></tr>
+        <tr><td>Lo más difícil, si tu plan lo incluye</td><td>Fable 5.2 · high</td></tr>
+        <tr><td>Implementar pasos del plan</td><td>Sonnet · medium</td></tr>
+        <tr><td>Renombrar, formatear</td><td>Haiku · low</td></tr>
+        <tr><td>Preguntas sobre el código</td><td>El que tengas · low</td></tr>
       </table></div>
-      <div class="callout copper"><b>Más esfuerzo no siempre es mejor.</b> En tareas sencillas solo añade tiempo y tokens. Sube el esfuerzo cuando una respuesta te parezca superficial, no por defecto.</div>
+      <div class="callout copper"><b>Sube el esfuerzo</b> solo si la respuesta es superficial.</div>
     </div>
   </div>
 </section>
@@ -1026,46 +1030,59 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
   <span class="kicker">3.3</span>
   <h2>Cómo pedir bien a un agente</h2>
   <div class="cols">
-    <div class="card bad"><h3>✗ Vago</h3><pre class="txt"><code>arregla el formulario</code></pre><p>¿Qué falla? ¿Dónde? ¿Cómo sabe que ha terminado? Adivinará y quizá toque lo que no debe.</p></div>
+    <div class="card bad"><h3>✗ Vago</h3><pre class="txt"><code>arregla el formulario</code></pre><p>¿Qué falla? ¿Dónde? ¿Cuándo está terminado?</p></div>
     <div class="card ok"><h3>✓ Concreto y verificable</h3><pre class="txt"><code>Al escribir un correo sin @, el campo no se
 marca en rojo. Arréglalo en @js/app.js sin
 tocar el HTML. Debe cumplir el criterio 3 de
 @docs/requisitos.md. Dime cómo probarlo.</code></pre></div>
   </div>
   <div class="cols4" style="margin-top:14px">
-    <div class="card tint"><b>Qué</b><p>El objetivo o el síntoma exacto.</p></div>
-    <div class="card tint"><b>Dónde</b><p>Archivos con <code>@</code> o una selección.</p></div>
-    <div class="card tint"><b>Límites</b><p>“sin librerías”, “solo este archivo”, “sin cambiar el test”.</p></div>
-    <div class="card tint"><b>Verificación</b><p>Un criterio de aceptación, tests, una captura.</p></div>
+    <div class="card tint"><b>Qué</b><p>El objetivo o el síntoma.</p></div>
+    <div class="card tint"><b>Dónde</b><p>Archivos con <code>@</code>.</p></div>
+    <div class="card tint"><b>Límites</b><p>«sin librerías», «solo este archivo».</p></div>
+    <div class="card tint"><b>Verificación</b><p>Un criterio, un test, una captura.</p></div>
   </div>
-  <div class="callout" style="margin-top:14px"><b>Trucos que funcionan:</b> «pregúntame lo que no esté claro antes de empezar» · «no escribas código todavía» · «explica tu razonamiento en 3 líneas» · «dame dos opciones con sus pros y contras».</div>
+  <div class="callout" style="margin-top:14px"><b>Trucos:</b> «pregúntame antes de empezar» · «no escribas código todavía» · «dame dos opciones». <a href="#s3-5">Plantilla completa →</a></div>
+</section>
+
+<section class="slide" id="s3-5" data-title="Plantilla: entrevista e iteración">
+  <span class="kicker">3.4</span>
+  <h2>Plantilla: que Claude te pregunte antes de programar</h2>
+  <div class="cols wide-l">
+    <div class="codewrap"><pre class="txt"><code>Quiero &lt;objetivo&gt;. Contexto: @README.md @docs/requisitos.md
+
+Antes de escribir código, entrevístame:
+- Hazme UNA pregunta cada vez, con tu respuesta recomendada.
+- Sigue hasta aclarar alcance, datos, casos límite y
+  cómo comprobaremos que funciona.
+- Si la respuesta está en el código, léelo en vez de preguntar.
+
+Después, itera conmigo:
+1. Resume lo acordado en docs/plan.md, en pasos pequeños.
+2. Implementa SOLO el siguiente paso y dime cómo probarlo.
+3. Espera mi «ok» (o mis correcciones) antes de seguir.</code></pre></div>
+    <div class="stack">
+      <ol class="steps">
+        <li><b>Entrevista</b>: Claude pregunta, tú decides.</li>
+        <li><b>Plan</b>: queda escrito en <code>docs/plan.md</code>.</li>
+        <li><b>Iterar</b>: un paso → pruebas → «ok» → commit.</li>
+      </ol>
+      <div class="callout ok"><b>Úsala con Opus en modo Plan</b>: la entrevista y el plan cuestan poco; rehacer código cuesta mucho.</div>
+      <div class="callout copper"><b>Conviértela en skill</b> (unidad 6): guárdala en <code>.claude/skills/entrevista/SKILL.md</code> con la descripción «Úsala cuando pidan una función o un proyecto nuevo». Es la idea de la skill <i>grill-me</i> de Matt Pocock.</div>
+    </div>
+  </div>
 </section>
 
 <section class="slide" id="s3-4" data-title="Revisar cambios y volver atrás">
-  <span class="kicker">3.4</span>
+  <span class="kicker">3.5</span>
   <h2>Revisar cambios y volver atrás</h2>
   <div class="cols">
-    <div class="prose">
-      <h3>Diffs</h3>
-      <ul>
-        <li>En modo Manual, Claude abre un <b>diff lado a lado</b> en el editor y espera.</li>
-        <li><b>Accept</b> / <b>Reject</b> para todo el archivo, o por bloque.</li>
-        <li>Puedes <b>editar tú</b> la propuesta antes de aceptar: Claude se entera.</li>
-        <li>Al rechazar, escribe qué quieres distinto: así corriges el rumbo sin empezar de nuevo.</li>
-        <li><code>/diff</code> muestra todos los cambios pendientes del proyecto.</li>
-      </ul>
-    </div>
-    <div class="prose">
-      <h3>Rewind (puntos de control)</h3>
-      <p>Pasa el ratón por un mensaje tuyo y pulsa ⟲ (o escribe <code>/rewind</code>):</p>
-      <ul>
-        <li><b>Rewind code to here</b>: deshace los cambios de archivos desde ese mensaje.</li>
-        <li><b>Fork conversation from here</b>: nueva rama de la conversación, sin tocar el código.</li>
-        <li><b>Fork conversation and rewind code</b>: las dos cosas.</li>
-      </ul>
-      <div class="callout warn"><b>No sustituye a Git.</b> Solo deshace las ediciones de Claude, no lo que hagan los comandos (un borrado, una instalación). Haz commits.</div>
-    </div>
+    <div class="card ind"><h3>Diffs</h3>
+      <ul class="dots"><li>Claude muestra el cambio <b>lado a lado</b></li><li><b>Accept</b> / <b>Reject</b>, todo o por bloque</li><li>Al rechazar, di qué quieres distinto</li><li><code>/diff</code>: todos los cambios pendientes</li></ul></div>
+    <div class="card cop"><h3>⟲ Rewind</h3>
+      <ul class="dots"><li>Ratón sobre tu mensaje → ⟲ (o <code>/rewind</code>)</li><li><b>Rewind code</b>: deshace los archivos</li><li><b>Fork conversation</b>: nueva rama de la charla</li><li>O las dos cosas a la vez</li></ul></div>
   </div>
+  <div class="callout warn"><b>Rewind no sustituye a Git.</b> No deshace lo que hagan los comandos. Haz commits.</div>
 </section>
 
 <section class="slide ex" id="e-permiso" data-title="Aprobar cambios en Manual" data-level="1">
@@ -1179,7 +1196,7 @@ python tareas.py                             # terminal
   <div>
     <span class="kicker">Unidad 4</span>
     <h2>Contexto y ahorro de tokens</h2>
-    <p class="lead">En proyectos largos el consumo se dispara y el agente empieza a “olvidar”. Saber mirar, limpiar y empezar de nuevo es lo que más mejora resultados y coste.</p>
+    <p class="lead">Conversación larga = más lenta, más cara y con olvidos.</p>
     <ul><li>La ventana de contexto</li><li>Sesiones: retomar, limpiar, compactar</li><li>El método de ahorro en 4 pasos</li><li>Plugins y trucos que ahorran · ejercicio: contexto lleno</li></ul>
   </div>
 </section>
@@ -1187,27 +1204,23 @@ python tareas.py                             # terminal
 <section class="slide" id="s4-1" data-title="La ventana de contexto">
   <span class="kicker">4.1</span>
   <h2>La ventana de contexto</h2>
-  <div class="cols">
-    <div class="prose">
-      <p>Todo lo que entra en la conversación ocupa la <b>memoria de trabajo</b> del modelo, medida en <b>tokens</b> (≈ ¾ de palabra): instrucciones del sistema, CLAUDE.md, herramientas, tus mensajes, cada archivo leído y cada salida de comando.</p>
-      <ul>
-        <li>En <b>cada mensaje</b> se vuelve a procesar todo. Si la sesión lleva 80.000 tokens, un simple «corrige la línea 4» procesa esos 80.000 otra vez.</li>
-        <li>Cuanto más llena: <b>más lento, más caro y peor atiende</b> a lo importante.</li>
-        <li>Al llenarse, Claude Code <b>compacta</b> (resume) automáticamente.</li>
-      </ul>
-      <div class="callout"><b>Regla práctica.</b> Una tarea = una conversación. Al cambiar de tema o de módulo, conversación nueva.</div>
-    </div>
-    <div class="stack">
-      <div class="ctxbar" aria-label="Ejemplo de reparto del contexto">
-        <span style="width:12%;background:#596079">sistema</span><span style="width:6%;background:#b25f25">CLAUDE</span><span style="width:30%;background:#3c4fc4">archivos leídos</span><span style="width:22%;background:#0b8763">salidas</span><span style="width:10%;background:#8a5800">chat</span><span style="width:20%;background:var(--surface-2);color:var(--muted)">libre</span>
-      </div>
-      <div class="cols3">
-        <div class="card"><span class="big">↑</span><b>Contexto útil</b><p>El archivo exacto con <code>@</code>, un CLAUDE.md bueno, documentación en Markdown.</p></div>
-        <div class="card"><span class="big">↓</span><b>Contexto basura</b><p>Logs enormes, PDF e imágenes innecesarios, temas viejos, intentos fallidos.</p></div>
-        <div class="card"><span class="big">⟲</span><b>Limpiar</b><p><code>/compact</code> conserva un resumen; <code>/clear</code> lo borra todo.</p></div>
-      </div>
+  <div class="ctxbar" aria-label="Ejemplo de reparto del contexto">
+    <span style="width:12%;background:#596079">sistema</span><span style="width:6%;background:#b25f25">CLAUDE</span><span style="width:30%;background:#3c4fc4">archivos leídos</span><span style="width:22%;background:#0b8763">salidas</span><span style="width:10%;background:#8a5800">chat</span><span style="width:20%;background:var(--surface-2);color:var(--muted)">libre</span>
+  </div>
+  <div class="cols" style="margin-top:16px">
+    <ul class="dots">
+      <li>Todo ocupa la <b>memoria de trabajo</b>, medida en <b>tokens</b> (≈ ¾ de palabra)</li>
+      <li><b>Cada mensaje</b> reprocesa todo: con 80.000 tokens, «corrige la línea 4» procesa 80.000</li>
+      <li>Más llena = <b>más lenta, más cara y más despistada</b></li>
+      <li>Al llenarse, se <b>compacta</b> sola</li>
+    </ul>
+    <div class="cols3">
+      <div class="card"><span class="big">↑</span><b>Útil</b><p><code>@archivo</code>, CLAUDE.md, Markdown.</p></div>
+      <div class="card"><span class="big">↓</span><b>Basura</b><p>Logs, PDF, temas viejos.</p></div>
+      <div class="card"><span class="big">⟲</span><b>Limpiar</b><p><code>/compact</code> · <code>/clear</code></p></div>
     </div>
   </div>
+  <div class="callout"><b>Regla práctica:</b> una tarea = una conversación.</div>
 </section>
 
 <section class="slide" id="s4-2" data-title="Sesiones">
@@ -1215,33 +1228,32 @@ python tareas.py                             # terminal
   <h2>Sesiones: retomar, limpiar y compactar</h2>
   <div class="tw cmd"><table>
     <tr><th>Comando o botón</th><th>Qué hace</th><th>Cuándo</th></tr>
-    <tr><td><code>/context</code> · indicador ◔</td><td>Muestra qué ocupa el contexto (cuadrícula de colores y sugerencias)</td><td>Va lento o “se le olvidan” cosas</td></tr>
-    <tr><td><code>/compact [qué conservar]</code></td><td>Resume la conversación y descarta código viejo e intentos fallidos</td><td>Misma tarea, conversación muy larga</td></tr>
-    <tr><td><code>/clear</code> (alias <code>/new</code>) · botón ＋</td><td>Conversación nueva y vacía; CLAUDE.md se vuelve a cargar</td><td>Cambias de tarea o de módulo</td></tr>
-    <tr><td><code>/resume</code> · 🕘 Session history</td><td>Retoma una conversación anterior con todo su contexto</td><td>Seguir mañana con lo de hoy</td></tr>
-    <tr><td><code>/btw pregunta</code></td><td>Pregunta rápida al margen <b>sin añadirla</b> a la conversación</td><td>Una duda que no quieres que ensucie la tarea</td></tr>
-    <tr><td><code>/usage</code> (alias <code>/cost</code>)</td><td>Coste de la sesión, límites del plan y estadísticas</td><td>Antes de lanzar algo grande</td></tr>
-    <tr><td><i>Open in New Tab</i> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>)</td><td>Otra conversación en paralelo</td><td>Dos tareas independientes a la vez</td></tr>
+    <tr><td><code>/context</code> · indicador ◔</td><td>Muestra qué ocupa el contexto</td><td>Va lento u olvida cosas</td></tr>
+    <tr><td><code>/compact [qué conservar]</code></td><td>Resume y descarta lo viejo</td><td>Misma tarea, charla larga</td></tr>
+    <tr><td><code>/clear</code> (<code>/new</code>) · botón ＋</td><td>Conversación nueva y vacía</td><td>Cambias de tarea</td></tr>
+    <tr><td><code>/resume</code> · 🕘</td><td>Retoma una conversación anterior</td><td>Seguir mañana</td></tr>
+    <tr><td><code>/btw pregunta</code></td><td>Pregunta al margen, sin guardarla</td><td>Una duda suelta</td></tr>
+    <tr><td><code>/usage</code> (<code>/cost</code>)</td><td>Coste y límites del plan</td><td>Antes de algo grande</td></tr>
   </table></div>
-  <div class="callout copper"><b>El historial no cuesta.</b> Puedes guardar todas las conversaciones pasadas que quieras: solo consume la conversación <b>activa</b>. Cerrar con <code>/clear</code> no borra nada; la recuperas con <code>/resume</code>.</div>
+  <div class="callout copper"><b>El historial no cuesta.</b> Solo consume la conversación activa. <code>/clear</code> no borra: vuelves con <code>/resume</code>.</div>
 </section>
 
 <section class="slide" id="s4-3" data-title="Ahorrar tokens">
   <span class="kicker">4.3</span>
   <h2>El método de ahorro en 4 pasos</h2>
   <div class="cols4">
-    <div class="card ind"><span class="big">1</span><b>Mirar</b><p><code>/context</code> y <code>/usage</code>: qué llena la memoria y cuánto llevas.</p></div>
-    <div class="card cop"><span class="big">2</span><b>Limpiar</b><p>Conversación larga en la misma tarea → <code>/compact</code> diciendo qué conservar.</p></div>
-    <div class="card ok"><span class="big">3</span><b>Empezar de nuevo</b><p>Nueva tarea o módulo → <code>/clear</code>. Si hay que recordar algo, va a <code>CLAUDE.md</code> o a <code>docs/</code>.</p></div>
-    <div class="card warn"><span class="big">4</span><b>Elegir bien</b><p>Modelo y esfuerzo adecuados a la tarea; Plan antes de cambios grandes.</p></div>
+    <div class="card ind"><span class="big">1</span><b>Mirar</b><p><code>/context</code> · <code>/usage</code></p></div>
+    <div class="card cop"><span class="big">2</span><b>Limpiar</b><p>Misma tarea, charla larga → <code>/compact</code></p></div>
+    <div class="card ok"><span class="big">3</span><b>Empezar de nuevo</b><p>Nueva tarea → <code>/clear</code></p></div>
+    <div class="card warn"><span class="big">4</span><b>Elegir bien</b><p>Modelo y esfuerzo justos · Plan primero</p></div>
   </div>
   <div class="tw" style="margin-top:14px"><table>
     <tr><th>Hábito</th><th>Por qué ahorra</th></tr>
     <tr><td>Señalar con <code>@archivo</code> o selección</td><td>Claude no tiene que buscar ni leer archivos enteros</td></tr>
     <tr><td>Documentación en <b>Markdown</b>, no PDF ni capturas</td><td>El texto plano ocupa muchos menos tokens</td></tr>
     <tr><td>No pegar logs enteros</td><td>Mejor el error exacto o las últimas líneas</td></tr>
-    <tr><td><b>CLAUDE.md corto</b> · <b>skills</b> para procedimientos</td><td>CLAUDE.md se carga siempre; de una skill solo su descripción hasta que hace falta</td></tr>
-    <tr><td>Desactivar MCP y plugins que no uses</td><td>Sus definiciones ocupan contexto en cada mensaje (<code>/skill-doctor</code> y <code>/context</code> lo muestran)</td></tr>
+    <tr><td><b>CLAUDE.md corto</b> · <b>skills</b> para procedimientos</td><td>CLAUDE.md se carga siempre; una skill, solo al usarla</td></tr>
+    <tr><td>Desactivar MCP y plugins que no uses</td><td>Ocupan contexto en cada mensaje</td></tr>
     <tr><td>Modo Plan antes de cambios grandes</td><td>Rehacer trabajo es lo más caro</td></tr>
   </table></div>
 </section>
@@ -1251,19 +1263,18 @@ python tareas.py                             # terminal
   <h2>Trucos y plugins que ahorran</h2>
   <div class="cols">
     <div class="stack">
-      <h3>Tareas sueltas desde la terminal: <code>claude -p</code></h3>
-      <p>Lee lo necesario, responde y se cierra. No alarga el historial de tu conversación principal (CLI, unidad 7).</p>
-      <div class="codewrap"><pre class="sh"><code>claude -p "revisa js/app.js y lista los errores de accesibilidad"
+      <div class="card tint"><b>Tareas sueltas: <code>claude -p</code></b><p>Responde y se cierra. No alarga tu conversación.</p></div>
+      <div class="codewrap"><pre class="sh"><code>claude -p "lista los errores de accesibilidad de js/app.js"
 claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></div>
-      <div class="callout"><b>Subagentes.</b> Para explorar mucho código: «usa un subagente para buscar dónde se valida el correo». Lee en su propio contexto y te devuelve solo el resumen.</div>
+      <div class="card tint"><b>Subagentes</b><p>«usa un subagente para buscar dónde se valida el correo». Te devuelve solo el resumen.</p></div>
     </div>
     <div class="stack">
       <div class="tw"><table>
-        <tr><th>Plugin (comunidad)</th><th>Qué hace</th></tr>
-        <tr><td><b>ponytail</b></td><td>Obliga a la solución más simple que funciona: menos código, menos que revisar. <code>/ponytail lite|full|ultra|off</code> · <code>/ponytail-review</code> (cambios recientes) · <code>/ponytail-audit</code> (todo el repo) · <code>/ponytail-gain</code></td></tr>
-        <tr><td><b>caveman</b></td><td>Respuestas telegráficas. <code>/caveman</code> · <code>/ultracave</code> · <code>/caveman off</code>. Sus reglas añaden ~1.000 tokens de entrada por mensaje y el ahorro medido es modesto.</td></tr>
+        <tr><th>Plugin</th><th>Qué hace</th></tr>
+        <tr><td><b>ponytail</b></td><td>La solución más simple que funciona. <code>/ponytail full</code> · <code>/ponytail-review</code> · <code>/ponytail-audit</code></td></tr>
+        <tr><td><b>caveman</b></td><td>Respuestas telegráficas. <code>/caveman</code> · <code>/caveman off</code></td></tr>
       </table></div>
-      <div class="callout warn"><b>ponytail + caveman chocan</b>: los dos mandan sobre el estilo de las respuestas. Usa uno, o desactiva el otro (<code>claude plugin disable caveman@caveman</code>). Para principiantes, respuestas demasiado escuetas dificultan aprender: mejor <b>ponytail</b>.</div>
+      <div class="callout warn"><b>No uses los dos a la vez:</b> chocan. Para aprender, mejor <b>ponytail</b>.</div>
     </div>
   </div>
 </section>
@@ -1300,33 +1311,38 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
   <div>
     <span class="kicker">Unidad 5</span>
     <h2>Comandos slash</h2>
-    <p class="lead">Escribe <code>/</code> en la caja de Claude y aparece el menú. Los comandos son <b>atajos</b> exactos; casi todo lo que hacen también se puede pedir con palabras en el chat.</p>
-    <ul><li>Los esenciales</li><li>Revisión, configuración y ayuda</li><li>Atajos de teclado</li></ul>
+    <p class="lead">Escribe <code>/</code> en la caja de Claude: aparece el menú.</p>
+    <ul><li>Los esenciales</li><li>Revisión, configuración y ayuda</li></ul>
   </div>
 </section>
 
 <section class="slide" id="s5-1" data-title="Comandos esenciales">
   <span class="kicker">5.1</span>
   <h2>Comandos esenciales</h2>
-  <div class="tw cmd"><table>
-    <tr><th>Comando</th><th>Para</th><th>O en el chat / interfaz</th></tr>
-    <tr><td colspan="3" style="color:var(--accent);font-weight:700">Proyecto y memoria</td></tr>
-    <tr><td><code>/init</code></td><td>Crear o actualizar <code>CLAUDE.md</code></td><td>«Analiza el proyecto y crea un CLAUDE.md»</td></tr>
-    <tr><td><code>/memory</code></td><td>Editar los CLAUDE.md y la memoria automática</td><td>«Añade a CLAUDE.md que…»</td></tr>
-    <tr><td><code>@archivo</code> · <code>@carpeta/</code></td><td>Señalar un archivo o carpeta en tu mensaje</td><td>Selección + <kbd>Alt</kbd>+<kbd>K</kbd></td></tr>
-    <tr><td colspan="3" style="color:var(--accent);font-weight:700">Conversación y contexto</td></tr>
-    <tr><td><code>/clear</code> (<code>/new</code>, <code>/reset</code>)</td><td>Conversación nueva con contexto vacío</td><td>Botón <b>＋</b></td></tr>
-    <tr><td><code>/resume</code></td><td>Retomar una conversación anterior</td><td>🕘 Session history</td></tr>
-    <tr><td><code>/compact [instrucciones]</code></td><td>Resumir para liberar contexto</td><td>— (también automático)</td></tr>
-    <tr><td><code>/context</code></td><td>Ver qué ocupa el contexto</td><td>Indicador ◔</td></tr>
-    <tr><td><code>/usage</code> (<code>/cost</code>)</td><td>Coste, límites del plan y estadísticas</td><td>—</td></tr>
-    <tr><td><code>/rewind</code></td><td>Volver a un punto anterior (código y/o conversación)</td><td>Botón <b>⟲</b> en tu mensaje</td></tr>
-    <tr><td><code>/btw pregunta</code></td><td>Pregunta al margen sin añadirla a la conversación</td><td>—</td></tr>
-    <tr><td colspan="3" style="color:var(--accent);font-weight:700">Modo y modelo</td></tr>
-    <tr><td><code>/plan [tarea]</code></td><td>Entrar en modo Plan (y empezar con esa tarea)</td><td>Indicador de modo · «no cambies nada, dame un plan»</td></tr>
-    <tr><td><code>/model [nombre]</code></td><td>Cambiar de modelo (opus, sonnet, haiku)</td><td>Clic en el nombre del modelo</td></tr>
-    <tr><td><code>/effort [nivel]</code></td><td>Esfuerzo: low · medium · high · xhigh · max</td><td>Selector de modelo</td></tr>
-  </table></div>
+  <div class="cols">
+    <div class="tw cmd"><table>
+      <tr><th>Comando</th><th>Para</th><th>O en la interfaz</th></tr>
+      <tr><td colspan="3" style="color:var(--accent);font-weight:700">Proyecto y memoria</td></tr>
+      <tr><td><code>/init</code></td><td>Crear <code>CLAUDE.md</code></td><td>«crea un CLAUDE.md»</td></tr>
+      <tr><td><code>/memory</code></td><td>Editar <code>CLAUDE.md</code></td><td>«añade a CLAUDE.md…»</td></tr>
+      <tr><td><code>@archivo</code></td><td>Señalar un archivo</td><td>Selección + <kbd>Alt</kbd>+<kbd>K</kbd></td></tr>
+      <tr><td colspan="3" style="color:var(--accent);font-weight:700">Modo y modelo</td></tr>
+      <tr><td><code>/plan [tarea]</code></td><td>Modo Plan</td><td>Indicador de modo</td></tr>
+      <tr><td><code>/model [nombre]</code></td><td>opus · sonnet · haiku</td><td>Nombre del modelo</td></tr>
+      <tr><td><code>/effort [nivel]</code></td><td>low … max</td><td>Selector de modelo</td></tr>
+    </table></div>
+    <div class="tw cmd"><table>
+      <tr><th>Comando</th><th>Para</th><th>O en la interfaz</th></tr>
+      <tr><td colspan="3" style="color:var(--accent);font-weight:700">Conversación y contexto</td></tr>
+      <tr><td><code>/clear</code> (<code>/new</code>)</td><td>Conversación nueva</td><td>Botón <b>＋</b></td></tr>
+      <tr><td><code>/resume</code></td><td>Retomar una anterior</td><td>🕘 historial</td></tr>
+      <tr><td><code>/compact</code></td><td>Resumir y liberar</td><td>Automático al llenarse</td></tr>
+      <tr><td><code>/context</code></td><td>Qué ocupa el contexto</td><td>Indicador ◔</td></tr>
+      <tr><td><code>/usage</code> (<code>/cost</code>)</td><td>Coste y límites</td><td>—</td></tr>
+      <tr><td><code>/rewind</code></td><td>Volver atrás</td><td>Botón <b>⟲</b></td></tr>
+      <tr><td><code>/btw pregunta</code></td><td>Pregunta al margen</td><td>—</td></tr>
+    </table></div>
+  </div>
 </section>
 
 <section class="slide" id="s5-2" data-title="Revisión, configuración y ayuda">
@@ -1336,53 +1352,27 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
     <div class="tw cmd"><table>
       <tr><th>Comando</th><th>Para</th></tr>
       <tr><td colspan="2" style="color:var(--accent);font-weight:700">Revisar</td></tr>
-      <tr><td><code>/diff</code></td><td>Ver los cambios del proyecto, incluidos los de Claude</td></tr>
-      <tr><td><code>/code-review [--fix]</code> (<code>/review</code>)</td><td>Buscar errores en tus cambios; con <code>--fix</code> los corrige</td></tr>
-      <tr><td><code>/security-review</code></td><td>Buscar vulnerabilidades en los cambios de tu rama</td></tr>
-      <tr><td><code>/simplify</code></td><td>Limpiar y simplificar el código cambiado</td></tr>
-      <tr><td colspan="2" style="color:var(--accent);font-weight:700">Configurar</td></tr>
-      <tr><td><code>/config</code> · <code>/status</code></td><td>Ajustes · versión, modelo y cuenta</td></tr>
-      <tr><td><code>/permissions</code> · <code>/hooks</code></td><td>Reglas allow / ask / deny · ver hooks</td></tr>
-      <tr><td><code>/mcp</code></td><td>Servidores MCP y su estado</td></tr>
-      <tr><td><code>/plugin</code> (terminal) · <code>/plugins</code> (VS Code)</td><td>Buscar, instalar y gestionar plugins</td></tr>
-      <tr><td><code>/skills</code> · <code>/skill-doctor</code></td><td>Listar skills · cuánto contexto cuesta cada una</td></tr>
+      <tr><td><code>/diff</code></td><td>Ver los cambios</td></tr>
+      <tr><td><code>/code-review [--fix]</code></td><td>Buscar errores (y corregirlos)</td></tr>
+      <tr><td><code>/security-review</code></td><td>Buscar vulnerabilidades</td></tr>
+      <tr><td><code>/simplify</code></td><td>Simplificar lo cambiado</td></tr>
       <tr><td colspan="2" style="color:var(--accent);font-weight:700">Ayuda y cuenta</td></tr>
-      <tr><td><code>/help</code> · <code>/doctor</code></td><td>Lista de comandos · diagnosticar la instalación</td></tr>
-      <tr><td><code>/export</code> · <code>/copy</code></td><td>Guardar la conversación · copiar la última respuesta</td></tr>
-      <tr><td><code>/login</code> · <code>/logout</code></td><td>Iniciar o cerrar sesión</td></tr>
+      <tr><td><code>/help</code> · <code>/doctor</code></td><td>Comandos · diagnosticar</td></tr>
+      <tr><td><code>/export</code> · <code>/copy</code></td><td>Guardar charla · copiar respuesta</td></tr>
+      <tr><td><code>/login</code> · <code>/logout</code></td><td>Sesión</td></tr>
     </table></div>
     <div class="stack">
-      <div class="callout"><b>No existen</b> <code>/edit</code> ni <code>/terminal</code>, aunque aparezcan en algunos apuntes. Para editar, <b>pídelo en el chat</b>; para ejecutar un comando tú, usa el terminal de VS Code o, en la CLI, <code>!comando</code>.</div>
-      <div class="callout copper"><b>Tus propios comandos.</b> Un archivo <code>.claude/commands/subir.md</code> crea <code>/subir</code>; una skill invocable también aparece en el menú (unidad 6). Los plugins añaden los suyos como <code>/plugin:comando</code>.</div>
-      <div class="callout warn"><b>Panel vs. terminal.</b> Algunos comandos solo existen en la CLI y la lista cambia con cada versión. Lo fiable: escribe <code>/</code> y mira el menú, o <code>/help</code>.</div>
+      <div class="tw cmd"><table>
+        <tr><th>Comando</th><th>Para</th></tr>
+        <tr><td colspan="2" style="color:var(--accent);font-weight:700">Configurar</td></tr>
+        <tr><td><code>/config</code> · <code>/status</code></td><td>Ajustes · versión y cuenta</td></tr>
+        <tr><td><code>/permissions</code> · <code>/hooks</code></td><td>Permisos · hooks</td></tr>
+        <tr><td><code>/mcp</code></td><td>Servidores MCP</td></tr>
+        <tr><td><code>/plugins</code> (<code>/plugin</code> en CLI)</td><td>Gestionar plugins</td></tr>
+        <tr><td><code>/skills</code> · <code>/skill-doctor</code></td><td>Skills · su coste</td></tr>
+      </table></div>
+      <div class="callout warn"><b>No existen</b> <code>/edit</code> ni <code>/terminal</code>. La lista cambia: escribe <code>/</code> para verla.</div>
     </div>
-  </div>
-</section>
-
-<section class="slide" id="s5-3" data-title="Atajos de teclado">
-  <span class="kicker">5.3</span>
-  <h2>Atajos de teclado en VS Code</h2>
-  <div class="cols">
-    <div class="tw cmd"><table>
-      <tr><th>Atajo (Windows/Linux)</th><th></th></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>Esc</kbd></td><td>Saltar entre editor y Claude</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd></td><td>Conversación en nueva pestaña</td></tr>
-      <tr><td><kbd>Alt</kbd>+<kbd>K</kbd></td><td>Insertar la selección como <code>@archivo#líneas</code></td></tr>
-      <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Cambiar de modo</td></tr>
-      <tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Nueva línea en el mensaje</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd> · <kbd>Shift</kbd>+arrastrar</td><td>Pegar captura · adjuntar archivo</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>ñ</kbd></td><td>Terminal integrado (teclado español)</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td>Paleta de comandos de VS Code</td></tr>
-    </table></div>
-    <div class="tw cmd"><table>
-      <tr><th>En la terminal (CLI)</th><th></th></tr>
-      <tr><td><kbd>Esc</kbd></td><td>Interrumpir a Claude</td></tr>
-      <tr><td><kbd>Esc</kbd> <kbd>Esc</kbd></td><td>Rewind</td></tr>
-      <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Cambiar de modo</td></tr>
-      <tr><td><code>!comando</code></td><td>Ejecutar tú un comando; la salida entra en el contexto</td></tr>
-      <tr><td><code>@archivo</code> + <kbd>Tab</kbd></td><td>Autocompletar ruta</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd> · <code>/exit</code></td><td>Salir</td></tr>
-    </table></div>
   </div>
 </section>
 
@@ -1392,7 +1382,7 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
   <div>
     <span class="kicker">Unidad 6</span>
     <h2>Personalizar: CLAUDE.md, skills, hooks, MCP y plugins</h2>
-    <p class="lead">Claude Code no adivina: al empezar busca archivos de configuración en sitios concretos. Con ellos le enseñas tareas, le pones normas que se cumplen siempre y le das herramientas nuevas.</p>
+    <p class="lead">Enséñale tareas, ponle normas y dale herramientas.</p>
     <ul><li>Dónde busca Claude su configuración</li><li>Comandos propios y skills · ejercicios</li><li>Hooks y MCP</li><li>Cómo buscar plugins y skills recomendables</li><li>Plugins recomendados</li></ul>
   </div>
 </section>
@@ -1402,43 +1392,45 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
   <h2>Dónde busca Claude su configuración</h2>
   <div class="cols wide-r">
     <div class="tree">inscripcion-evento/
-├── <b>CLAUDE.md</b>               <i># reglas y contexto (siempre)</i>
-├── <b>.mcp.json</b>               <i># servidores MCP del equipo</i>
+├── <b>CLAUDE.md</b>               <i># reglas (siempre)</i>
+├── <b>.mcp.json</b>               <i># servidores MCP</i>
 └── <b>.claude/</b>
-    ├── <b>settings.json</b>       <i># permisos, hooks, plugins (a Git)</i>
-    ├── <b>settings.local.json</b> <i># los tuyos (no a Git)</i>
-    ├── <b>commands/</b>subir.md   <i># → /subir</i>
+    ├── <b>settings.json</b>       <i># permisos, hooks</i>
+    ├── <b>settings.local.json</b> <i># solo tuyo</i>
+    ├── <b>commands/</b>revisar.md <i># → /revisar</i>
     ├── <b>skills/</b>
-    │   └── informe/<b>SKILL.md</b> <i># una carpeta por skill</i>
+    │   └── subir/<b>SKILL.md</b>  <i># una carpeta por skill</i>
     ├── <b>agents/</b>             <i># subagentes</i>
-    └── <b>hooks/</b>              <i># scripts de tus hooks</i>
+    └── <b>hooks/</b>              <i># scripts de hooks</i>
 ~/.claude/                  <i># lo mismo, para todos tus proyectos</i></div>
     <div class="tw"><table>
-      <tr><th>Pieza</th><th>Dónde</th><th>Cómo la usa Claude</th></tr>
-      <tr><td><b>CLAUDE.md</b></td><td>Raíz del proyecto</td><td>La lee <b>siempre</b> al empezar. Se genera con <code>/init</code>. Son <b>indicaciones</b>: normalmente las sigue, pero puede olvidarlas.</td></tr>
-      <tr><td><b>Skills</b></td><td><code>.claude/skills/&lt;nombre&gt;/SKILL.md</code></td><td>Lee solo la cabecera (nombre y descripción). Carga la skill entera cuando la tarea encaja, o cuando la invocas con <code>/nombre</code>.</td></tr>
-      <tr><td><b>Hooks</b></td><td><code>.claude/settings.json</code></td><td>Scripts que se ejecutan <b>siempre</b> en un evento (antes de editar, después…). No son reglas de CLAUDE.md: se cumplen sin excepción.</td></tr>
-      <tr><td><b>MCP</b></td><td><code>.mcp.json</code></td><td>Carga herramientas externas (navegador, documentación, bases de datos).</td></tr>
+      <tr><th>Pieza</th><th>Cuándo la usa Claude</th></tr>
+      <tr><td><b>CLAUDE.md</b></td><td><b>Siempre</b>. Son indicaciones: puede olvidarlas.</td></tr>
+      <tr><td><b>Skills</b></td><td>Lee la descripción; carga el resto <b>si la tarea encaja</b>.</td></tr>
+      <tr><td><b>Hooks</b></td><td>En un evento, <b>sin excepción</b>.</td></tr>
+      <tr><td><b>MCP</b></td><td>Como herramientas externas.</td></tr>
     </table>
-    <p style="margin-top:.6em;font-size:.92em">Lo que está en el proyecto se comparte por Git; lo de <code>~/.claude/</code> y <code>*.local.*</code> es solo tuyo.</p></div>
+    <p style="margin:.6em .9em;font-size:.92em;color:var(--muted)">Proyecto → se comparte por Git. <code>~/.claude/</code> y <code>*.local.*</code> → solo tú.</p></div>
   </div>
 </section>
 
 <section class="slide" id="s6-2" data-title="Comandos propios y skills">
   <span class="kicker">6.2</span>
-  <h2>Comandos propios y skills: enseñarle lo que repites</h2>
-  <div class="cols">
-    <div class="prose">
-      <p>Una <b>skill</b> es una carpeta con un <code>SKILL.md</code>: instrucciones (y, si hace falta, plantillas o scripts) para una tarea concreta. Claude solo lee su <b>descripción</b>; cuando tu petición encaja, carga la skill y la sigue. No gasta contexto mientras no se usa.</p>
-      <ul>
-        <li>La <b>descripción</b> es lo más importante: dice <i>qué hace</i> y <i>cuándo usarla</i>.</li>
-        <li>Créala a mano o <b>pidiéndoselo a Claude</b>: «crea una skill que…». El plugin oficial <code>skill-creator</code> ayuda a hacerlas bien.</li>
-        <li>Un <b>comando</b> (<code>.claude/commands/subir.md</code>) es un prompt que lanzas tú con <code>/subir</code>. <code>$ARGUMENTS</code> recoge lo que escribas detrás.</li>
-        <li>Nueva skill y no aparece: <code>/reload-skills</code>. Listado: <code>/skills</code>.</li>
-      </ul>
-    </div>
-    <div class="stack">
-      <pre class="txt"><code>.claude/skills/subir/SKILL.md
+  <h2>Skills: enséñale lo que repites</h2>
+  <div class="flow">
+    <div class="ind"><b>Lee la descripción</b><small>de cada skill, siempre</small></div>
+    <div class="cop"><b>Tu petición encaja</b><small>«súbelo a GitHub»</small></div>
+    <div class="ok"><b>Carga la skill</b><small>y sigue sus pasos</small></div>
+  </div>
+  <div class="cols" style="margin-top:16px">
+    <ul class="dots">
+      <li>Una <b>skill</b> = carpeta con <code>SKILL.md</code></li>
+      <li>La <b>descripción</b> dice qué hace y <b>cuándo</b> usarla</li>
+      <li>Créala pidiéndolo: «crea una skill que…»</li>
+      <li>Un <b>comando</b> (<code>.claude/commands/</code>) lo lanzas tú: <code>/revisar archivo</code></li>
+      <li><code>/skills</code> las lista · <code>/reload-skills</code> recarga</li>
+    </ul>
+    <pre class="txt"><code>.claude/skills/subir/SKILL.md
 ---
 name: subir
 description: Guarda y sube los cambios a GitHub.
@@ -1448,8 +1440,6 @@ description: Guarda y sube los cambios a GitHub.
 2. Propón un mensaje de commit en español.
 3. Tras mi visto bueno: commit y `git push`.
 4. Nunca uses --force.</code></pre>
-      <div class="callout copper"><b>¿Comando o skill?</b> El comando lo lanzas tú. La skill la elige Claude cuando la necesita (y también puedes invocarla con <code>/subir</code>), y puede llevar archivos de apoyo.</div>
-    </div>
   </div>
 </section>
 
@@ -1509,29 +1499,29 @@ description: Guarda y sube los cambios a GitHub.
 
 <section class="slide" id="s6-3" data-title="Hooks y MCP">
   <span class="kicker">6.3</span>
-  <h2>Hooks y MCP en cinco minutos</h2>
+  <h2>Hooks y MCP</h2>
   <div class="cols">
     <div class="stack">
-      <h3>Hooks: normas que se cumplen siempre</h3>
-      <p>Un <b>hook</b> es un comando que Claude Code ejecuta automáticamente en un evento: <code>PreToolUse</code> (antes de usar una herramienta, y puede <b>bloquearla</b>), <code>PostToolUse</code> (después, por ejemplo para formatear), <code>Stop</code> (al terminar)… Se configuran en <code>.claude/settings.json</code>.</p>
-      <pre class="txt"><code>{ "hooks": { "PreToolUse": [{
-    "matcher": "Read|Edit",
-    "hooks": [{ "type": "command",
-      "command": "python .claude/hooks/proteger_env.py" }]
-}]}}</code></pre>
-      <div class="callout"><b>Lo fácil:</b> pídeselo. «Crea un hook que impida leer o editar <code>.env</code>». Claude escribe el script y la configuración; tú revisas y apruebas. <code>/hooks</code> los muestra.</div>
+      <h3 style="margin:0">🪝 Hooks: normas que se cumplen siempre</h3>
+      <div class="flow">
+        <div class="cop"><b>Claude va a leer <code>.env</code></b></div>
+        <div class="ind"><b>Hook</b><small>tu script</small></div>
+        <div class="bad"><b>⛔ Bloqueado</b></div>
+      </div>
+      <pre class="txt"><code>// .claude/settings.json
+{ "hooks": { "PreToolUse": [{ "matcher": "Read|Edit",
+  "hooks": [{ "type": "command",
+    "command": "python .claude/hooks/proteger_env.py" }] }] } }</code></pre>
+      <div class="callout"><b>Lo fácil:</b> «crea un hook que impida leer <code>.env</code>». Ver: <code>/hooks</code></div>
     </div>
     <div class="stack">
-      <h3>MCP: herramientas nuevas</h3>
-      <p><b>Model Context Protocol</b> es un estándar abierto para conectar herramientas externas: un navegador, la documentación de una librería, una base de datos, GitHub… Se declaran en <code>.mcp.json</code>:</p>
+      <h3 style="margin:0">🔌 MCP: herramientas nuevas</h3>
+      <ul class="dots"><li>Estándar para conectar herramientas externas</li><li>Navegador, documentación, bases de datos, GitHub</li><li>Se declaran en <code>.mcp.json</code> · estado: <code>/mcp</code></li></ul>
       <pre class="txt"><code>{ "mcpServers": {
-    "playwright": {
-      "command": "npx",
-      "args": ["@playwright/mcp@latest"]
-    }
-}}</code></pre>
-      <p style="font-size:.92em">Con este servidor Claude puede abrir tu <code>index.html</code> en un navegador real, rellenar el formulario y hacer capturas. Necesita Node.js. <code>/mcp</code> muestra el estado.</p>
-      <div class="callout warn"><b>Solo código de confianza.</b> Hooks y servidores MCP se ejecutan en tu equipo con tus permisos. Revísalos antes de abrir Claude en un proyecto ajeno.</div>
+    "playwright": { "command": "npx",
+      "args": ["@playwright/mcp@latest"] } } }</code></pre>
+      <p style="margin:0;font-size:.92em">Ejemplo: Claude abre tu web en un navegador real y la prueba.</p>
+      <div class="callout warn"><b>Solo código de confianza:</b> se ejecutan con tus permisos.</div>
     </div>
   </div>
 </section>
@@ -1553,49 +1543,49 @@ description: Guarda y sube los cambios a GitHub.
 
 <section class="slide" id="s6-5" data-title="Buscar plugins y skills">
   <span class="kicker">6.5</span>
-  <h2>Cómo buscar plugins y skills recomendables</h2>
+  <h2>Cómo buscar plugins y skills</h2>
   <div class="cols">
+    <ol class="steps">
+      <li><b>Catálogo oficial:</b> <code>/plugins</code> en VS Code · <code>/plugin</code> en la terminal</li>
+      <li><b>En la web:</b> <a href="https://claude.com/marketplace">claude.com/marketplace</a></li>
+      <li><b>Pregúntale a Claude</b> qué encaja en tu proyecto</li>
+      <li><b>Comunidad:</b> <a href="https://skills.sh">skills.sh</a> · <code>npx skills find formulario</code></li>
+      <li><b>Antes de instalar:</b> qué trae y cuánto contexto ocupa</li>
+    </ol>
     <div class="stack">
-      <ol class="steps">
-        <li><b>El catálogo oficial.</b> En VS Code escribe <code>/plugins</code> → pestaña <i>Plugins</i> → busca. En la terminal, <code>/plugin</code> abre la pestaña <i>Discover</i>. El marketplace oficial de Anthropic, <code>claude-plugins-official</code>, ya viene añadido.</li>
-        <li><b>En la web:</b> <a href="https://claude.com/marketplace">claude.com/marketplace</a>. El botón <i>Claude Code</i> copia el comando de instalación.</li>
-        <li><b>Pregúntale a Claude</b> por tu proyecto (abajo).</li>
-        <li><b>Directorio de la comunidad</b> <a href="https://skills.sh">skills.sh</a>, con Node.js: <code>npx skills find formulario</code>. La skill <code>find-skills</code> hace esa búsqueda desde el chat: <code>npx skills add vercel-labs/skills --skill find-skills</code>.</li>
-        <li><b>Antes de instalar</b>, abre la ficha: qué instala (comandos, hooks, MCP) y su <b>coste de contexto</b> en cada mensaje.</li>
-      </ol>
-    </div>
-    <div class="stack">
-      <div class="codewrap"><pre class="sh"><code>> Mira este proyecto y recomiéndame como mucho 3 plugins del
-  marketplace oficial. Para cada uno: qué aporta aquí, qué instala
-  y cuánto contexto añade. No instales nada todavía.
+      <div class="codewrap"><pre class="sh"><code>> Recomiéndame como mucho 3 plugins para este
+  proyecto. No instales nada todavía.
 > /plugin install superpowers@claude-plugins-official
-> /plugin marketplace add DietrichGebert/ponytail     # comunidad: añade su catálogo
+> /plugin marketplace add DietrichGebert/ponytail
 > /plugin install ponytail@ponytail
-> /reload-plugins                                     # si lo pide
-> /skill-doctor                                       # coste y uso de cada skill</code></pre></div>
-      <div class="callout warn"><b>Un plugin es código de terceros.</b> Puede traer hooks y servidores MCP que se ejecutan en tu equipo. Instala solo lo que conozcas y no “por si acaso”: cada plugin añade contexto. Los que no uses, desactívalos.</div>
-      <div class="callout"><b>Ámbito al instalar</b>: <i>para ti</i> (todos tus proyectos), <i>para el proyecto</i> (todo el equipo, va a Git) o <i>local</i> (solo tú en este repo).</div>
+> /skill-doctor               # coste de cada skill</code></pre></div>
+      <div class="callout warn"><b>Un plugin es código de terceros.</b> Instala solo lo que conozcas; desactiva lo que no uses.</div>
     </div>
   </div>
 </section>
 
 <section class="slide" id="s6-6" data-title="Plugins recomendados">
   <span class="kicker">6.6</span>
-  <h2>Plugins y skills recomendados para empezar</h2>
-  <div class="tw"><table>
-    <tr><th>Plugin</th><th>Para qué sirve</th><th>Instalar</th><th>Uso</th></tr>
-    <tr><td colspan="4" style="color:var(--accent);font-weight:700">Marketplace oficial (<code>claude-plugins-official</code>)</td></tr>
-    <tr><td><b>superpowers</b></td><td>Método para proyectos grandes: primero te <b>entrevista</b> para aclarar qué quieres, después escribe un plan en tareas pequeñas y trabaja con pruebas (test que falla → código mínimo → siguiente tarea).</td><td><code>/plugin install superpowers@claude-plugins-official</code></td><td>Automático: sus skills (brainstorming, writing-plans, test-driven-development…) se activan solas. O «usa superpowers para…»</td></tr>
-    <tr><td><b>skill-creator</b></td><td>Crear y mejorar tus propias skills hablando con Claude</td><td><code>/plugin install skill-creator@claude-plugins-official</code></td><td>«Crea una skill que…»</td></tr>
-    <tr><td><b>frontend-design</b></td><td>Interfaces web con mejor diseño, menos “genéricas”</td><td><code>/plugin install frontend-design@claude-plugins-official</code></td><td>Automático al pedir interfaces</td></tr>
-    <tr><td><b>learning-output-style</b></td><td>Modo aprendizaje: te pide escribir tú las partes clave. Muy útil al empezar.</td><td><code>/plugin install learning-output-style@claude-plugins-official</code></td><td>Automático</td></tr>
-    <tr><td colspan="4" style="color:var(--accent);font-weight:700">Comunidad (añade antes su marketplace · revisa su README)</td></tr>
-    <tr><td><b>ponytail</b></td><td>Código mínimo, sin sobreingeniería; revisión y auditoría</td><td><code>/plugin marketplace add DietrichGebert/ponytail</code> → <code>/plugin install ponytail@ponytail</code></td><td><code>/ponytail full</code> · <code>/ponytail-review</code> · <code>/ponytail-audit</code></td></tr>
-    <tr><td><b>impeccable</b></td><td>Diseño UI/UX: crítica, auditoría de accesibilidad y pulido</td><td><code>/plugin marketplace add pbakaus/impeccable</code> → instalar desde <code>/plugin</code></td><td><code>/impeccable init</code> · <code>critique</code> · <code>audit</code> · <code>polish</code></td></tr>
-    <tr><td><b>claude-mem</b></td><td>Memoria entre sesiones: resume lo hecho y lo aporta al empezar una sesión limpia</td><td><code>/plugin marketplace add thedotmack/claude-mem</code> → <code>/plugin install claude-mem</code></td><td>Automático (reinicia Claude Code)</td></tr>
-    <tr><td><b>caveman</b></td><td>Respuestas ultracortas. Choca con ponytail (unidad 4).</td><td><code>/plugin marketplace add JuliusBrussee/caveman</code> → <code>/plugin install caveman@caveman</code></td><td><code>/caveman</code> · <code>/caveman off</code></td></tr>
-  </table></div>
-  <p style="margin-top:.6em;font-size:.92em;color:var(--muted)">Ya incluidos sin instalar nada: <code>/code-review</code>, <code>/security-review</code>, <code>/simplify</code>. Para el taller basta con <b>frontend-design</b> o <b>impeccable</b>, y <b>superpowers</b> si el proyecto crece.</p>
+  <h2>Plugins recomendados para empezar</h2>
+  <div class="cols">
+    <div class="tw"><table>
+      <tr><th>Plugin</th><th>Para qué</th></tr>
+      <tr><td colspan="2" style="color:var(--accent);font-weight:700">Oficiales · <code>/plugin install NOMBRE@claude-plugins-official</code></td></tr>
+      <tr><td><b>superpowers</b></td><td>Proyectos grandes: entrevista → plan → tests</td></tr>
+      <tr><td><b>skill-creator</b></td><td>Crear tus propias skills</td></tr>
+      <tr><td><b>frontend-design</b></td><td>Webs con mejor diseño</td></tr>
+      <tr><td><b>learning-output-style</b></td><td>Te deja escribir las partes clave</td></tr>
+    </table></div>
+    <div class="tw"><table>
+      <tr><th>Plugin</th><th>Para qué · uso</th></tr>
+      <tr><td colspan="2" style="color:var(--accent);font-weight:700">Comunidad · antes <code>/plugin marketplace add USUARIO/REPO</code></td></tr>
+      <tr><td><b>ponytail</b><br><small><code>DietrichGebert/ponytail</code></small></td><td>Código mínimo · <code>/ponytail full</code></td></tr>
+      <tr><td><b>impeccable</b><br><small><code>pbakaus/impeccable</code></small></td><td>Diseño y accesibilidad · <code>/impeccable critique</code></td></tr>
+      <tr><td><b>claude-mem</b><br><small><code>thedotmack/claude-mem</code></small></td><td>Memoria entre sesiones</td></tr>
+      <tr><td><b>caveman</b><br><small><code>JuliusBrussee/caveman</code></small></td><td>Respuestas ultracortas</td></tr>
+    </table></div>
+  </div>
+  <p style="margin-top:.8em;font-size:.92em;color:var(--muted)">Ya incluidos: <code>/code-review</code>, <code>/security-review</code>, <code>/simplify</code>. Para el taller: <b>frontend-design</b> o <b>impeccable</b>.</p>
 </section>
 
 <!-- ═════════════════════════════ UNIDAD 7 ═════════════════════════════ -->
@@ -1604,7 +1594,7 @@ description: Guarda y sube los cambios a GitHub.
   <div>
     <span class="kicker">Unidad 7</span>
     <h2>Claude Code en la terminal</h2>
-    <p class="lead">El mismo agente como programa de terminal: útil para tareas sueltas sin alargar tu conversación, en servidores por SSH y en scripts. Puedes usarlo a la vez que el panel: conversación en el panel y tareas en segundo plano en la terminal.</p>
+    <p class="lead">El mismo agente en la terminal: tareas sueltas, servidores y scripts.</p>
     <ul><li>Instalar y arrancar</li><li>Comandos de la CLI</li></ul>
   </div>
 </section>
@@ -1615,22 +1605,22 @@ description: Guarda y sube los cambios a GitHub.
   <div class="cols wide-l">
     <div>
       <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="win" aria-selected="true">Windows PowerShell</button><button type="button" data-tab="lin" aria-selected="false">Linux / macOS / WSL / Codespaces</button></div>
-      <div data-pane="win"><div class="codewrap"><pre class="sh"><code>irm https://claude.ai/install.ps1 | iex           # instalador oficial
-# cierra PowerShell por completo y abre una ventana nueva
+      <div data-pane="win"><div class="codewrap"><pre class="sh"><code>irm https://claude.ai/install.ps1 | iex   # instalador oficial
+# cierra PowerShell y abre una ventana nueva
 claude --version
-cd $HOME\Documentos\inscripcion-evento             # SIEMPRE dentro del proyecto
-claude                                             # primera vez: inicia sesión en el navegador</code></pre></div><p style="font-size:.92em;color:var(--muted)">En Windows hace falta <b>Git for Windows</b>: Claude Code usa Git Bash por debajo.</p></div>
-      <div data-pane="lin" hidden><div class="codewrap"><pre class="sh"><code>curl -fsSL https://claude.ai/install.sh | bash    # instalador oficial
+cd $HOME\Documentos\inscripcion-evento     # dentro del proyecto
+claude                                     # 1.ª vez: inicia sesión</code></pre></div></div>
+      <div data-pane="lin" hidden><div class="codewrap"><pre class="sh"><code>curl -fsSL https://claude.ai/install.sh | bash
 claude --version
 cd ~/inscripcion-evento
 claude</code></pre></div></div>
-      <div class="codewrap"><pre class="sh"><code>claude update                                      # actualizar
-claude doctor                                      # diagnosticar la instalación</code></pre></div>
+      <div class="codewrap"><pre class="sh"><code>claude update        # actualizar
+claude doctor        # diagnosticar</code></pre></div>
     </div>
     <div class="stack">
-      <div class="callout"><b>La extensión no instala el comando <code>claude</code></b>: si lo quieres en la terminal, instálalo aparte. Usa la misma cuenta y la misma configuración.</div>
-      <div class="callout ok"><b>En la terminal de VS Code</b> (<kbd>Ctrl</kbd>+<kbd>ñ</kbd>) se conecta solo con el editor: diffs en el editor y selección compartida. Desde una terminal externa, <code>/ide</code>.</div>
-      <div class="callout warn"><b>En un servidor por SSH</b> no hay navegador: el inicio de sesión muestra un enlace para abrirlo en tu equipo y pegar el código.</div>
+      <div class="callout"><b>La extensión no instala <code>claude</code>.</b> Instálalo aparte; misma cuenta.</div>
+      <div class="callout ok"><b>En la terminal de VS Code</b> (<kbd>Ctrl</kbd>+<kbd>ñ</kbd>) los diffs se ven en el editor.</div>
+      <div class="callout warn"><b>Windows:</b> necesita <i>Git for Windows</i>.</div>
     </div>
   </div>
 </section>
@@ -1641,24 +1631,20 @@ claude doctor                                      # diagnosticar la instalació
   <div class="cols">
     <div class="tw cmd"><table>
       <tr><th>En tu terminal</th><th>Para</th></tr>
-      <tr><td><code>claude</code></td><td>Sesión interactiva en la carpeta actual</td></tr>
-      <tr><td><code>claude "arregla el confeti en móvil"</code></td><td>Empezar con un primer mensaje</td></tr>
-      <tr><td><code>claude -c</code></td><td>Continuar la última conversación</td></tr>
-      <tr><td><code>claude -r</code> · <code>claude --resume id</code></td><td>Elegir una anterior (también las del panel de VS Code)</td></tr>
-      <tr><td><code>claude -p "instrucción"</code></td><td>Responde y se cierra (sin sesión interactiva)</td></tr>
+      <tr><td><code>claude</code></td><td>Sesión en la carpeta actual</td></tr>
+      <tr><td><code>claude "primer mensaje"</code></td><td>Empezar con una petición</td></tr>
+      <tr><td><code>claude -c</code> · <code>claude -r</code></td><td>Continuar la última · elegir una</td></tr>
+      <tr><td><code>claude -p "instrucción"</code></td><td>Responde y se cierra</td></tr>
       <tr><td><code>claude --model opus</code></td><td>Arrancar con un modelo</td></tr>
-      <tr><td><code>claude --permission-mode plan</code></td><td>Arrancar en modo Plan</td></tr>
-      <tr><td><code>claude update</code> · <code>claude doctor</code></td><td>Actualizar · diagnosticar</td></tr>
-      <tr><td><code>claude plugin install nombre@marketplace</code></td><td>Instalar un plugin sin abrir sesión</td></tr>
-      <tr><td><code>claude plugin marketplace add usuario/repo</code></td><td>Añadir un catálogo de plugins</td></tr>
-      <tr><td><code>claude mcp add</code> · <code>claude mcp list</code></td><td>Añadir y listar servidores MCP</td></tr>
+      <tr><td><code>claude update</code> · <code>doctor</code></td><td>Actualizar · diagnosticar</td></tr>
+      <tr><td><code>claude plugin install …</code></td><td>Instalar un plugin</td></tr>
+      <tr><td><code>claude mcp add</code> · <code>list</code></td><td>Servidores MCP</td></tr>
     </table></div>
     <div class="stack">
       <div class="codewrap"><pre class="sh"><code>claude -p "resume este proyecto" > resumen.md
-git diff | claude -p "escribe un mensaje de commit para esto"
-claude -p "…" --output-format json         # para scripts</code></pre></div>
-      <div class="callout warn"><b>Sin nadie que apruebe.</b> En <code>-p</code> solo se hace lo permitido de antemano (<code>settings.json</code>, <code>--allowedTools</code>). Útil y peligroso a la vez: mínimo privilegio.</div>
-      <div class="callout"><b>Dentro de la sesión</b> funcionan los mismos comandos slash de la unidad 5, más <code>!comando</code> para ejecutar tú algo y <kbd>Esc</kbd> para interrumpir.</div>
+git diff | claude -p "escribe el mensaje de commit"</code></pre></div>
+      <div class="callout warn"><b>Con <code>-p</code> nadie aprueba.</b> Solo hace lo permitido de antemano: mínimo privilegio.</div>
+      <div class="callout">Dentro de la sesión: los comandos slash, <code>!comando</code> y <kbd>Esc</kbd> para interrumpir.</div>
     </div>
   </div>
 </section>
@@ -1702,11 +1688,14 @@ claude -p "…" --output-format json         # para scripts</code></pre></div>
   <span class="kicker">Créditos</span>
   <h2>Sobre este material</h2>
   <div class="cols">
-    <div class="prose">
-      <p><b>Claude Code en Visual Studio Code: apuntes prácticos.</b> Formación inicial · Centro San Luis.</p>
-      <p>Autor: <b>Juan Carlos San Román</b>.</p>
-      <p>Reúne y sintetiza el curso «Programar con Claude Code en VS Code» y las guías del autor <i>Claude Code en Visual Studio Code</i>, <i>Taller: creación e inicialización de un nuevo proyecto</i> y <i>Claude Code + skills avanzados</i>. Comandos, modelos, precios y plugins revisados con la documentación oficial en noviembre de 2026. El laboratorio es un simulador con respuestas de guion: no se conecta a ningún servicio.</p>
-      <p>Para saber más: <a href="https://code.claude.com/docs/es/vs-code">Claude Code en VS Code</a> · <a href="https://code.claude.com/docs/en/commands">Referencia de comandos</a> · <a href="https://code.claude.com/docs/en/discover-plugins">Instalar plugins</a> · <a href="https://www.anthropic.com/engineering/claude-code-best-practices">Buenas prácticas (Anthropic)</a> · <a href="https://academy.claude.com/es/courses">Anthropic Academy</a>.</p>
+    <div class="stack">
+      <p style="margin:0"><b>Claude Code en Visual Studio Code: apuntes prácticos.</b><br>Formación inicial · Centro San Luis · Autor: <b>Juan Carlos San Román</b>.</p>
+      <ul class="dots">
+        <li>Reúne las guías del autor: <i>Claude Code en VS Code</i>, <i>Taller de nuevo proyecto</i> y <i>Skills avanzados</i></li>
+        <li>Revisado con la documentación oficial en noviembre de 2026</li>
+        <li>El laboratorio es un simulador: no se conecta a ningún servicio</li>
+      </ul>
+      <p style="margin:0">Para saber más: <a href="https://code.claude.com/docs/es/vs-code">Claude Code en VS Code</a> · <a href="https://code.claude.com/docs/en/commands">Comandos</a> · <a href="https://code.claude.com/docs/en/discover-plugins">Plugins</a> · <a href="https://www.anthropic.com/engineering/claude-code-best-practices">Buenas prácticas</a> · <a href="https://academy.claude.com/es/courses">Anthropic Academy</a></p>
     </div>
     <div class="stack">
       <div class="logos-main" style="margin:0"><div class="main" style="border:1px solid var(--line)"><img src="img/logo-sanluis.png" alt="Centro San Luis" width="500" height="110"></div></div>
@@ -1751,7 +1740,7 @@ EX.forEach((s,i)=>{ const n=i+1; s.dataset.n=n; const k=s.querySelector('.kicker
 (function exIndex(){ let h='', open=false, head='';
   $$('main > section').forEach(s=>{
     if(s.dataset.unit){ if(open) h+='</div>'; open=false; head=`<div class="grp"><h4>${s.dataset.unit} · ${s.dataset.title.replace(/^Unidad \d+ · /,'')}</h4>`; }
-    else if(s.classList.contains('ex')){ if(!open){ h+=head; open=true; } const lv=LV[s.dataset.level]||LV[1]; h+=`<a href="#${s.id}"><b>${s.dataset.n}</b><span>${s.dataset.title.replace(/^Ej \d+ · /,'')} <span class="pill ${lv[1]}" style="font-size:.6rem">${lv[0][0].toUpperCase()}</span></span></a>`; } });
+    else if(s.classList.contains('ex')){ if(!open){ h+=head; open=true; } const lv=LV[s.dataset.level]||LV[1]; h+=`<a href="#${s.id}"><b>${s.dataset.n}</b><span>${s.dataset.title.replace(/^Ej \d+ · /,'')} <span class="pill ${lv[1]}" style="font-size:.6em">${lv[0][0].toUpperCase()}</span></span></a>`; } });
   if(open) h+='</div>'; $('#exIndex').innerHTML=h; })();
 
 /* ── índice lateral ── */
@@ -1787,27 +1776,42 @@ $$('.codewrap').forEach(w=>{ const b=document.createElement('button'); b.type='b
     const txt=raw.split('\n').filter(l=>!/^│/.test(l)).map(l=>l.replace(/^> /,'')).join('\n').trim();
     try{ await navigator.clipboard.writeText(txt); b.textContent='Copiado ✓'; }catch(e){ b.textContent='Selecciona y copia'; } setTimeout(()=>b.textContent='Copiar',1600); });
   w.prepend(b); });
-$$('[data-tabgroup]').forEach(g=>{ const btns=[...g.querySelectorAll('button')]; const panes=[...g.parentElement.querySelectorAll(':scope > [data-pane]')];
-  btns.forEach(b=>b.addEventListener('click',()=>{ btns.forEach(x=>x.setAttribute('aria-selected',x===b)); panes.forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab); })); });
+$$('[data-tabgroup]').forEach((g,gi)=>{ const btns=[...g.querySelectorAll('button')]; const panes=[...g.parentElement.querySelectorAll(':scope > [data-pane]')];
+  const sel=b=>{ btns.forEach(x=>{ const on=x===b; x.setAttribute('aria-selected',on); x.tabIndex=on?0:-1; }); panes.forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab); };
+  btns.forEach((b,i)=>{ const p=panes.find(q=>q.dataset.pane===b.dataset.tab); b.setAttribute('role','tab'); b.id=`tab${gi}-${i}`;
+    if(p){ p.id=`pane${gi}-${i}`; p.setAttribute('role','tabpanel'); p.setAttribute('aria-labelledby',b.id); b.setAttribute('aria-controls',p.id); }
+    b.tabIndex=b.getAttribute('aria-selected')==='true'?0:-1;
+    b.addEventListener('click',()=>sel(b));
+    /* flechas entre pestañas; stopPropagation evita que el modo presentación cambie de diapositiva */
+    b.addEventListener('keydown',e=>{ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); const n=btns[(i+d+btns.length)%btns.length]; sel(n); n.focus(); }); }); });
+
+/* índice desplegable en pantallas estrechas */
+(function(){ const b=$('#tocBtn'), t=$('#toc'); if(!b) return;
+  const set=o=>{ t.classList.toggle('open',o); b.setAttribute('aria-expanded',o); };
+  b.addEventListener('click',()=>set(!t.classList.contains('open')));
+  t.addEventListener('click',e=>{ if(e.target.closest('a')) set(false); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&t.classList.contains('open')){ set(false); b.focus(); } }); })();
 
 /* ── bucle agéntico ── */
 const LOOP=[
-`Tú:   "test_completar falla, arréglalo"
-● Read(test_tareas.py)        ← lee el test
-● Read(tareas.py)             ← lee el código
-  El modelo ahora SABE qué hay; antes no.`,
-`● El test completa la tarea 1 y espera
-  que se marque t[0]. completar() usa
-  tareas[numero] → se salta una posición.
-  Plan: restar 1 al índice.`,
-`● Update(tareas.py)
-  -     tareas[numero]["hecha"] = True
-  +     tareas[numero - 1]["hecha"] = True
-  (te pide permiso: 1 Sí / 2 Siempre / 3 No)`,
-`● Bash(python -m pytest)
-  ⎿ 2 passed
-● Listo: el índice empezaba en 0.
-  Si hubiera fallado → vuelve al paso 1.`];
+`● Read index.html
+● Read js/app.js
+
+→ «El formulario está en index.html.
+   Aún no tiene botón Borrar.»`,
+`Plan:
+  1. Añadir el botón en index.html
+  2. Que vacíe todos los campos
+
+→ Dos cambios pequeños.`,
+`● Edit index.html
+  + <button type="reset">Borrar</button>
+
+  [Accept] [Reject]   ← tú apruebas`,
+`● Prueba: escribe en el formulario
+  y pulsa Borrar → campos vacíos ✓
+
+→ ¿Falla? Vuelve a «Leer» y repite.`];
 const lb=$$('#loop .card'); function loopShow(i){ lb.forEach((b,k)=>b.setAttribute('aria-pressed',k===i)); $('#loopTxt').textContent=LOOP[i]; }
 lb.forEach(b=>b.addEventListener('click',()=>loopShow(+b.dataset.i))); loopShow(0);
 
@@ -1818,9 +1822,16 @@ $('#solBtn').addEventListener('click',()=>{ const b=$('#solBtn'), on=b.getAttrib
 let cur=0, present=false; const pres=[...slides];
 function show(i){ cur=Math.max(0,Math.min(pres.length-1,i)); pres.forEach((s,k)=>s.classList.toggle('active',k===cur));
   $('#pCount').textContent=(cur+1)+' / '+pres.length; $('#pProg').style.width=((cur+1)/pres.length*100)+'%';
-  pres[cur].scrollTop=0; if(pres[cur].id) history.replaceState(null,'','#'+pres[cur].id); $('#pSol').style.visibility=pres[cur].querySelector('details.sol')?'visible':'hidden'; }
+  pres[cur].scrollTop=0; fit(pres[cur]); if(pres[cur].id) history.replaceState(null,'','#'+pres[cur].id); $('#pSol').style.visibility=pres[cur].querySelector('details.sol')?'visible':'hidden'; }
+/* el texto crece hasta llenar la pantalla sin desbordar (máx. 30px, mín. 14px) */
+function fit(s){ if(!present) return; s.style.fontSize=''; if(s.id==='glosario') return;
+  const ok=px=>{ s.style.fontSize=px+'px'; return s.scrollHeight<=s.clientHeight+1 && s.scrollWidth<=s.clientWidth+1; };
+  let lo=14, hi=Math.min(34,Math.round(innerWidth/50)); if(ok(hi)) return;
+  while(hi-lo>1){ const m=(lo+hi)>>1; if(ok(m)) lo=m; else hi=m; } ok(lo); }
+addEventListener('resize',()=>{ if(present) fit(pres[cur]); });
+document.addEventListener('toggle',()=>{ if(present) fit(pres[cur]); },true);
 function enter(i){ const k=i==null?currentIndex():i; present=true; document.body.classList.add('present'); show(k); }
-function exit(){ present=false; document.body.classList.remove('present'); pres.forEach(s=>s.classList.remove('active'));
+function exit(){ present=false; document.body.classList.remove('present'); pres.forEach(s=>{ s.classList.remove('active'); s.style.fontSize=''; });
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); const s=pres[cur]; requestAnimationFrame(()=>s.scrollIntoView({block:'start'})); }
 function currentIndex(){ let best=0,bd=1e9; pres.forEach((s,k)=>{ const d=Math.abs(s.getBoundingClientRect().top-70); if(d<bd){bd=d;best=k;} }); return best; }
 function togSol(){ const d=pres[cur]&&pres[cur].querySelector('details.sol'); if(d){ d.open=!d.open; if(d.open) setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'}),30); } }
@@ -1852,7 +1863,9 @@ document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="#"]');
       g.fillStyle='#eef0fa'; g.font='600 15px "Source Sans 3",sans-serif'; g.textAlign='center'; g.fillText(l,x,y+(i===2?52:i===0?-40:48)); });
     const a=-Math.PI/2+t; g.beginPath(); g.arc(cx+R*Math.cos(a),cy+R*Math.sin(a),9,0,7); g.fillStyle='#e58d52'; g.fill();
     g.font='800 64px Archivo,sans-serif'; g.fillStyle='rgba(229,141,82,.9)'; g.textAlign='center'; g.fillText('>_',cx,cy+22);
-    t=(t+0.012)%(2*Math.PI); if(!RM) requestAnimationFrame(draw); }
+    t=(t+0.012)%(2*Math.PI); if(!RM&&vis&&!document.hidden) requestAnimationFrame(draw); else run=false; }
+  let vis=true, run=true; const go=()=>{ if(!run&&!RM&&vis&&!document.hidden){ run=true; requestAnimationFrame(draw); } };
+  new IntersectionObserver(es=>{ vis=es[0].isIntersecting; go(); }).observe(c); document.addEventListener('visibilitychange',go);
   draw(); })();
 
 /* ── glosario ── */
@@ -1862,7 +1875,7 @@ const GL=[
 ['Conceptos','Token','Unidad de texto que procesa el modelo (≈ ¾ de palabra). Mide el contexto, el coste y el límite de uso.','/context y /usage.'],
 ['Conceptos','Ventana de contexto','Todo lo que el modelo “tiene delante” en la conversación. Se vuelve a procesar en cada mensaje.','/context muestra qué la ocupa.'],
 ['Conceptos','Alucinación','Respuesta segura pero falsa (una función, opción o dato que no existe). Por eso se revisa y se prueba.','Pregunta por una opción de una librería y compruébala en su documentación.'],
-['Conceptos','Opus / Sonnet / Haiku','Las tres familias de modelos: el más capaz / equilibrado / rápido y barato. Versiones actuales: 5.5.','/model opus · /model sonnet'],
+['Conceptos','Opus / Sonnet / Haiku','Las tres familias de modelos: potente / equilibrado / rápido y barato. Versiones actuales: 5.5. Por encima están Fable 5.2 y Mythos 5.2 (solo organizaciones verificadas).','/model opus · /model sonnet'],
 ['Conceptos','Esfuerzo (effort)','Cuánto razona el modelo antes de responder: low, medium, high, xhigh, max. Más esfuerzo, más tokens.','/effort medium'],
 ['Conceptos','Criterio de aceptación','Frase comprobable que dice cuándo una funcionalidad está terminada. Guía a Claude y te sirve para revisar.','«Si el correo no tiene @, el campo se marca en rojo» (docs/requisitos.md del taller).'],
 ['Entorno','Visual Studio Code','Editor de código donde se instala la extensión de Claude Code.','Ctrl+Shift+X → «Claude Code for VS Code».'],
