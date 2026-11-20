@@ -101,7 +101,7 @@ main{padding:24px clamp(16px,3vw,48px) 80px;min-width:0;overflow-x:hidden}
 .callout.copper{--c:var(--accent);--s:var(--accent-soft)}
 .callout b:first-child{font-family:var(--f-display)}
 .callout p:last-child{margin-bottom:0}
-.pill{display:inline-block;padding:.08em .6em;border-radius:999px;font:700 .72em var(--f-display);letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
+.pill{display:inline-block;white-space:nowrap;padding:.08em .6em;border-radius:999px;font:700 .72em var(--f-display);letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
 .pill.ok{background:var(--ok-soft);color:var(--ok-ink)} .pill.bad{background:var(--bad-soft);color:var(--bad-ink)} .pill.warn{background:var(--warn-soft);color:var(--warn-ink)} .pill.ind{background:var(--indigo-soft);color:var(--indigo)}
 .unit-cover{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,4vw,48px);align-items:center;background:linear-gradient(135deg,var(--surface) 55%,var(--accent-soft))}
 .unit-cover .num{font:800 clamp(5rem,12vw,9rem)/0.9 var(--f-display);color:var(--accent);letter-spacing:-.04em}
@@ -560,7 +560,7 @@ body.lab-on{overflow:hidden}
     <span class="kicker">Unidad 1</span>
     <h2>Preparar el entorno de trabajo</h2>
     <p class="lead">Cuatro piezas que trabajan juntas. Se configura una vez por equipo.</p>
-    <ul><li>Las piezas: VS Code, Claude Code, Git, GitHub y Markdown</li><li>Instalar la extensión e iniciar sesión</li><li>En local o en GitHub Codespaces</li><li>El panel de Claude · ejercicios: primera conversación, señalar código</li></ul>
+    <ul><li>Las piezas: VS Code, Claude Code, Git, GitHub y Markdown</li><li>Instalar la extensión e iniciar sesión</li><li>En local o en GitHub Codespaces</li><li>El panel de Claude · modo, modelo y esfuerzo</li><li>Ejercicios: primera conversación, señalar código</li></ul>
   </div>
 </section>
 
@@ -639,12 +639,42 @@ body.lab-on{overflow:hidden}
       <tr><td>2</td><td><b>Nueva conversación</b></td><td>Empezar de cero (contexto limpio)</td></tr>
       <tr><td>3</td><td><b>Rewind</b> (al pasar el ratón)</td><td>Volver atrás: deshacer el código o bifurcar la conversación</td></tr>
       <tr><td>4</td><td><b>Selección</b></td><td>Claude ve lo que tienes seleccionado en el editor</td></tr>
-      <tr><td>5</td><td><b>Modo</b></td><td>Manual · Edit automatically · Plan · Auto (o <kbd>Shift</kbd>+<kbd>Tab</kbd>)</td></tr>
-      <tr><td>6</td><td><b>Modelo</b></td><td>Opus, Sonnet, Haiku y el esfuerzo</td></tr>
+      <tr><td>5</td><td><b>Modo</b></td><td>Manual · Edit automatically · Plan · Auto · <a href="#s1-5">1.5</a></td></tr>
+      <tr><td>6</td><td><b>Modelo</b></td><td>Opus, Sonnet, Haiku y el esfuerzo · <a href="#s1-5">1.5</a></td></tr>
       <tr><td>7</td><td><b>Contexto</b></td><td>Cuánto de la memoria de trabajo está ocupado</td></tr>
     </table>
     <p style="margin-top:.6em;font-size:.92em"><code>@</code> archivos · <code>/</code> comandos · <kbd>Shift</kbd>+<kbd>Enter</kbd> nueva línea · <kbd>Ctrl</kbd>+<kbd>V</kbd> captura</p></div>
   </div>
+</section>
+
+<section class="slide" id="s1-5" data-title="Modo, modelo y esfuerzo">
+  <span class="kicker">1.5</span>
+  <h2>Los tres selectores: modo, modelo y esfuerzo</h2>
+  <div class="cols wide-l">
+    <div class="stack">
+      <p style="margin:0"><b>5 · Modo</b> = qué hace Claude <b>sin preguntarte</b>. Cambia con <kbd>Shift</kbd>+<kbd>Tab</kbd>.</p>
+      <div class="tw"><table>
+        <tr><th>Modo</th><th>Leer</th><th>Editar archivos</th><th>Ejecutar comandos</th></tr>
+        <tr><td><b>Manual</b></td><td><span class="pill ok">solo</span></td><td><span class="pill warn">pregunta</span></td><td><span class="pill warn">pregunta</span></td></tr>
+        <tr><td><b>Edit automatically</b></td><td><span class="pill ok">solo</span></td><td><span class="pill ok">solo</span></td><td><span class="pill warn">pregunta</span></td></tr>
+        <tr><td><b>Plan</b></td><td><span class="pill ok">solo</span></td><td><span class="pill bad">no</span></td><td><span class="pill bad">no</span></td></tr>
+        <tr><td><b>Auto</b></td><td><span class="pill ok">solo</span></td><td><span class="pill ok">lo seguro</span></td><td><span class="pill ok">lo seguro</span></td></tr>
+        <tr><td colspan="4" style="font-size:.88em;color:var(--muted)">Auto: lo arriesgado (borrar, publicar, secretos) siempre pregunta.</td></tr>
+      </table></div>
+    </div>
+    <div class="stack">
+      <p style="margin:0"><b>6 · Modelo</b> = qué cerebro usa.</p>
+      <div class="flow">
+        <div class="ok"><b>Haiku</b><small>rápido, barato</small></div>
+        <div class="ind"><b>Sonnet</b><small>el día a día</small></div>
+        <div class="cop"><b>Opus</b><small>planificar</small></div>
+      </div>
+      <p style="margin:.4em 0 0"><b>Esfuerzo</b> = cuánto piensa antes de responder.</p>
+      <p class="scale" style="margin-bottom:0"><span>low</span><span>medium</span><span>high</span><span>xhigh</span><span>max</span></p>
+      <p style="margin:0;font-size:.9em;color:var(--muted)">Más esfuerzo: mejor en lo difícil, más lento y más tokens.</p>
+    </div>
+  </div>
+  <div class="callout ok" style="margin-top:14px"><b>Para empezar:</b> Manual · Sonnet · medium. Cuándo cambiar cada uno: <a href="#s3-1">3.1 modos</a> · <a href="#s3-2">3.2 modelo y esfuerzo</a>.</div>
 </section>
 
 <section class="slide ex" id="e-primera" data-title="Primera conversación" data-level="1">
@@ -1825,7 +1855,7 @@ function show(i){ cur=Math.max(0,Math.min(pres.length-1,i)); pres.forEach((s,k)=
   pres[cur].scrollTop=0; fit(pres[cur]); if(pres[cur].id) history.replaceState(null,'','#'+pres[cur].id); $('#pSol').style.visibility=pres[cur].querySelector('details.sol')?'visible':'hidden'; }
 /* el texto crece hasta llenar la pantalla sin desbordar (máx. 30px, mín. 14px) */
 function fit(s){ if(!present) return; s.style.fontSize=''; if(s.id==='glosario') return;
-  const ok=px=>{ s.style.fontSize=px+'px'; return s.scrollHeight<=s.clientHeight+1 && s.scrollWidth<=s.clientWidth+1; };
+  const ok=px=>{ s.style.fontSize=px+'px'; return s.scrollHeight<=s.clientHeight+1 && s.scrollWidth<=s.clientWidth+1 && [...s.querySelectorAll('.tw')].every(t=>t.scrollWidth<=t.clientWidth+1); };
   let lo=14, hi=Math.min(34,Math.round(innerWidth/50)); if(ok(hi)) return;
   while(hi-lo>1){ const m=(lo+hi)>>1; if(ok(m)) lo=m; else hi=m; } ok(lo); }
 addEventListener('resize',()=>{ if(present) fit(pres[cur]); });
