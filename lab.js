@@ -148,7 +148,7 @@ function sh(E,line,stdin){
   case 'pytest': { const r=pytest(E); if(!E.byClaude) E.f.add(r.ok?'pyPass':'pyFail'); return r.txt; }
   case 'echo': return a.slice(1).join(' ');
   case 'git': return git(E,a.slice(1));
-  case 'claude': return 'claude: command not found\n(La extensión de VS Code no instala el comando claude en la terminal. Usa el panel ✻ Claude Code; la CLI se instala aparte, ver unidad 8.)';
+  case 'claude': return 'claude: command not found\n(La extensión de VS Code no instala el comando claude en la terminal. Usa el panel ✻ Claude Code; la CLI se instala aparte, ver unidad 7.)';
   default: return `${c}: command not found (escribe help)`; } }
 
 function git(E,a){ const G=E.git, s=a[0];
@@ -267,7 +267,7 @@ function slash(E,txt){ const [cmd,...rest]=txt.split(/\s+/), arg=rest.join(' ');
   case '/hooks': { E.f.add('hooks'); const S=settings(E); W(E,S.err?'⎿ '+S.err:S.hooks.length?S.hooks.map(h=>`PreToolUse · matcher "${h.matcher||'*'}" → ${(h.hooks||[]).map(k=>k.command).join(', ')}`).join('\n'):'No hay hooks configurados',S.err?'e':'m'); return; }
   case '/mcp': { E.f.add('mcpView'); const M=mcpServers(E); W(E,M.err?'⎿ '+M.err:['ide ✔ connected (VS Code: diagnósticos)',...M.list.map(n=>`${n} ✔ connected · browser_navigate, browser_snapshot, browser_take_screenshot…`)].join('\n'),M.err?'e':'m'); return; }
   case '/skills': { E.f.add('skillsView'); const L=skills(E); W(E,L.length?L.map(k=>`${k.name||'(sin name)'} · ${k.desc||'(sin description: Claude no sabrá cuándo usarla)'}`).join('\n'):'No hay skills en .claude/skills/ ni en ~/.claude/skills/','m'); return; }
-  case '/plugins': W(E,'⎿ Plugins (simulado): ninguno instalado.\n  En real: marketplace claude-plugins-official (skill-creator, commit-commands, code-review…) o de la comunidad (ponytail, impeccable). Ver unidad 7.','m'); return;
+  case '/plugins': W(E,'⎿ Plugins (simulado): ninguno instalado.\n  En real: marketplace claude-plugins-official (skill-creator, commit-commands, code-review…) o de la comunidad (ponytail, impeccable). Ver unidad 6.','m'); return;
   case '/usage': W(E,'⎿ Uso del plan: 12 % de la sesión actual (simulado)','m'); return;
   }
   const name=cmd.slice(1), f=`.claude/commands/${name}.md`;
@@ -290,7 +290,7 @@ const INTENTS=[
   plan:()=>['Crear .claude/skills/<nombre>/SKILL.md con name, description (qué hace y cuándo usarla) e instrucciones paso a paso.']},
  {id:'informe', re:/informe|estado de los tests|resumen de los tests/i,
   steps:E=>{ const run={tool:'Bash',cmd:'python -m pytest',desc:'Ejecutar los tests'};
-    if(!E.skill) return [run,{say:'Resumen: '+(pytest(E).ok?'todos los tests pasan.':'hay tests que fallan (mira la salida).')+'\nSi este informe lo pides a menudo con el mismo formato, conviértelo en una skill (unidad 7).'}];
+    if(!E.skill) return [run,{say:'Resumen: '+(pytest(E).ok?'todos los tests pasan.':'hay tests que fallan (mira la salida).')+'\nSi este informe lo pides a menudo con el mismo formato, conviértelo en una skill (unidad 6).'}];
     const r=pytest(E), fails=[...r.txt.matchAll(/FAILED test_tareas\.py::(\w+)/g)].map(m=>m[1]), total=(r.txt.match(/collected (\d+)/)||[])[1]||'?';
     const md=`# Informe de tests\n\nFecha: ${new Date().toISOString().slice(0,10)}\nTotal: ${total} · Pasan: ${total-fails.length} · Fallan: ${fails.length}\n\n`+(fails.length?fails.map(f=>`- ${f}: ${f==='test_completar'?'completar() no resta 1 al índice':'revisar'}`).join('\n')+'\n':'Todos los tests pasan.\n');
     return [run,{tool:'Edit',file:'informe-tests.md',apply:()=>md},{say:'Informe escrito en informe-tests.md siguiendo la skill informe-tests.'}]; },
@@ -300,7 +300,7 @@ const INTENTS=[
     onBlock:[{say:'No puedo leer .env: un hook del proyecto lo prohíbe. Si necesitas saber qué variables usa el proyecto, mira un .env.example sin valores reales.'}]}]},
  {id:'mcp', re:/navegador|playwright|https?:\/\/|abre (la )?(web|página|pagina)/i,
   steps:(E,t)=>{ const url=(t.match(/https?:\/\/[^\s"']+/)||['https://example.com'])[0], srv=mcpServers(E).list.find(n=>/playwright|browser|navegador/i.test(n));
-    if(!srv){ E.f.add('mcpMissing'); W(E,'No tengo ninguna herramienta para controlar un navegador. Puedo descargar el HTML con WebFetch, pero no abrir la página ni hacer capturas.\nPara eso añade el servidor MCP de Playwright en .mcp.json (unidad 7).'); return null; }
+    if(!srv){ E.f.add('mcpMissing'); W(E,'No tengo ninguna herramienta para controlar un navegador. Puedo descargar el HTML con WebFetch, pero no abrir la página ni hacer capturas.\nPara eso añade el servidor MCP de Playwright en .mcp.json (unidad 6).'); return null; }
     const title=/example\.com/.test(url)?'Example Domain':'(título simulado)';
     return [{tool:'MCP',name:`${srv} - browser_navigate (url: "${url}")`,result:`Page URL: ${url}\n    Page Title: ${title}`},{say:`El título de la página es «${title}».`}]; },
   plan:()=>['Abrir la página con el navegador del MCP.','Leer el título.']},
