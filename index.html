@@ -1496,7 +1496,7 @@ description: Guarda y sube los cambios a GitHub.
   <h2>MCP: qué puedes conectar</h2>
   <div class="tw"><table>
     <tr><th>Aplicación</th><th>Dónde trabaja</th><th>Servidor</th><th>Qué hace Claude</th><th>Cómo se conecta</th></tr>
-    <tr><td><b>Navegador</b></td><td>💻 Local <small>(abre webs de internet)</small></td><td>Playwright <small>(Microsoft)</small></td><td>Abre tu web, hace clic, rellena y captura</td><td><code>npx</code> · 🧪 <a href="#e-mcp">L8</a></td></tr>
+    <tr><td><b>Navegador</b></td><td>💻 Local <small>(abre webs de internet)</small></td><td>Playwright <small>(Microsoft)</small></td><td>Abre tu web, hace clic, rellena y captura; o usa tu Chrome con la sesión iniciada (<a href="#s6-mcp4">6.9</a>)</td><td><code>npx</code> · 🧪 <a href="#e-mcp">L8</a></td></tr>
     <tr><td><b>Documentación</b></td><td>🌐 Internet <small>(su servicio)</small></td><td>context7</td><td>Consulta la documentación actual de una librería</td><td><code>npx</code> · 🧪 <a href="#e-mcp2">L8</a></td></tr>
     <tr><td><b>Blender</b></td><td>💻 Local <small>(app abierta)</small></td><td>blender-mcp <small>(comunidad)</small></td><td>Crea y anima modelos 3D y los exporta</td><td>Addon + <code>uvx</code> · 🧪 <a href="#e-mcp3">L8</a></td></tr>
     <tr><td><b>Unity</b></td><td>💻 Local <small>(editor abierto)</small></td><td>MCP for Unity <small>(CoplayDev)</small></td><td>Crea objetos, escenas y scripts en el editor</td><td>Paquete en Unity</td></tr>
@@ -1543,8 +1543,41 @@ claude mcp add blender uvx mcp-for-blender
   </div>
 </section>
 
-<section class="slide" id="s6-4" data-title="¿Qué uso para…?">
+<section class="slide" id="s6-mcp4" data-title="Ejemplo: navegador con tu sesión">
   <span class="kicker">6.9</span>
+  <h2>Ejemplo: tu navegador, con la sesión ya iniciada</h2>
+  <div class="flow">
+    <div class="cop"><b>1. Entras tú</b><small>usuario, contraseña, 2FA</small></div>
+    <div class="ind"><b>2. Conectar</b><small>extensión + servidor MCP</small></div>
+    <div class="ok"><b>3. Pedir</b><small>Claude navega en tu pestaña</small></div>
+    <div class="warn"><b>4. Revisar</b><small>apruebas cada clic</small></div>
+  </div>
+  <div class="cols wide-l" style="margin-top:16px">
+    <div class="codewrap"><pre class="sh"><code># una vez: extensión «Playwright MCP Bridge» en Chrome o Edge
+claude mcp add navegador -- npx @playwright/mcp@latest --extension
+# en Chrome: entra tú en tu panel de administración
+> Entra en mi panel de administración (ya tengo la sesión
+  iniciada), filtra las facturas pendientes de este mes y
+  dime el total. Solo lectura: no guardes ni pagues nada.
+│ ● navegador - browser_snapshot   [Allow]
+│ ● navegador - browser_click «Pendientes · noviembre»
+│ ● navegador - browser_snapshot
+⎿ 14 facturas pendientes · total 8.420,50 €</code></pre></div>
+    <div class="stack">
+      <div class="tw"><table>
+        <tr><th>Opción</th><th>De dónde sale la sesión</th></tr>
+        <tr><td><b>Tu Chrome</b> <small>Playwright <code>--extension</code></small></td><td>Tus pestañas abiertas: cookies y logins</td></tr>
+        <tr><td><b>Perfil propio</b> <small>Playwright, por defecto</small></td><td>Entras una vez en su ventana y lo recuerda</td></tr>
+        <tr><td><b>Claude in Chrome</b> <small><code>claude --chrome</code> · <code>/chrome</code></small></td><td>Tu perfil de Chrome, con la extensión de Anthropic</td></tr>
+      </table></div>
+      <div class="callout ok"><b>Por qué así:</b> Claude no ve tu contraseña, y el login, el 2FA y los captchas los resuelves tú.</div>
+      <div class="callout warn"><b>Actúa como tú:</b> podría pagar, borrar o enviar. Pide «solo lectura», no apruebes clics a ciegas y usa un perfil de Chrome solo para esto. Una web puede esconder instrucciones para Claude.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s6-4" data-title="¿Qué uso para…?">
+  <span class="kicker">6.10</span>
   <h2>¿CLAUDE.md, permisos, comando, skill, hook, MCP o plugin?</h2>
   <div class="tw"><table>
     <tr><th>Pieza</th><th>Quién la activa</th><th>Ocupa contexto</th><th>Úsala para</th><th>Ejemplo</th></tr>
@@ -1560,7 +1593,7 @@ claude mcp add blender uvx mcp-for-blender
 </section>
 
 <section class="slide" id="s6-5" data-title="Buscar plugins y skills">
-  <span class="kicker">6.10</span>
+  <span class="kicker">6.11</span>
   <h2>Cómo buscar plugins y skills</h2>
   <div class="cols">
     <ol class="steps">
@@ -1584,7 +1617,7 @@ claude plugin install ponytail@ponytail
 </section>
 
 <section class="slide" id="s6-6" data-title="Plugins recomendados">
-  <span class="kicker">6.11</span>
+  <span class="kicker">6.12</span>
   <h2>Plugins recomendados para empezar</h2>
   <div class="cols">
     <div class="tw"><table>
