@@ -137,6 +137,10 @@ details.pre{border:none;background:none;padding:0;margin:-.2em 0 .6em}
 details.pre>summary{display:inline-block;font-size:.9em;padding:.15em .7em;border-radius:999px;background:var(--indigo-soft)}
 details.pre[open]{background:var(--indigo-soft);border-radius:var(--r);padding:.5em .9em}
 details.pre[open]>summary{background:none;padding:0}
+details.pre>summary{list-style:none}
+details.pre>summary::-webkit-details-marker{display:none}
+details.pre>summary::after{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .15em .22em .6em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s ease-out;vertical-align:middle}
+details.pre[open]>summary::after{transform:translateY(.2em) rotate(-135deg)}
 details.pre p{margin:.3em 0;font-size:.95em}
 details.pre>summary small{font-weight:400;color:var(--muted)}
 .ficha{width:100%;border-collapse:collapse;font-size:.92em;margin:.5em 0 .2em}
@@ -561,7 +565,7 @@ body.lab-on{overflow:hidden}
         <div class="card ind"><h3>Sonnet 5.5</h3><p>Equilibrio. El día a día.</p><b>2 / 10 $</b></div>
         <div class="card ok"><h3>Haiku 5.5</h3><p>Rápido y barato. Cambios mecánicos.</p><b>0,10 / 0,50 $</b></div>
       </div>
-      <p style="font-size:.9em;color:var(--muted);margin:0">API: $ por millón de tokens (entrada / salida).</p>
+      <p style="font-size:.9em;color:var(--muted);margin:0"><b>4 / 20 $</b> = dólares por millón de tokens: <b>4</b> por lo que envías (prompt, código, contexto) y <b>20</b> por lo que genera Claude. La salida cuesta 5 veces más.</p>
       <div class="callout copper"><b>Opus: el doble por token</b>, pero suele necesitar menos rondas de corrección.</div>
       <div class="callout"><b>Por encima de Opus:</b> <b>Fable 5.2</b>, el más capaz (8 / 40 $), y <b>Mythos 5.2</b>, igual pero solo para organizaciones verificadas. Más caros y lentos: para lo más difícil. Si tu plan los incluye, aparecen en <code>/model</code>.</div>
     </div>
@@ -1215,7 +1219,7 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
 <section class="slide" id="s6-1" data-title="Dónde busca la configuración">
   <span class="kicker">6.1</span>
   <h2>Dónde busca Claude su configuración</h2>
-  <div class="cols wide-r">
+  <div class="cols wide-l">
     <div class="tree">inscripcion-evento/
 ├── <b>CLAUDE.md</b>               <i># reglas (siempre)</i>
 ├── <b>.mcp.json</b>               <i># servidores MCP</i>
@@ -1242,7 +1246,7 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
 <section class="slide" id="s6-user" data-title="Tu carpeta ~/.claude">
   <span class="kicker">6.2</span>
   <h2>Tu carpeta <code>~/.claude</code>: normas y ajustes para todos tus proyectos</h2>
-  <div class="cols wide-r">
+  <div class="cols wide-l">
     <div class="tree">~/.claude/                 <i># Windows: C:\Users\&lt;tú&gt;\.claude</i>
 ├── <b>CLAUDE.md</b>              <i># tus normas, en todos los proyectos</i>
 ├── <b>settings.json</b>          <i># permisos, hooks, modelo, plugins</i>
@@ -2444,7 +2448,7 @@ function show(i){ cur=Math.max(0,Math.min(pres.length-1,i)); pres.forEach((s,k)=
   pres[cur].scrollTop=0; fit(pres[cur]); if(pres[cur].id) history.replaceState(null,'','#'+pres[cur].id); $('#pSol').style.visibility=pres[cur].querySelector('details.sol')?'visible':'hidden'; }
 /* el texto crece hasta llenar la pantalla sin desbordar (máx. 30px, mín. 14px) */
 function fit(s){ if(!present) return; s.style.fontSize=''; if(s.id==='glosario') return;
-  const ok=px=>{ s.style.fontSize=px+'px'; return s.scrollHeight<=s.clientHeight+1 && s.scrollWidth<=s.clientWidth+1 && [...s.querySelectorAll('.tw,pre')].every(t=>t.scrollWidth<=t.clientWidth+1); };
+  const ok=px=>{ s.style.fontSize=px+'px'; return s.scrollHeight<=s.clientHeight+1 && s.scrollWidth<=s.clientWidth+1 && [...s.querySelectorAll('.tw,pre,.tree')].every(t=>t.scrollWidth<=t.clientWidth+1); };
   let lo=14, hi=Math.min(34,Math.round(innerWidth/50)); if(ok(hi)) return;
   while(hi-lo>1){ const m=(lo+hi)>>1; if(ok(m)) lo=m; else hi=m; } ok(lo); }
 addEventListener('resize',()=>{ if(present) fit(pres[cur]); });
