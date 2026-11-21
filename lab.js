@@ -171,7 +171,8 @@ function sh(E,line,stdin){
   case 'pytest': { const r=pytest(E); if(!E.byClaude) E.f.add(r.ok?'pyPass':'pyFail'); return r.txt; }
   case 'echo': return a.slice(1).join(' ');
   case 'git': return git(E,a.slice(1));
-  case 'claude': return 'claude: command not found\n(La extensión de VS Code no instala el comando claude en la terminal. Usa el panel ✻ Claude Code; la CLI se instala aparte, ver unidad 7.)';
+  case 'claude': if(a[1]==='plugin'){ plugin(E,a.slice(2)); return E.out.splice(0).map(o=>o.s).join('').replace(/\n$/,''); }
+    return '(Simulador) La sesión interactiva de claude no está simulada: conversa en el panel ✻ Claude Code.\nAquí sí funcionan los plugins:\n  claude plugin marketplace add DietrichGebert/ponytail\n  claude plugin install ponytail@ponytail';
   default: return `${c}: command not found (escribe help)`; } }
 
 function git(E,a){ const G=E.git, s=a[0];
@@ -284,7 +285,7 @@ function answer(E,txt){ const P=E.pend, T=E.task, s=T&&T.steps[T.i]; const k=txt
 function diff(E,a,b){ const o=a.split('\n'), n=b.split('\n'); const del=o.filter(l=>!n.includes(l)), add=n.filter(l=>!o.includes(l));
   del.slice(0,8).forEach(l=>W(E,'  - '+l,'del')); add.slice(0,12).forEach(l=>W(E,'  + '+l,'add')); if(add.length>12) W(E,`  … ${add.length-12} líneas más`,'m'); }
 
-const SLASH=[['/init','crea CLAUDE.md analizando el proyecto'],['/skills','skills disponibles'],['/plugins','explorar e instalar plugins'],['/memory','abre CLAUDE.md (Instructions)'],['/model','cambiar de modelo (o /model haiku|sonnet|opus)'],['/effort','esfuerzo: low · medium · high · xhigh · max'],['/plan','modo Plan (o /plan tarea)'],['/compact','resumir la conversación'],['/context','uso del contexto'],['/clear','nueva conversación (alias /new)'],['/resume','retomar una conversación anterior'],['/rewind','deshacer el último cambio'],['/permissions','reglas de permisos'],['/hooks','hooks configurados'],['/mcp','servidores MCP'],['/usage','uso de tu plan'],['/help','ayuda']];
+const SLASH=[['/init','crea CLAUDE.md analizando el proyecto'],['/skills','skills disponibles'],['/plugins','ver plugins (se instalan en la terminal)'],['/memory','abre CLAUDE.md (Instructions)'],['/model','cambiar de modelo (o /model haiku|sonnet|opus)'],['/effort','esfuerzo: low · medium · high · xhigh · max'],['/plan','modo Plan (o /plan tarea)'],['/compact','resumir la conversación'],['/context','uso del contexto'],['/clear','nueva conversación (alias /new)'],['/resume','retomar una conversación anterior'],['/rewind','deshacer el último cambio'],['/permissions','reglas de permisos'],['/hooks','hooks configurados'],['/mcp','servidores MCP'],['/usage','uso de tu plan'],['/help','ayuda']];
 function slash(E,txt){ const [cmd,...rest]=txt.split(/\s+/), arg=rest.join(' ');
   switch(cmd){
   case '/help': E.f.add('help'); W(E,SLASH.map(([c,d])=>`${c.padEnd(13)} ${d}`).join('\n')+(cmdList(E).length?`\nDel proyecto: ${cmdList(E).map(c=>'/'+c).join(' ')}`:'')+(pluginCmds(E).length?`\nDe plugins: ${pluginCmds(E).map(c=>'/'+c).join(' ')}`:'')+'\nAtajos: @archivo · Alt+K · Shift+Tab (modo) · !comando','m'); return;
@@ -304,11 +305,11 @@ function slash(E,txt){ const [cmd,...rest]=txt.split(/\s+/), arg=rest.join(' ');
   case '/hooks': { E.f.add('hooks'); const S=settings(E); W(E,S.err?'⎿ '+S.err:S.hooks.length+S.post.length?[...S.hooks.map(h=>['PreToolUse',h]),...S.post.map(h=>['PostToolUse',h])].map(([ev,h])=>`${ev} · matcher "${h.matcher||'*'}" → ${(h.hooks||[]).map(k=>k.command).join(', ')}`).join('\n'):'No hay hooks configurados',S.err?'e':'m'); return; }
   case '/mcp': { E.f.add('mcpView'); const M=mcpServers(E); W(E,M.err?'⎿ '+M.err:['ide ✔ connected (VS Code: diagnósticos)',...M.list.map(n=>`${n} ✔ connected · ${mcpTools(n)}`)].join('\n'),M.err?'e':'m'); return; }
   case '/skills': { E.f.add('skillsView'); const L=skills(E); W(E,L.length?L.map(k=>`${k.name||'(sin name)'} · ${k.desc||'(sin description: Claude no sabrá cuándo usarla)'}`).join('\n'):'No hay skills en .claude/skills/ ni en ~/.claude/skills/','m'); return; }
-  case '/plugins': case '/plugin': return plugin(E,rest);
+  case '/plugins': case '/plugin': if(/^(marketplace|install)$/.test(rest[0]||'')){ E.f.add('pluginInChat'); W(E,'⎿ Los plugins se instalan en la terminal, no en el chat. En el terminal de abajo:\n  claude plugin marketplace add DietrichGebert/ponytail\n  claude plugin install ponytail@ponytail\n  Después vuelve aquí: sus comandos (/ponytail…) ya estarán en el panel.','y'); return; } return plugin(E,rest);
   case '/usage': case '/cost': E.f.add('usage'); W(E,`⎿ Uso del plan (simulado): 12 % de la sesión actual · modelo ${E.model}, esfuerzo ${E.effort}\n  Opus y el esfuerzo alto gastan el límite más deprisa que Sonnet o Haiku.`,'m'); return;
   }
   const name=cmd.slice(1).replace(/^ponytail:/,''), f=`.claude/commands/${name}.md`;
-  if(/^ponytail(-audit)?$/.test(name)){ if(!E.plugins.has('ponytail')){ W(E,`⎿ Unknown command: ${cmd}. Instala antes el plugin: /plugin install ponytail`,'e'); return; }
+  if(/^ponytail(-audit)?$/.test(name)){ if(!E.plugins.has('ponytail')){ W(E,`⎿ Unknown command: ${cmd}. Instálalo antes en el terminal: claude plugin install ponytail@ponytail`,'e'); return; }
     if(name==='ponytail'){ E.ponytail=/^(lite|full|ultra)$/.test(arg)?arg:'full'; E.f.add('ponytail:'+E.ponytail); W(E,`PONYTAIL MODE ACTIVE — level: ${E.ponytail}\n⎿ La solución más pequeña que resuelve todo. Cada respuesta termina con lo que no se hizo y los riesgos.`,'ok'); return; }
     E.f.add('audited'); W(E,'● Skill ponytail-audit','t');
     E.task={steps:[R('README.md'),R('tareas.py'),R('test_tareas.py'),R('.gitignore'),{say:auditReport(E)}],i:0,it:{}}; cont(E); return; }
@@ -320,13 +321,13 @@ const cmdList=E=>Object.keys(E.fs).map(k=>(k.match(/^\.claude\/commands\/([\w-]+
 const pluginCmds=E=>E.plugins.has('ponytail')?['ponytail','ponytail-audit']:[];
 /* plugins simulados: solo ponytail (marketplace de la comunidad) */
 function plugin(E,a){ const sub=a[0];
-  if(sub==='marketplace'&&a[1]==='add'){ const repo=a[2]||''; if(!/\//.test(repo)){ W(E,'⎿ Uso: /plugin marketplace add USUARIO/REPO','e'); return; }
-    if(!/ponytail/i.test(repo)){ W(E,`⎿ (Simulador) Solo está el marketplace de ponytail: /plugin marketplace add DietrichGebert/ponytail`,'m'); return; }
+  if(sub==='marketplace'&&a[1]==='add'){ const repo=a[2]||''; if(!/\//.test(repo)){ W(E,'⎿ Uso: claude plugin marketplace add USUARIO/REPO','e'); return; }
+    if(!/ponytail/i.test(repo)){ W(E,`⎿ (Simulador) Solo está el marketplace de ponytail: claude plugin marketplace add DietrichGebert/ponytail`,'m'); return; }
     E.mkt=true; E.f.add('mkt'); W(E,`⎿ Marketplace añadido: ${repo}\n  Plugins disponibles: ponytail`,'ok'); return; }
-  if(sub==='install'){ if(!/^ponytail(@[\w-]+)?$/.test(a[1]||'')){ W(E,`⎿ Plugin «${a[1]||''}» no encontrado. Prueba: /plugin install ponytail`,'e'); return; }
-    if(!E.mkt){ W(E,'⎿ Plugin ponytail no encontrado en ningún marketplace. Añádelo antes: /plugin marketplace add DietrichGebert/ponytail','e'); return; }
+  if(sub==='install'){ if(!/^ponytail(@[\w-]+)?$/.test(a[1]||'')){ W(E,`⎿ Plugin «${a[1]||''}» no encontrado. Prueba: claude plugin install ponytail@ponytail`,'e'); return; }
+    if(!E.mkt){ W(E,'⎿ Plugin ponytail no encontrado en ningún marketplace. Añádelo antes: claude plugin marketplace add DietrichGebert/ponytail','e'); return; }
     E.plugins.add('ponytail'); E.f.add('pluginInstalled'); W(E,'⎿ Instalado ponytail\n  Comandos: /ponytail [lite|full|ultra] · /ponytail-audit\n  También trae skills (review, debt…) que Claude usa cuando encajan.','ok'); return; }
-  W(E,E.plugins.size?`⎿ Plugins instalados: ${[...E.plugins].join(', ')}`:`⎿ Plugins (simulado): ninguno instalado.\n  Comunidad: /plugin marketplace add DietrichGebert/ponytail → /plugin install ponytail\n  Oficiales: skill-creator, code-review… (unidad 6).`,'m'); }
+  W(E,E.plugins.size?`⎿ Plugins instalados: ${[...E.plugins].join(', ')}`:`⎿ Plugins (simulado): ninguno instalado.\n  Se instalan en el terminal: claude plugin marketplace add DietrichGebert/ponytail → claude plugin install ponytail@ponytail\n  Oficiales: skill-creator, code-review… (unidad 6).`,'m'); }
 /* informe de auditoría al estilo ponytail: hallazgos numerados, cada uno con qué es, problema, arreglo y qué pasa si no */
 function auditReport(E){ const src=E.fs['tareas.py']||'', fixed=FIX.test(src), L=[]; let n=0;
   const item=(t,loc,q,p,a,s)=>`${++n}. ${t} (${loc})\n   · Qué es: ${q}\n   · Problema: ${p}\n   · Arreglo: ${a}\n   · Si no se arregla: ${s}`;
@@ -501,8 +502,8 @@ const SPECS={
   checks:[['Sin MCP, Claude no puede abrir la web',E=>has(E,'mcpMissing'),'Pide: abre https://example.com y dime el título'],['.mcp.json declara el servidor playwright',E=>mcpServers(E).list.some(n=>/playwright/i.test(n)),'Pide: añade el MCP de playwright (o escribe .mcp.json con ＋)'],['Has comprobado el servidor con /mcp',E=>has(E,'mcpView')],['Claude ha usado el navegador del MCP',E=>has(E,'mcpUsed'),'Vuelve a pedir el título de la web']]},
  'e-mcp2':{note:'Panel abierto. Los tests pasan. No hay <code>.mcp.json</code>.',setup:E=>{ openPanel(E); fixed(E); },
   checks:[['Sin MCP, Claude ha respondido de memoria',E=>has(E,'docsMissing'),'Pregunta: ¿cómo se parametriza un test según la documentación actual de pytest?'],['.mcp.json declara el servidor context7',E=>mcpServers(E).list.some(n=>/context7/i.test(n)),'Pide: añade el MCP de context7'],['Claude ha consultado la documentación con el MCP',E=>has(E,'docsUsed'),'Repite la pregunta'],['test_tareas.py tiene un test parametrizado',E=>/@pytest\.mark\.parametrize/.test(E.fs['test_tareas.py'])],['Los tests pasan',E=>pytest(E).ok]]},
- 'e-ponytail':{note:'Panel abierto. Ningún plugin instalado. <code>completar()</code> tiene un bug.',setup:openPanel,
-  checks:[['Has añadido el marketplace de ponytail',E=>has(E,'mkt'),'/plugin marketplace add DietrichGebert/ponytail'],['Has instalado el plugin',E=>has(E,'pluginInstalled'),'/plugin install ponytail'],['Has activado el nivel full',E=>has(E,'ponytail:full'),'/ponytail full'],['Has lanzado la auditoría',E=>has(E,'audited'),'/ponytail-audit'],['Has arreglado el hallazgo 1 y Claude ha comprobado los tests',E=>FIX.test(E.fs['tareas.py'])&&has(E,'claudeTested'),'Pide: arregla 1']]}
+ 'e-ponytail':{note:'Panel abierto. Ningún plugin instalado. <code>completar()</code> tiene un bug. Los plugins se instalan en el <b>terminal</b>, no en el chat.',setup:openPanel,
+  checks:[['Has añadido el marketplace de ponytail',E=>has(E,'mkt'),'En el terminal: claude plugin marketplace add DietrichGebert/ponytail'],['Has instalado el plugin',E=>has(E,'pluginInstalled'),'En el terminal: claude plugin install ponytail@ponytail'],['Has activado el nivel full',E=>has(E,'ponytail:full'),'/ponytail full'],['Has lanzado la auditoría',E=>has(E,'audited'),'/ponytail-audit'],['Has arreglado el hallazgo 1 y Claude ha comprobado los tests',E=>FIX.test(E.fs['tareas.py'])&&has(E,'claudeTested'),'Pide: arregla 1']]}
 };
 
 /* resumen que aparece al terminar cada laboratorio: qué has trabajado, para qué sirve y cuándo actúa */
@@ -725,7 +726,8 @@ function selfTest(){ const E=makeEnv('e-permiso'); termRun(E,'python -m pytest')
   console.assert(/Corrige/.test(git(X,['log']))&&!Object.keys(X.fs).some(k=>k.startsWith('__pycache__'))&&!FIX.test(X.fs['tareas.py']),'lab: rewind no deshace commits ni comandos');
   X=makeEnv('e-rewind2'); go(X,'añade una función eliminar con su test'); go(X,'añade prioridad a las tareas'); go(X,'/rewind'); done(X,'e-rewind2');
   X=makeEnv('e-clear'); go(X,'/context'); go(X,'/clear'); go(X,'añade una función eliminar con su test'); go(X,'/resume'); go(X,'/resume 1'); done(X,'e-clear');
-  X=makeEnv('e-ponytail'); ['/plugin marketplace add DietrichGebert/ponytail','/plugin install ponytail','/ponytail full','/ponytail-audit','arregla 1'].forEach(t=>go(X,t)); done(X,'e-ponytail'); }
+  X=makeEnv('e-ponytail'); go(X,'/plugin install ponytail'); console.assert(!X.plugins.size&&X.f.has('pluginInChat'),'lab: en el chat no se instalan plugins');
+  termRun(X,'claude plugin marketplace add DietrichGebert/ponytail'); termRun(X,'claude plugin install ponytail@ponytail'); ['/ponytail full','/ponytail-audit','arregla 1'].forEach(t=>go(X,t)); done(X,'e-ponytail'); }
 try{ selfTest(); }catch(e){ console.error('lab selfTest',e); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initUI); else initUI();
 })();

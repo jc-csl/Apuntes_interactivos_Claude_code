@@ -116,7 +116,7 @@ main{padding:24px clamp(16px,3vw,48px) 80px;min-width:0;overflow-x:hidden}
 body.present .hero.active .choose{margin-left:auto;margin-right:auto;text-align:left}
 @media (max-width:600px){ .hero .choose{grid-template-columns:1fr} }
 .units a.lab-link{border-color:var(--accent);background:var(--accent-soft)}
-.goal code,.lab-ex code{overflow-wrap:anywhere}
+.goal code,.lab-ex code{overflow-wrap:anywhere;white-space:normal}
 .lab-sum{margin:.8em 0 0;padding:10px 14px;border-radius:8px;background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent);line-height:1.5}
 .unit-cover .num{font:800 clamp(5rem,12vw,9rem)/0.9 var(--f-display);color:var(--accent);letter-spacing:-.04em}
 .unit-cover h2{font-size:clamp(1.9rem,3.6vw,2.8rem)}
@@ -229,6 +229,7 @@ pre.txt .c{color:var(--muted)}
 .flow.col>div:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-27px;transform:translateX(-50%)}
 ul.dots{list-style:none;padding:0;margin:0;display:grid;gap:.4em}
 ul.dots li{padding-left:1.1em;position:relative}
+ul.dots li small{display:block;color:var(--muted);font-size:.86em}
 ul.dots li::before{content:"";position:absolute;left:0;top:.6em;width:.45em;height:.45em;border-radius:50%;background:var(--accent)}
 .hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.1em;max-width:62ch}
 .hero .chips span{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:999px;padding:.25em .8em;font-size:.95rem}
@@ -502,7 +503,7 @@ body.lab-on{overflow:hidden}
     <span class="kicker">Unidad 0</span>
     <h2>Del chat al agente</h2>
     <p class="lead">En un chat la IA <b>contesta</b>. Con Claude Code la IA <b>hace</b>: lee, edita, ejecuta y comprueba.</p>
-    <ul><li>Chat vs. agente</li><li>Dónde se usa Claude</li><li>Qué plan y qué modelo elegir</li><li>Usarlo con cabeza</li></ul>
+    <ul><li>Chat vs. agente</li><li>Dónde se usa Claude</li><li>Qué plan y qué modelo elegir</li><li>Usarlo con cabeza</li><li>¿Y pagando, con Opus?</li></ul>
   </div>
 </section>
 
@@ -577,11 +578,29 @@ body.lab-on{overflow:hidden}
   <h2>Usarlo con cabeza</h2>
   <div class="cols">
     <div class="card bad"><h3>Lo que falla</h3>
-      <ul class="dots"><li><b>Alucina</b>: inventa con seguridad</li><li>No sabe lo más <b>reciente</b> salvo que busque</li><li><b>Olvida</b> en conversaciones largas</li><li><b>Sin memoria</b> entre sesiones (salvo <code>CLAUDE.md</code>)</li><li>Puede “arreglar” el <b>test</b> en vez del código</li></ul></div>
+      <ul class="dots"><li><b>Alucina</b>: inventa con seguridad<small>Una función u opción que no existe. Compruébala en la documentación.</small></li><li>No sabe lo más <b>reciente</b> salvo que busque<small>Conoce el mundo hasta su fecha de corte.</small></li><li><b>Olvida</b> en conversaciones largas<small>Lo del principio se diluye: <code>/compact</code> o <code>/clear</code>.</small></li><li><b>Sin memoria</b> entre sesiones (salvo <code>CLAUDE.md</code>)<small>Lo que deba recordar, escríbelo ahí.</small></li><li>Puede “arreglar” el <b>test</b> en vez del código<small>Ver el aviso de abajo.</small></li></ul></div>
     <div class="card ok"><h3>Cómo trabajar bien</h3>
       <ul class="dots"><li>Pide que <b>explique</b> antes de cambiar</li><li><b>Lee los diffs</b> y prueba tú</li><li><b>Nada de secretos</b>: contraseñas, <code>.env</code></li><li><b>Commit</b> a menudo</li><li><b>Tú eres el autor</b>: declara el uso de IA</li></ul></div>
   </div>
-  <div class="callout copper"><b>Para aprender:</b> «dame una pista, sin resolverlo» · «¿qué casos no estoy probando?»</div>
+  <div class="callout warn" style="margin-top:14px"><b>El atajo del test.</b> Ante un test que falla, la IA puede tomar el camino de menor resistencia: en vez de corregir la lógica del código, <b>reescribe el test para que acepte el resultado incorrecto</b>. Pasa también con modelos punteros, como Opus 5.5 con esfuerzo medium. Pide «arregla el código, no toques los tests» y revisa siempre el diff de los tests.</div>
+  <div class="callout copper"><b>Para aprender:</b> «dame una pista, sin resolverlo» · «¿qué casos no estoy probando?» · <a href="#s0-5">¿Pasa también pagando? →</a></div>
+</section>
+
+<section class="slide" id="s0-5" data-title="¿Y pagando, con Opus?">
+  <span class="kicker">0.5</span>
+  <h2>¿Y pagando? Opus 5.5 con esfuerzo medium en un proyecto grande</h2>
+  <div class="tw"><table>
+    <tr><th>Fallo</th><th>¿Pasa con Opus 5.5?</th><th>En un proyecto grande</th><th>Qué hacer</th></tr>
+    <tr><td><b>Alucina</b></td><td><span class="pill warn">menos</span> pero sí</td><td>Supone funciones o rutas de tu código sin haberlas leído.</td><td>«Lee el código antes de cambiarlo» · tests</td></tr>
+    <tr><td><b>Lo más reciente</b></td><td><span class="pill bad">igual</span> fecha de corte</td><td>Versiones nuevas de librerías y APIs.</td><td>MCP de documentación (context7) o búsqueda web</td></tr>
+    <tr><td><b>Olvida</b></td><td><span class="pill bad">sí</span> aunque la ventana sea grande</td><td>Más archivos y salidas: el contexto se llena antes y <code>/compact</code> pierde detalles.</td><td>Una tarea por conversación · plan en <code>docs/plan.md</code></td></tr>
+    <tr><td><b>Sin memoria</b></td><td><span class="pill bad">igual</span> en todos los planes</td><td>Cada sesión vuelve a explorar el proyecto.</td><td><code>CLAUDE.md</code> corto y cierto · decisiones en <code>docs/</code></td></tr>
+    <tr><td><b>Atajo del test</b></td><td><span class="pill bad">sí</span> más con medium o low</td><td>Muchos tests que fallan a la vez: más tentación de «hacerlos pasar».</td><td><code>/effort high</code> al depurar · «no toques los tests» · revisa su diff</td></tr>
+  </table></div>
+  <div class="cols" style="margin-top:14px">
+    <div class="callout warn"><b>Pagar da mejor modelo y más uso, no un modelo sin fallos.</b> Ocurren en todos los planes; un modelo mejor y más esfuerzo los hacen menos frecuentes.</div>
+    <div class="callout ok"><b>Medium</b> es el equilibrio del día a día. Sube a <b>high</b> para bugs difíciles y cambios que cruzan muchos archivos.</div>
+  </div>
 </section>
 
 <!-- ═════════════════════════════ UNIDAD 1 ═════════════════════════════ -->
@@ -787,7 +806,7 @@ code .                            # abre VS Code aquí</code></pre></div>
       <div class="card tint"><b><code>README.md</code></b><ul class="dots"><li>Qué es y para quién</li><li>Tecnología y estructura</li></ul></div>
       <div class="card tint"><b><code>docs/requisitos.md</code></b><ul class="dots"><li>Qué debe hacer</li><li>Cuándo está terminado</li><li>Qué queda fuera</li></ul></div>
       <div class="callout copper"><b>Criterios de aceptación:</b> frases comprobables. «Correo sin @ → campo en rojo con mensaje».</div>
-      <p style="margin:0;font-size:.92em">Plantillas: <a href="plantilla-proyecto/README.md">README.md</a> · <a href="plantilla-proyecto/docs/requisitos.md">requisitos.md</a></p>
+      <p style="margin:0;font-size:.92em">Plantillas: <a href="plantilla-proyecto/README.md">README.md</a> · <a href="plantilla-proyecto/docs/requisitos.md">requisitos.md</a> · <a href="plantilla-proyecto/.claude/skills/proyecto-nuevo/SKILL.md">skill proyecto-nuevo</a></p>
     </div>
     <div class="codewrap light"><pre class="txt"><code># Inscripción · Jornada de Robótica e IA
 
@@ -880,6 +899,7 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
 > Paso 4: confeti al enviar y botón «Imprimir».
 > El confeti no se ve en móvil. Captura: [Ctrl+V]</code></pre></div>
     <div class="stack">
+      <div class="callout ok"><b>Para cada funcionalidad:</b> <a href="#s3-6">prompt completo (3.5)</a>.</div>
       <div class="callout"><b>¿Salió mal?</b> ⟲ <b>Rewind</b> en tu mensaje.</div>
       <div class="callout copper"><b>Fallo visual:</b> pega una captura con <kbd>Ctrl</kbd>+<kbd>V</kbd>.</div>
       <div class="callout ok"><b>Modo:</b> Manual al principio; <i>Edit automatically</i> cuando confíes.</div>
@@ -935,7 +955,7 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
     <span class="kicker">Unidad 3</span>
     <h2>Trabajar con Claude: modos, modelo y cambios</h2>
     <p class="lead"><b>Tú decides</b> cuánta autonomía tiene Claude.</p>
-    <ul><li>Los cuatro modos</li><li>Cambiar modelo y esfuerzo</li><li>Cómo pedir bien</li><li>Revisar cambios y volver atrás</li><li>🧪 Practica: <a href="#lab-l2">laboratorio L2</a></li></ul>
+    <ul><li>Los cuatro modos</li><li>Cambiar modelo y esfuerzo</li><li>Cómo pedir bien</li><li>Plantillas y skill proyecto-nuevo</li><li>Revisar cambios y volver atrás</li><li>🧪 Practica: <a href="#lab-l2">laboratorio L2</a></li></ul>
   </div>
 </section>
 
@@ -1002,7 +1022,7 @@ tocar el HTML. Debe cumplir el criterio 3 de
     <div class="card tint"><b>Límites</b><p>«sin librerías», «solo este archivo».</p></div>
     <div class="card tint"><b>Verificación</b><p>Un criterio, un test, una captura.</p></div>
   </div>
-  <div class="callout" style="margin-top:14px"><b>Trucos:</b> «pregúntame antes de empezar» · «no escribas código todavía» · «dame dos opciones». <a href="#s3-5">Plantilla completa →</a></div>
+  <div class="callout" style="margin-top:14px"><b>Trucos:</b> «pregúntame antes de empezar» · «no escribas código todavía» · «dame dos opciones». <a href="#s3-5">Plantilla de entrevista →</a> · <a href="#s3-6">Prompt completo →</a></div>
 </section>
 
 <section class="slide" id="s3-5" data-title="Plantilla: entrevista e iteración">
@@ -1033,8 +1053,94 @@ Después, itera conmigo:
   </div>
 </section>
 
-<section class="slide" id="s3-4" data-title="Revisar cambios y volver atrás">
+<section class="slide" id="s3-6" data-title="Plantilla de prompt completo">
   <span class="kicker">3.5</span>
+  <h2>Plantilla de prompt completo, con un ejemplo del taller</h2>
+  <div class="cols wide-l">
+    <div class="codewrap"><pre class="txt"><code># 1. CONTEXTO
+Web de inscripción a la Jornada de Robótica e IA:
+HTML, CSS y JS sin librerías. Lee @README.md,
+@docs/requisitos.md y @docs/plan.md.
+
+# 2. OBJETIVO
+Funcionalidad 3, «Validación amable». Está terminada
+cuando se cumplen los criterios de aceptación 3 y 4.
+
+# 3. CÓMO TRABAJAR
+- Antes de programar, pregúntame lo que no esté claro:
+  UNA pregunta cada vez, con tu respuesta recomendada.
+- Propón un plan corto en docs/plan.md y espera mi «ok».
+- Toca solo js/app.js y css/styles.css. No cambies
+  el HTML ni los criterios para que «pasen».
+
+# 4. COMPROBAR AL TERMINAR
+- Repasa cada criterio: ✓ cumple / ✗ no cumple y por qué.
+- Prueba solo con el teclado y a 360 px de ancho.
+- Dime cómo lo pruebo yo en el navegador (3 pasos).
+
+# 5. ITERAR
+Si algo falla o se puede mejorar, corrígelo y vuelve
+a comprobar (máximo 3 vueltas). Si no lo consigues,
+para y explícame qué lo impide.
+
+# 6. ENTREGA
+Archivos tocados, qué has comprobado y qué queda.</code></pre></div>
+    <div class="stack">
+      <div class="tw"><table>
+        <tr><th>Fallo (<a href="#s0-4">0.4</a>)</th><th>Lo evita en la plantilla</th></tr>
+        <tr><td><b>Alucina</b></td><td><b>1</b> contexto con <code>@archivos</code> · <b>3</b> «pregúntame lo que no esté claro»</td></tr>
+        <tr><td><b>Lo más reciente</b></td><td>Añade a <b>1</b>: «consulta la documentación actual» (MCP context7)</td></tr>
+        <tr><td><b>Olvida</b></td><td><b>3</b> plan escrito en <code>docs/plan.md</code> · una funcionalidad por conversación</td></tr>
+        <tr><td><b>Sin memoria</b></td><td><b>1</b> lee README, requisitos y plan cada vez · <code>CLAUDE.md</code></td></tr>
+        <tr><td><b>Atajo del test</b></td><td><b>3</b> «no cambies los criterios para que pasen» · <b>4</b> ✓/✗ por criterio</td></tr>
+      </table></div>
+      <div class="callout ok"><b>Úsala con Opus en modo Plan</b> para las preguntas y el plan; después, Sonnet para construir.</div>
+      <div class="callout copper"><b>¿La usas a menudo?</b> <a href="#s3-7">Hazla skill (3.6) →</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s3-7" data-title="Skill: proyecto nuevo">
+  <span class="kicker">3.6</span>
+  <h2>La plantilla hecha skill: <code>proyecto-nuevo</code></h2>
+  <div class="cols wide-l">
+    <div class="codewrap"><pre class="txt"><code>.claude/skills/proyecto-nuevo/SKILL.md
+---
+name: proyecto-nuevo
+description: Construye un proyecto o una funcionalidad nueva paso a paso, con
+  entrevista, plan, comprobación e iteración. Úsala cuando pidan crear un
+  proyecto, una funcionalidad o una página nueva.
+---
+# Proyecto nuevo, paso a paso
+
+1. Contexto: lee README.md, docs/requisitos.md, docs/plan.md (si existe) y
+   CLAUDE.md. Si usas una librería o API, consulta su documentación actual.
+2. Entrevista: pregunta lo que no esté claro, UNA pregunta cada vez y con tu
+   respuesta recomendada. Si la respuesta está en el código, léelo.
+3. Plan: escribe docs/plan.md en pasos pequeños, cada uno con su criterio de
+   aceptación y cómo se comprueba. Espera el «ok».
+4. Construir: un paso cada vez, respetando los límites de CLAUDE.md.
+   Nunca cambies tests ni criterios para que pasen: corrige el código.
+5. Comprobar: ✓/✗ por cada criterio; si es web, prueba con el teclado y en
+   un móvil. Explica cómo probarlo en 3 pasos como máximo.
+6. Iterar: si algo falla o se puede mejorar, corrige y vuelve a comprobar
+   (máximo 3 vueltas). Si no se consigue, para y explica qué lo impide.
+7. Entrega: archivos tocados, qué has comprobado y qué queda. Marca el paso
+   como hecho en docs/plan.md y propón el mensaje de commit.</code></pre></div>
+    <div class="stack">
+      <ol class="steps">
+        <li><b>Cópiala</b> de la plantilla del taller a tu proyecto: <a href="plantilla-proyecto/.claude/skills/proyecto-nuevo/SKILL.md">SKILL.md</a>. O pídela: «crea una skill con este texto».</li>
+        <li><b>Úsala</b>: «construye la funcionalidad 3» y Claude la elige por su description. O tú: <code>/proyecto-nuevo funcionalidad 3</code>.</li>
+        <li><b>Compruébala</b> con <code>/skills</code>.</li>
+      </ol>
+      <div class="callout"><b>¿Plantilla o skill?</b> La plantilla la pegas tú cada vez. La skill vive en el proyecto, va a Git y la usa todo el equipo.</div>
+      <div class="callout copper">Cómo funcionan las skills: <a href="#s6-2">6.4 →</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s3-4" data-title="Revisar cambios y volver atrás">
+  <span class="kicker">3.7</span>
   <h2>Revisar cambios y volver atrás</h2>
   <div class="cols">
     <div class="card ind"><h3>Diffs</h3>
@@ -1197,7 +1303,7 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
         <tr><td><code>/config</code> · <code>/status</code></td><td>Ajustes · versión y cuenta</td></tr>
         <tr><td><code>/permissions</code> · <code>/hooks</code></td><td>Permisos · hooks</td></tr>
         <tr><td><code>/mcp</code></td><td>Servidores MCP</td></tr>
-        <tr><td><code>/plugins</code> (<code>/plugin</code> en CLI)</td><td>Gestionar plugins</td></tr>
+        <tr><td><code>/plugins</code></td><td>Ver plugins (se instalan en la terminal)</td></tr>
         <tr><td><code>/skills</code> · <code>/skill-doctor</code></td><td>Skills · su coste</td></tr>
       </table></div>
       <div class="callout warn"><b>No existen</b> <code>/edit</code> ni <code>/terminal</code>. La lista cambia: escribe <code>/</code> para verla.</div>
@@ -1374,7 +1480,7 @@ description: Guarda y sube los cambios a GitHub.
   <h2>Cómo buscar plugins y skills</h2>
   <div class="cols">
     <ol class="steps">
-      <li><b>Catálogo oficial:</b> <code>/plugins</code> en VS Code · <code>/plugin</code> en la terminal</li>
+      <li><b>Catálogo oficial:</b> <code>/plugins</code> en VS Code para verlos · se instalan en la terminal (7.2)</li>
       <li><b>En la web:</b> <a href="https://claude.com/marketplace">claude.com/marketplace</a></li>
       <li><b>Pregúntale a Claude</b> qué encaja en tu proyecto</li>
       <li><b>Comunidad:</b> <a href="https://skills.sh">skills.sh</a> · <code>npx skills find formulario</code></li>
@@ -1383,9 +1489,10 @@ description: Guarda y sube los cambios a GitHub.
     <div class="stack">
       <div class="codewrap"><pre class="sh"><code>> Recomiéndame como mucho 3 plugins para este
   proyecto. No instales nada todavía.
-> /plugin install superpowers@claude-plugins-official
-> /plugin marketplace add DietrichGebert/ponytail
-> /plugin install ponytail@ponytail
+# instalar: en la terminal, no en el chat
+claude plugin install superpowers@claude-plugins-official
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin install ponytail@ponytail
 > /skill-doctor               # coste de cada skill</code></pre></div>
       <div class="callout warn"><b>Un plugin es código de terceros.</b> Instala solo lo que conozcas; desactiva lo que no uses.</div>
     </div>
@@ -1398,7 +1505,7 @@ description: Guarda y sube los cambios a GitHub.
   <div class="cols">
     <div class="tw"><table>
       <tr><th>Plugin</th><th>Para qué</th></tr>
-      <tr><td colspan="2" style="color:var(--accent);font-weight:700">Oficiales · <code>/plugin install NOMBRE@claude-plugins-official</code></td></tr>
+      <tr><td colspan="2" style="color:var(--accent);font-weight:700">Oficiales · en la terminal: <code>claude plugin install NOMBRE@claude-plugins-official</code></td></tr>
       <tr><td><b>superpowers</b></td><td>Proyectos grandes: entrevista → plan → tests</td></tr>
       <tr><td><b>skill-creator</b></td><td>Crear tus propias skills</td></tr>
       <tr><td><b>frontend-design</b></td><td>Webs con mejor diseño</td></tr>
@@ -1406,7 +1513,7 @@ description: Guarda y sube los cambios a GitHub.
     </table></div>
     <div class="tw"><table>
       <tr><th>Plugin</th><th>Para qué · uso</th></tr>
-      <tr><td colspan="2" style="color:var(--accent);font-weight:700">Comunidad · antes <code>/plugin marketplace add USUARIO/REPO</code></td></tr>
+      <tr><td colspan="2" style="color:var(--accent);font-weight:700">Comunidad · antes, en la terminal: <code>claude plugin marketplace add USUARIO/REPO</code></td></tr>
       <tr><td><b>ponytail</b><br><small><code>DietrichGebert/ponytail</code></small></td><td>Código mínimo · <code>/ponytail full</code></td></tr>
       <tr><td><b>impeccable</b><br><small><code>pbakaus/impeccable</code></small></td><td>Diseño y accesibilidad · <code>/impeccable critique</code></td></tr>
       <tr><td><b>claude-mem</b><br><small><code>thedotmack/claude-mem</code></small></td><td>Memoria entre sesiones</td></tr>
@@ -1465,6 +1572,7 @@ claude doctor        # diagnosticar</code></pre></div>
       <tr><td><code>claude -p "instrucción"</code></td><td>Responde y se cierra</td></tr>
       <tr><td><code>claude --model opus</code></td><td>Arrancar con un modelo</td></tr>
       <tr><td><code>claude update</code> · <code>doctor</code></td><td>Actualizar · diagnosticar</td></tr>
+      <tr><td><code>claude plugin marketplace add …</code></td><td>Añadir un catálogo de plugins</td></tr>
       <tr><td><code>claude plugin install …</code></td><td>Instalar un plugin</td></tr>
       <tr><td><code>claude mcp add</code> · <code>list</code></td><td>Servidores MCP</td></tr>
     </table></div>
@@ -1472,6 +1580,7 @@ claude doctor        # diagnosticar</code></pre></div>
       <div class="codewrap"><pre class="sh"><code>claude -p "resume este proyecto" > resumen.md
 git diff | claude -p "escribe el mensaje de commit"</code></pre></div>
       <div class="callout warn"><b>Con <code>-p</code> nadie aprueba.</b> Solo hace lo permitido de antemano: mínimo privilegio.</div>
+      <div class="callout warn"><b>Plugins: se instalan aquí, en la terminal</b>, no en el chat de VS Code. Se guardan en <code>~/.claude/plugins/</code> y el panel los usa en la próxima conversación.</div>
       <div class="callout">Dentro de la sesión: los comandos slash, <code>!comando</code> y <kbd>Esc</kbd> para interrumpir.</div>
     </div>
   </div>
@@ -1575,7 +1684,7 @@ git diff | claude -p "escribe el mensaje de commit"</code></pre></div>
     <tr><td><b>Skill</b></td><td>Un procedimiento con pasos</td><td><code>.claude/skills/</code></td><td>Si la petición encaja, o <code>/nombre</code></td><td><a href="#lab-l6">L6</a></td></tr>
     <tr><td><b>Hook</b></td><td>Tu script en un evento</td><td><code>settings.json</code> + script</td><td>Siempre, antes o después de una acción</td><td><a href="#lab-l7">L7</a></td></tr>
     <tr><td><b>MCP</b></td><td>Herramientas externas</td><td><code>.mcp.json</code></td><td>Cuando la tarea las necesita</td><td><a href="#lab-l8">L8</a></td></tr>
-    <tr><td><b>Plugin</b></td><td>Varias piezas en un paquete</td><td><code>/plugin install</code></td><td>Según lo que traiga</td><td><a href="#lab-l9">L9</a></td></tr>
+    <tr><td><b>Plugin</b></td><td>Varias piezas en un paquete</td><td><code>~/.claude/plugins/</code> (se instala en la terminal)</td><td>Según lo que traiga</td><td><a href="#lab-l9">L9</a></td></tr>
   </table></div>
 </section>
 <section class="slide unit-cover" id="lab-l1" data-title="Primeros pasos" data-unit="L1">
@@ -2297,24 +2406,29 @@ $ python tareas.py</code></pre></div>
 <section class="slide ex" id="e-ponytail" data-title="Plugin ponytail: auditoría" data-level="2">
   <span class="kicker">Plugins</span>
   <h2>Plugin ponytail: auditoría en modo <i>full</i></h2>
-  <details class="pre"><summary>ℹ️ ¿Qué es el plugin ponytail? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> Un <b>plugin</b> agrupa comandos, skills y hooks que se instalan juntos desde un marketplace. <b>Ponytail</b>, de la comunidad, hace que Claude busque la solución más pequeña que lo resuelve todo (niveles lite, full y ultra) y trae <code>/ponytail-audit</code>, una auditoría por prioridades.</p><p><b>Qué vas a hacer.</b> Instalarlo, activar el nivel full, auditar el proyecto y arreglar el hallazgo más importante.</p><table class="ficha"><tr><th>Cómo se crea</th><td><code>/plugin marketplace add USUARIO/REPO</code> y <code>/plugin install</code>.</td></tr><tr><th>Cómo se activa</th><td>Sus comandos los lanzas <b>tú</b> (<code>/ponytail-audit</code>); sus skills, Claude <b>según la tarea</b>.</td></tr><tr><th>Dónde se guarda</th><td>Se instala en tu usuario (<code>~/.claude/plugins/</code>). <code>/plugin</code> lo lista y lo desactiva.</td></tr><tr><th>Ten en cuenta</th><td>Un plugin trae código: instala solo los de confianza.</td></tr></table></details>
+  <details class="pre"><summary>ℹ️ ¿Qué es el plugin ponytail? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> Un <b>plugin</b> agrupa comandos, skills y hooks que se instalan juntos desde un marketplace. <b>Ponytail</b>, de la comunidad, hace que Claude busque la solución más pequeña que lo resuelve todo (niveles lite, full y ultra) y trae <code>/ponytail-audit</code>, una auditoría por prioridades.</p><p><b>Qué vas a hacer.</b> Instalarlo, activar el nivel full, auditar el proyecto y arreglar el hallazgo más importante.</p><table class="ficha"><tr><th>Cómo se crea</th><td>Se instala en la <b>terminal</b>, no en el chat: <code>claude plugin marketplace add USUARIO/REPO</code> y <code>claude plugin install NOMBRE@MARKETPLACE</code>.</td></tr><tr><th>Cómo se activa</th><td>Sus comandos los lanzas <b>tú</b> (<code>/ponytail-audit</code>); sus skills, Claude <b>según la tarea</b>.</td></tr><tr><th>Dónde se guarda</th><td>Se instala en tu usuario (<code>~/.claude/plugins/</code>). <code>/plugins</code> lo lista en el panel.</td></tr><tr><th>Ten en cuenta</th><td>Un plugin trae código: instala solo los de confianza.</td></tr></table></details>
   <div class="cols wide-l">
     <div class="prose">
       <p class="sit"><b>Situación.</b> Quieres una auditoría honesta del proyecto, ordenada por importancia, y arreglos mínimos.</p>
       <ol class="goal">
-        <li>Añade el marketplace: <code>/plugin marketplace add DietrichGebert/ponytail</code>.</li>
-        <li>Instala: <code>/plugin install ponytail</code>.</li>
-        <li>Activa el nivel: <code>/ponytail full</code>.</li>
+        <li>En la <b>terminal</b>, añade el marketplace: <code>claude plugin marketplace add DietrichGebert/ponytail</code>.</li>
+        <li>En la terminal, instala: <code>claude plugin install ponytail@ponytail</code>.</li>
+        <li>En el panel de Claude, activa el nivel: <code>/ponytail full</code>.</li>
         <li>Lanza <code>/ponytail-audit</code> y lee el informe.</li>
         <li>Pide «arregla 1».</li>
       </ol>
-      <div class="cmds"><span>Interfaz</span><code>/plugin</code><code>/ponytail full</code><code>/ponytail-audit</code></div>
+      <div class="cmds"><span>Terminal</span><code>claude plugin</code><span>Panel</span><code>/ponytail full</code><code>/ponytail-audit</code></div>
     </div>
-    <div class="callout"><b>Un plugin instala varias piezas a la vez:</b> comandos, skills, hooks. Fíjate en el final de cada respuesta: lo que no hizo y el riesgo que queda.</div>
+    <div class="stack">
+      <div class="callout warn"><b>Los plugins se instalan en la terminal</b> (<code>claude plugin …</code>), no en el chat. Quedan en <code>~/.claude/plugins/</code> y el panel ya los ve.</div>
+      <div class="callout"><b>Un plugin instala varias piezas a la vez:</b> comandos, skills, hooks. Fíjate en el final de cada respuesta: lo que no hizo y el riesgo que queda.</div>
+    </div>
   </div>
   <details class="sol"><summary>Solución</summary>
-<div class="codewrap"><pre class="sh"><code>> /plugin marketplace add DietrichGebert/ponytail
-> /plugin install ponytail
+<div class="codewrap"><pre class="sh"><code># en la terminal
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin install ponytail@ponytail
+# en el panel de Claude
 > /ponytail full
 │ PONYTAIL MODE ACTIVE — level: full
 > /ponytail-audit
@@ -2530,9 +2644,9 @@ const GL=[
 ['Configuración','Hook','Comando que Claude Code ejecuta siempre en un evento (PreToolUse puede bloquear, PostToolUse, Stop…). Se configura en settings.json, no en CLAUDE.md.','«Crea un hook que impida leer .env».'],
 ['Configuración','Subagente','Agente auxiliar con su propio contexto al que Claude delega subtareas.','«Usa un subagente para buscar dónde se valida el correo».'],
 ['Configuración','MCP','Model Context Protocol: estándar para conectar herramientas externas (navegador, documentación, bases de datos). Se declaran en .mcp.json.','/mcp muestra los servidores.'],
-['Configuración','Plugin','Paquete que instala de una vez comandos, skills, subagentes, hooks y servidores MCP.','/plugins (VS Code) · /plugin (terminal).'],
-['Configuración','Marketplace','Catálogo de plugins. El oficial, claude-plugins-official, viene añadido; los de la comunidad se añaden con /plugin marketplace add.','/plugin marketplace add DietrichGebert/ponytail'],
-['Configuración','superpowers','Plugin oficial con un método de trabajo: entrevista, plan en tareas pequeñas y desarrollo guiado por pruebas.','/plugin install superpowers@claude-plugins-official'],
+['Configuración','Plugin','Paquete que instala de una vez comandos, skills, subagentes, hooks y servidores MCP. Se instala en la terminal, no en el chat.','claude plugin install NOMBRE@MARKETPLACE'],
+['Configuración','Marketplace','Catálogo de plugins. El oficial, claude-plugins-official, viene añadido; los de la comunidad se añaden en la terminal.','claude plugin marketplace add DietrichGebert/ponytail'],
+['Configuración','superpowers','Plugin oficial con un método de trabajo: entrevista, plan en tareas pequeñas y desarrollo guiado por pruebas.','claude plugin install superpowers@claude-plugins-official'],
 ['Configuración','ponytail','Plugin de la comunidad que fuerza la solución más simple que funciona (menos código y tokens).','/ponytail full · /ponytail-review'],
 ['Configuración','skills.sh / find-skills','Directorio comunitario de skills y la skill que lo busca desde el chat. Requiere Node.js.','npx skills find formulario']];
 let glCat='Todos'; const cats=['Todos',...new Set(GL.map(g=>g[0]))];
