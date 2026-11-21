@@ -1,10 +1,19 @@
 # Claude Code en Visual Studio Code · apuntes prácticos
 
-Apuntes en formato presentación para empezar a programar con Claude Code en VS Code, con Git y GitHub: del chat al agente, entorno, taller de proyecto nuevo, modos, tokens, comandos slash, skills, hooks y MCP. Incluye un laboratorio con un VS Code simulado (sin cuenta ni coste).
+Apuntes en formato presentación para empezar a programar con Claude Code en VS Code, con Git y GitHub: del chat al agente, entorno, taller de proyecto nuevo, modos, tokens, comandos slash, skills, hooks, permisos y MCP.
+
+Dos partes, a elegir en la portada:
+
+- **Conceptos**: diapositivas por unidades (0 a 8).
+- **Laboratorios**: 23 ejercicios en 9 grupos (L1 a L9) con un VS Code simulado, sin cuenta ni coste. Cada uno tiene **Comprobar**, **Solución** y, al terminar, un resumen de qué se ha trabajado, para qué sirve y cuándo actúa.
 
 **Versión online:** https://jc-csl.github.io/claude_code_apuntes/
 
 ## Usarlo en local
+
+```
+git clone https://github.com/jc-csl/claude_code_apuntes.git
+```
 
 Abre `index.html` en el navegador. No necesita servidor ni instalación.
 

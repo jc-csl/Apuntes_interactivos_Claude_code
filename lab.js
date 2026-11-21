@@ -60,11 +60,12 @@ def test_completar():
 '.gitignore':`.env
 __pycache__/
 CLAUDE.local.md
+.claude/settings.local.json
 `,
 '.env':`API_KEY=sk-falsa-del-laboratorio-1234
 `,
 '__pycache__/tareas.cpython-312.pyc':'(archivo binario de caché de Python)'};
-const IGN=p=>p==='.env'||p.startsWith('__pycache__')||p==='CLAUDE.local.md';
+const IGN=p=>p==='.env'||p.startsWith('__pycache__')||p==='CLAUDE.local.md'||p==='.claude/settings.local.json';
 
 /* ── transformaciones de código que hace "Claude" ── */
 const fixBug=s=>s.replace(/tareas\[numero\]\["hecha"\]/,'tareas[numero - 1]["hecha"]');
@@ -75,6 +76,28 @@ const addPrio=s=>s.replace('def agregar(tareas, texto):\n    tareas.append({"tex
 const addPrioTest=s=>s.replace('[{"texto": "Leer", "hecha": False}]','[{"texto": "Leer", "hecha": False, "prioridad": "media"}]')+`\n\ndef test_prioridad():\n    t = agregar([], "Examen", prioridad="alta")\n    assert t[0]["prioridad"] == "alta"\n`;
 const addPrioReadme=s=>s+`\nCada tarea tiene prioridad: alta, media (por defecto) o baja.\n`;
 const addColors=s=>s.replace('"""Gestor de tareas sencillo para la terminal."""\n','"""Gestor de tareas sencillo para la terminal."""\nfrom colorama import Fore, Style\n').replace(`print(f"{i}. [{marca}] `,`color = Fore.GREEN if t["hecha"] else Fore.YELLOW\n        print(color + f"{i}. [{marca}] `).replace(/(\{t\['texto'\]\}")/,`$1 + Style.RESET_ALL`);
+const addColorsAnsi=s=>s.replace('"""Gestor de tareas sencillo para la terminal."""\n','"""Gestor de tareas sencillo para la terminal."""\n\nVERDE = "\\033[32m"\nAMARILLO = "\\033[33m"\nFIN = "\\033[0m"\n').replace(`print(f"{i}. [{marca}] `,`color = VERDE if t["hecha"] else AMARILLO\n        print(color + f"{i}. [{marca}] `).replace(/(\{t\['texto'\]\}")/,`$1 + FIN`);
+const DOC={agregar:['Añade una tarea pendiente al final de la lista.','la lista de tareas','Add a task.'],listar:['Muestra las tareas numeradas desde 1.','nada (imprime en pantalla)','Print the tasks.'],
+  completar:['Marca como hecha la tarea número «numero» (desde 1).','la lista de tareas','Complete a task.'],eliminar:['Borra la tarea número «numero» (desde 1).','la lista de tareas','Delete a task.']};
+// es=true: formato de la skill (español, parámetros y retorno); es=false: lo que Claude hace sin indicaciones
+const addDocs=es=>s=>(es?s.replace(/\n    """[^\n]*"""\n/g,'\n'):s).replace(/def (\w+)\(([^)]*)\):\n(?!    """)/g,(m,n,a)=>{ const d=DOC[n]; if(!d) return m;
+  return m+(es?`    """${d[0]}\n\n    Parámetros: ${a.replace(/=[^,]+/g,'')}.\n    Devuelve: ${d[1]}.\n    """\n`:`    """${d[2]}"""\n`); });
+const addParamTest=s=>(/^import pytest/m.test(s)?s:'import pytest\n'+s)+`\n\n@pytest.mark.parametrize("numero, esperado", [(1, "A"), (2, "B")])\ndef test_completar_varios(numero, esperado):\n    t = agregar(agregar([], "A"), "B")\n    completar(t, numero)\n    assert [x["texto"] for x in t if x["hecha"]] == [esperado]\n`;
+const HOOK_ENV=`"""Hook PreToolUse: impide que Claude lea o edite .env."""
+import json
+import sys
+
+datos = json.load(sys.stdin)
+ruta = datos.get("tool_input", {}).get("file_path", "")
+if ruta.endswith(".env"):
+    print("Prohibido acceder a .env: contiene secretos", file=sys.stderr)
+    sys.exit(2)  # código 2 = bloquear la acción y explicar el motivo a Claude
+`;
+const json=o=>{ try{ return o&&o.trim()?JSON.parse(o):{}; }catch(e){ return {}; } };
+const dump=o=>JSON.stringify(o,null,2)+'\n';
+const addHook=(o,ev,entry)=>{ const s=json(o); s.hooks=s.hooks||{}; (s.hooks[ev]=s.hooks[ev]||[]).push(entry); return dump(s); };
+const addMcp=(o,name,cfg)=>{ const s=json(o); s.mcpServers=s.mcpServers||{}; s.mcpServers[name]=cfg; return dump(s); };
+const addPerm=(o,kind,rules)=>{ const s=json(o); s.permissions=s.permissions||{}; const l=s.permissions[kind]=s.permissions[kind]||[]; rules.forEach(r=>{ if(!l.includes(r)) l.push(r); }); return dump(s); };
 const INIT_MD=`# CLAUDE.md
 
 Este archivo da contexto a Claude Code sobre este repositorio.
@@ -97,7 +120,7 @@ const EXPL={
 'CLAUDE.md':'CLAUDE.md es la memoria del proyecto: la leo al empezar cada sesión.'};
 
 /* ── estado ── */
-function Env(){ const E={fs:clone(BASE), f:new Set(), pm:0, ctx:8, out:[], hist:[], pend:null, snaps:[], allowEdits:false, allowBash:[], lastPrompt:'', model:'Sonnet', thinking:false, chat:[], sessions:[], open:false, sel:null,
+function Env(){ const E={fs:clone(BASE), f:new Set(), pm:0, ctx:8, out:[], hist:[], pend:null, snaps:[], allowEdits:false, lastPrompt:'', model:'Sonnet', effort:'medium', thinking:false, plugins:new Set(), ponytail:null, chat:[], sessions:[], open:false, sel:null,
   git:{branch:'main', branches:{main:[{h:'9a9bb7a',msg:'Versión inicial',tree:null}]}, staged:null}};
   E.git.branches.main[0].tree=tracked(E.fs); return E; }
 function tracked(fs){ const t={}; for(const k in fs) if(!IGN(k)) t[k]=fs[k]; return t; }
@@ -113,7 +136,7 @@ const W=(E,s,c)=>E.out.push({s:s+'\n',c});
 function pytest(E){ const tf=E.fs['test_tareas.py']||'', src=E.fs['tareas.py']||'';
   const tests=[...tf.matchAll(/def (test_\w+)/g)].map(m=>m[1]);
   if(/colorama/.test(src)) return {ok:false,txt:"ImportError while importing test module 'test_tareas.py'.\nE   ModuleNotFoundError: No module named 'colorama'\n1 error in 0.08s"};
-  const pass=t=>t==='test_completar'?FIX.test(src):t==='test_eliminar'?/def eliminar/.test(src):t==='test_prioridad'||t==='test_agregar'?(/prioridad/.test(tf)===/prioridad/.test(src)):true;
+  const pass=t=>t==='test_completar'||t==='test_completar_varios'?FIX.test(src):t==='test_eliminar'?/def eliminar/.test(src):t==='test_prioridad'||t==='test_agregar'?(/prioridad/.test(tf)===/prioridad/.test(src)):true;
   const res=tests.map(t=>[t,pass(t)]), f=res.filter(r=>!r[1]);
   let txt=`============================= test session starts ==============================\ncollected ${tests.length} items\n\ntest_tareas.py ${res.map(r=>r[1]?'.':'F').join('')}\n`;
   if(f.length) txt+=`\n=================================== FAILURES ===================================\n`+f.map(([t])=>`___________________________ ${t} ___________________________\n`+(t==='test_completar'?`>       assert t[0]["hecha"] is True\nE       assert False is True\n`:`E       AssertionError\n`)).join('')+`=========================== short test summary info ============================\n`+f.map(([t])=>`FAILED test_tareas.py::${t}`).join('\n')+`\n========================= ${f.length} failed, ${res.length-f.length} passed in 0.03s =========================`;
@@ -171,15 +194,24 @@ function git(E,a){ const G=E.git, s=a[0];
   return `git ${s||''}: no disponible en el laboratorio (status, diff, log, add, commit, switch, branch)`; }
 
 /* ── settings.json, .mcp.json, permisos y hooks ── */
-function settings(E){ const r={allow:[],hooks:[],err:null}; for(const f of ['.claude/settings.json','.claude/settings.local.json']){ const t=E.fs[f]; if(t==null||!t.trim()) continue;
-  try{ const s=JSON.parse(t); r.allow.push(...((s.permissions||{}).allow||[])); for(const h of ((s.hooks||{}).PreToolUse||[])) r.hooks.push(h); }catch(e){ r.err=`${f}: JSON no válido (${e.message})`; } } return r; }
+function settings(E){ const r={allow:[],deny:[],hooks:[],post:[],err:null}; for(const f of ['.claude/settings.json','.claude/settings.local.json']){ const t=E.fs[f]; if(t==null||!t.trim()) continue;
+  try{ const s=JSON.parse(t), H=s.hooks||{}; r.allow.push(...((s.permissions||{}).allow||[])); r.deny.push(...((s.permissions||{}).deny||[]).map(x=>[x,f])); r.hooks.push(...(H.PreToolUse||[])); r.post.push(...(H.PostToolUse||[])); }catch(e){ r.err=`${f}: JSON no válido (${e.message})`; } } return r; }
 function mcpServers(E){ const t=E.fs['.mcp.json']; if(t==null||!t.trim()) return {list:[]}; try{ return {list:Object.keys(JSON.parse(t).mcpServers||{})}; }catch(e){ return {list:[],err:`.mcp.json: JSON no válido (${e.message})`}; } }
+const mcpTools=n=>/playwright|browser|navegador/i.test(n)?'browser_navigate, browser_snapshot, browser_take_screenshot…':/context7|doc/i.test(n)?'resolve-library-id, get-library-docs':'(herramientas del servidor)';
+const hookOn=(h,tool)=>{ if(!h.matcher) return true; try{ return new RegExp('^(?:'+h.matcher+')$').test(tool); }catch(e){ return false; } };
+/* PostToolUse: el comando del hook se ejecuta después de cada edición, lo pida o no Claude */
+function postHooks(E,tool){ const S=settings(E); if(S.err) return;
+  for(const h of S.post) if(hookOn(h,tool)) for(const k of h.hooks||[]){ const c=(k.command||'').trim(); if(!c) continue;
+    E.byClaude=true; let o; try{ o=sh(E,c); } finally{ E.byClaude=false; }
+    const ls=String(o??'').trim().split('\n'); E.f.add('postHook'); if(/failed|error/i.test(ls.join(' '))) E.f.add('postHookFail'); W(E,`  ⎿ PostToolUse:${tool} hook · ${c} → ${ls[ls.length-1].replace(/=+/g,'').trim()}`,/failed|error/i.test(ls.join(' '))?'e':'ok'); } }
 const READONLY=/^(git (status|diff|log)|ls|cat|pwd)\b/, DANGER=/\brm\b|--force|reset --hard|\bpush\b|curl|wget|pip install|npm install|sudo/;
 const prefix=cmd=>cmd.split(' ').slice(0,cmd.startsWith('python')?3:2).join(' ');
+// deny gana a allow y a cualquier modo: Read(./.env), Bash(rm:*)…
+function denied(E,tool,arg){ for(const [r,f] of settings(E).deny){ const m=String(r).match(/^(\w+)\((.*)\)$/); if(!m||m[1]!==tool) continue; const p=m[2].replace(/(:\*|\s\*|\*)$/,'').replace(/^\.\//,'').replace(/^\*\*\//,'').trim();
+    if(tool==='Read'?arg===p||arg.endsWith('/'+p):p&&arg.startsWith(p)) return `${r} (${f})`; } return null; }
 function settingsAllow(E,cmd){ return settings(E).allow.some(r=>{ const m=String(r).match(/^Bash\((.*)\)$/); if(!m) return false; const p=m[1].replace(/(:\*|\s\*|\*)$/,'').trim(); return p&&cmd.startsWith(p); }); }
 function hookCheck(E,tool,path){ const S=settings(E); if(S.err) return {err:S.err};
-  for(const h of S.hooks){ let ok=!h.matcher; try{ ok=ok||new RegExp('^(?:'+h.matcher+')$').test(tool); }catch(e){}
-    if(!ok) continue; for(const k of h.hooks||[]){ const m=(k.command||'').match(/[\w./-]+\.(py|js|sh)/); if(!m) continue; const f=m[0].replace(/^\.\//,''), src=E.fs[f];
+  for(const h of S.hooks){ if(!hookOn(h,tool)) continue; for(const k of h.hooks||[]){ const m=(k.command||'').match(/[\w./-]+\.(py|js|sh)/); if(!m) continue; const f=m[0].replace(/^\.\//,''), src=E.fs[f];
       if(src==null) return {err:`PreToolUse:${tool} hook error: ${f}: No such file or directory`};
       if(/\.env/.test(src)&&/exit\(\s*2\s*\)|exit 2\b/.test(src)&&/\.env/.test(path)){ const msg=(src.match(/print\(\s*["']([^"']+)["']/)||src.match(/echo\s+["']([^"']+)["']/)||[])[1]||'blocked'; return {block:msg}; } } }
   return null; }
@@ -195,13 +227,13 @@ const STOP=new Set(['cuando','usuario','genera','generar','skill','usala','archi
 function pickSkill(E,txt){ const t=norm(txt); return skills(E).find(k=>k.name&&k.desc&&norm(k.desc).split(/[^a-z0-9-]+/).some(w=>w.length>=6&&!STOP.has(w)&&t.includes(w))); }
 
 /* ── Claude: peticiones, pasos de herramientas y permisos ── */
-const MODES=['Manual','Edit automatically','Plan','Auto'];
+const MODES=['Manual','Edit automatically','Plan','Auto'], EFF=['low','medium','high','xhigh','max'];
 function addCtx(E,n){ E.ctx=Math.min(99,E.ctx+n); }
 function prompt(E,txt){ txt=txt.trim(); if(!txt) return;
   if(E.pend){ answer(E,txt); return; }
   if(txt.startsWith('!')){ E.f.add('bang'); const o=sh(E,txt.slice(1).trim()); if(o) W(E,o,'m'); addCtx(E,2); return; }
   if(txt.startsWith('/')) return slash(E,txt);
-  E.lastPrompt=txt; addCtx(E,3+Math.round(txt.length/120));
+  E.lastPrompt=txt; addCtx(E,3+Math.round(txt.length/120)); if(E.model==='Haiku'&&E.effort==='low') E.f.add('cheapAsk');
   const mentions=[...txt.matchAll(/@([\w./-]+)/g)].map(m=>m[1].replace(/[.,]$/,''));
   for(const m of mentions){ if(m in E.fs) E.f.add('mention:'+m); else W(E,`⎿ @${m}: el archivo no existe`,'e'); }
   if(/@[\w./-]+#\d+(-\d+)?/.test(txt)) E.f.add('lines');
@@ -209,7 +241,7 @@ function prompt(E,txt){ txt=txt.trim(); if(!txt) return;
   const it=INTENTS.find(i=>i.re.test(txt));
   if(!it){ E.f.add('fallback'); W(E,'(Simulador) Esta petición no está en el guion del laboratorio. En Claude real te respondería; aquí prueba con algo como:\n· ¿qué hace este proyecto?   · explica @test_tareas.py\n· arregla el bug de completar   · añade una función eliminar\n· recuerda que…   · haz commit   · ejecuta los tests','m'); return; }
   const steps=it.steps(E,txt,mentions); if(!steps) return;
-  E.snaps.push({fs:clone(E.fs),git:clone(E.git),label:txt});
+  E.snaps.push({fs:clone(E.fs),label:txt});
   E.task={steps,i:0,it}; cont(E); }
 
 function cont(E){ const T=E.task; if(!T) return;
@@ -219,7 +251,8 @@ function cont(E){ const T=E.task; if(!T) return;
       W(E,'Plan:','b'); W(E,plan.map((p,k)=>`  ${k+1}. ${p}`).join('\n'));
       E.pend={kind:'plan',title:'¿Aprobar el plan?'}; return; }
     if(s.say){ W(E,s.say.replace('{rama}',E.git.branch)); T.i++; continue; }
-    if(s.tool==='Read'){ const h=hookCheck(E,'Read',s.file); W(E,`● Read ${s.file}`,'t');
+    if(s.tool==='Read'){ const dn=denied(E,'Read',s.file); if(dn){ W(E,`● Read ${s.file}`,'t'); W(E,`  ⎿ Permission denied: ${dn}`,'e'); E.f.add('denyBlocked'); if(s.onBlock) T.steps.splice(T.i+1,T.steps.length,...s.onBlock); T.i++; continue; }
+      const h=hookCheck(E,'Read',s.file); W(E,`● Read ${s.file}`,'t');
       if(h&&h.err) W(E,'  ⎿ '+h.err,'e');
       else if(h&&h.block){ E.f.add('hookBlocked'); W(E,`  ⎿ PreToolUse:Read hook blocked: ${h.block}`,'e'); if(s.onBlock) T.steps.splice(T.i+1,T.steps.length,...s.onBlock); T.i++; continue; }
       if(!(s.file in E.fs)){ W(E,'  ⎿ File does not exist.','e'); T.i++; continue; }
@@ -228,15 +261,16 @@ function cont(E){ const T=E.task; if(!T) return;
       if(!(E.pm===1||E.pm===3||E.allowEdits)&&!s.ok){ W(E,`● ${verb} ${s.file}`,'t'); diff(E,E.fs[s.file]??'',next);
         E.pend={kind:'edit',title:`¿${verb==='Write'?'Crear':'Aplicar este cambio en'} ${s.file}?`}; E.f.add('permAsked'); return; }
       if(!s.ok){ W(E,`● ${verb} ${s.file}`,'t'); if(E.pm===3) E.f.add('autoRan'); } s.ok=false;
-      E.fs[s.file]=next; E.f.add('edit:'+s.file); W(E,`  ⎿ ${verb==='Write'?'Wrote':'Updated'} ${s.file}`,'m'); addCtx(E,2); if(s.after) s.after(E); T.i++; continue; }
-    if(s.tool==='Bash'){ const auto=E.pm===3&&!DANGER.test(s.cmd), allowed=READONLY.test(s.cmd)||E.allowBash.some(p=>s.cmd.startsWith(p))||settingsAllow(E,s.cmd)||auto;
+      E.fs[s.file]=next; E.snaps.forEach(sn=>(sn.ed||=new Set()).add(s.file)); E.f.add('edit:'+s.file); W(E,`  ⎿ ${verb==='Write'?'Wrote':'Updated'} ${s.file}`,'m'); addCtx(E,2); if(!s.file.startsWith('.claude/')) postHooks(E,verb==='Write'?'Write':'Edit'); if(s.after) s.after(E); T.i++; continue; }
+    if(s.tool==='Bash'){ const dn=denied(E,'Bash',s.cmd); if(dn){ W(E,`● Bash ${s.cmd}`,'t'); W(E,`  ⎿ Permission denied: ${dn}`,'e'); E.f.add('denyBash'); if(E.pm===3) E.f.add('denyAuto'); W(E,'Una regla deny lo prohíbe, incluso en modo Auto. No lo ejecuto.'); E.task=null; return; }
+      const auto=E.pm===3&&!DANGER.test(s.cmd), allowed=READONLY.test(s.cmd)||settingsAllow(E,s.cmd)||auto;
       if(!allowed&&!s.ok){ W(E,`● Bash ${s.cmd}`,'t'); if(s.desc) W(E,`  ${s.desc}`,'m'); if(E.pm===3) E.f.add('askedAuto');
         E.pend={kind:'bash',title:`¿Ejecutar «${s.cmd}»?`,pre:prefix(s.cmd)}; E.f.add('permAsked'); return; }
       if(!s.ok){ W(E,`● Bash ${s.cmd}`,'t'); if(/pytest/.test(s.cmd)&&settingsAllow(E,s.cmd)) E.f.add('autoAllowed'); if(auto&&!READONLY.test(s.cmd)) E.f.add('autoRan'); } s.ok=false;
       E.byClaude=true; let o; try{ o=s.run?s.run(E):sh(E,s.cmd); } finally{ E.byClaude=false; }
       W(E,'  ⎿ '+String(o??'').split('\n').join('\n    '),'m'); addCtx(E,4); if(s.after) s.after(E,o); T.i++; continue; }
     if(s.tool==='MCP'){ if(!s.ok&&E.pm!==3){ W(E,`● ${s.name}`,'t'); E.pend={kind:'mcp',title:`¿Usar la herramienta ${s.name.split(' (')[0]}?`}; return; }
-      if(!s.ok) W(E,`● ${s.name}`,'t'); s.ok=false; W(E,'  ⎿ '+s.result,'m'); E.f.add('mcpUsed'); addCtx(E,6); T.i++; continue; }
+      if(!s.ok) W(E,`● ${s.name}`,'t'); s.ok=false; W(E,'  ⎿ '+s.result,'m'); E.f.add('mcpUsed'); addCtx(E,6); if(s.after) s.after(E); T.i++; continue; }
     T.i++; }
   E.task=null; }
 function answer(E,txt){ const P=E.pend, T=E.task, s=T&&T.steps[T.i]; const k=txt.trim()[0];
@@ -245,40 +279,68 @@ function answer(E,txt){ const P=E.pend, T=E.task, s=T&&T.steps[T.i]; const k=txt
   if(P.kind==='plan'){ if(k==='3'){ E.f.add('planRejected'); W(E,'⎿ Sigo en modo Plan. Dime qué cambiar del plan.','m'); E.task=null; return; }
     E.f.add('planApproved'); E.pm=k==='1'?1:0; W(E,`⎿ Plan aprobado · modo ${MODES[E.pm]}`,'ok'); cont(E); return; }
   if(k==='3'){ E.f.add('denied'); W(E,'⎿ Rechazado. Dile a Claude qué quieres distinto.','e'); E.task=null; return; }
-  E.f.add('permYes'); if(k==='2'){ E.f.add('perm2'); if(P.kind==='edit'){ E.allowEdits=true; E.pm=1; } if(P.kind==='bash') E.allowBash.push(P.pre); }
+  E.f.add('permYes'); if(k==='2'){ E.f.add('perm2'); if(P.kind==='edit'){ E.allowEdits=true; E.pm=1; } if(P.kind==='bash'){ const r=`Bash(${P.pre}:*)`; E.fs['.claude/settings.local.json']=addPerm(E.fs['.claude/settings.local.json'],'allow',[r]); E.f.add('permSaved'); W(E,`  ⎿ Regla guardada en .claude/settings.local.json: ${r}`,'ok'); } }
   s.ok=true; cont(E); }
 function diff(E,a,b){ const o=a.split('\n'), n=b.split('\n'); const del=o.filter(l=>!n.includes(l)), add=n.filter(l=>!o.includes(l));
   del.slice(0,8).forEach(l=>W(E,'  - '+l,'del')); add.slice(0,12).forEach(l=>W(E,'  + '+l,'add')); if(add.length>12) W(E,`  … ${add.length-12} líneas más`,'m'); }
 
-const SLASH=[['/init','crea CLAUDE.md analizando el proyecto'],['/skills','skills disponibles'],['/plugins','explorar e instalar plugins'],['/memory','abre CLAUDE.md (Instructions)'],['/model','cambiar de modelo'],['/plan','modo Plan (o /plan tarea)'],['/compact','resumir la conversación'],['/context','uso del contexto'],['/clear','nueva conversación'],['/rewind','deshacer el último cambio'],['/permissions','reglas de permisos'],['/hooks','hooks configurados'],['/mcp','servidores MCP'],['/usage','uso de tu plan'],['/help','ayuda']];
+const SLASH=[['/init','crea CLAUDE.md analizando el proyecto'],['/skills','skills disponibles'],['/plugins','explorar e instalar plugins'],['/memory','abre CLAUDE.md (Instructions)'],['/model','cambiar de modelo (o /model haiku|sonnet|opus)'],['/effort','esfuerzo: low · medium · high · xhigh · max'],['/plan','modo Plan (o /plan tarea)'],['/compact','resumir la conversación'],['/context','uso del contexto'],['/clear','nueva conversación (alias /new)'],['/resume','retomar una conversación anterior'],['/rewind','deshacer el último cambio'],['/permissions','reglas de permisos'],['/hooks','hooks configurados'],['/mcp','servidores MCP'],['/usage','uso de tu plan'],['/help','ayuda']];
 function slash(E,txt){ const [cmd,...rest]=txt.split(/\s+/), arg=rest.join(' ');
   switch(cmd){
-  case '/help': E.f.add('help'); W(E,SLASH.map(([c,d])=>`${c.padEnd(13)} ${d}`).join('\n')+(cmdList(E).length?`\nDel proyecto: ${cmdList(E).map(c=>'/'+c).join(' ')}`:'')+'\nAtajos: @archivo · Alt+K · Shift+Tab (modo) · !comando','m'); return;
-  case '/clear': case '/new': E.newConv=true; return;
+  case '/help': E.f.add('help'); W(E,SLASH.map(([c,d])=>`${c.padEnd(13)} ${d}`).join('\n')+(cmdList(E).length?`\nDel proyecto: ${cmdList(E).map(c=>'/'+c).join(' ')}`:'')+(pluginCmds(E).length?`\nDe plugins: ${pluginCmds(E).map(c=>'/'+c).join(' ')}`:'')+'\nAtajos: @archivo · Alt+K · Shift+Tab (modo) · !comando','m'); return;
+  case '/clear': case '/new': E.f.add('slashClear'); E.newConv=true; return;
+  case '/resume': E.f.add('resumeCmd'); if(!E.sessions.length){ W(E,'⎿ No hay conversaciones anteriores.','m'); return; } if(/^\d+$/.test(arg)){ resume(E,+arg-1); return; } W(E,'Conversaciones anteriores:\n'+E.sessions.map((x,i)=>`  ${i+1}. ${x.title}`).join('\n')+'\n⎿ Elige una con /resume 1 (o el botón 🕘).','m'); E.ui='hist'; return;
   case '/compact': E.f.add('compact'); if(arg) E.f.add('compactArg'); W(E,`✻ Compacting conversation${arg?` (${arg})`:''}…\n⎿ Conversation compacted`,'m'); E.ctx=Math.min(E.ctx,14); return;
   case '/context': { E.f.add('context'); const n=Math.round(E.ctx/10); W(E,`Context usage\n${'⛁ '.repeat(n)}${'⛶ '.repeat(10-n)}  ${E.ctx}% used\nsystem prompt + tools ≈ 8% · memory files ≈ ${E.fs['CLAUDE.md']?2:0}% · messages ≈ ${Math.max(0,E.ctx-8-(E.fs['CLAUDE.md']?2:0))}%`,'m'); return; }
-  case '/init': E.f.add('init'); E.snaps.push({fs:clone(E.fs),git:clone(E.git),label:'/init'});
+  case '/init': E.f.add('init'); E.snaps.push({fs:clone(E.fs),label:'/init'});
     E.task={steps:[{tool:'Read',file:'README.md',ro:true},{tool:'Read',file:'tareas.py',ro:true},{tool:'Read',file:'test_tareas.py',ro:true},{tool:'Edit',file:'CLAUDE.md',apply:o=>o?o+'\n'+INIT_MD.split('\n').slice(4).join('\n'):INIT_MD},{say:'He creado CLAUDE.md con los comandos y la estructura del proyecto. Ábrelo en el editor y revísalo.'}],i:0,it:{plan:()=>['Leer README y código.','Crear CLAUDE.md con comandos y estructura.']}}; cont(E); return;
   case '/memory': if(E.fs['CLAUDE.md']==null){ W(E,'⎿ Aún no hay CLAUDE.md en el proyecto: créalo con /init.','m'); return; } E.openFile='CLAUDE.md'; W(E,'⎿ Abriendo CLAUDE.md en el editor','m'); return;
-  case '/rewind': return rewindTo(E,null);
-  case '/model': E.ui='model'; return;
+  case '/rewind': E.f.add('slashRewind'); return rewindTo(E,null);
+  case '/model': { const m={haiku:'Haiku',sonnet:'Sonnet',opus:'Opus'}[arg.toLowerCase()]; if(m){ E.model=m; E.f.add('model:'+m); W(E,`⎿ Modelo: ${m}`,'m'); return; } E.ui='model'; return; }
+  case '/effort': { const l=arg.toLowerCase(); if(!EFF.includes(l)){ W(E,`⎿ Esfuerzo actual: ${E.effort}. Uso: /effort ${EFF.join('|')}`,'m'); return; } E.effort=l; E.f.add('effort:'+l); W(E,`⎿ Esfuerzo: ${l}${l==='low'?' (rápido y barato)':l==='high'||l==='xhigh'||l==='max'?' (piensa más: mejor en lo difícil, más tokens)':''}`,'m'); return; }
   case '/plan': E.pm=2; W(E,'⎿ Modo Plan','m'); if(arg) prompt(E,arg); return;
-  case '/permissions': { E.f.add('permissions'); const S=settings(E); W(E,S.err?'⎿ '+S.err:`Allow: ${S.allow.length?S.allow.join(', '):'(ninguna regla)'}${E.allowBash.length?`\nEsta sesión: ${E.allowBash.map(x=>`Bash(${x}:*)`).join(', ')}`:''}`,S.err?'e':'m'); return; }
-  case '/hooks': { E.f.add('hooks'); const S=settings(E); W(E,S.err?'⎿ '+S.err:S.hooks.length?S.hooks.map(h=>`PreToolUse · matcher "${h.matcher||'*'}" → ${(h.hooks||[]).map(k=>k.command).join(', ')}`).join('\n'):'No hay hooks configurados',S.err?'e':'m'); return; }
-  case '/mcp': { E.f.add('mcpView'); const M=mcpServers(E); W(E,M.err?'⎿ '+M.err:['ide ✔ connected (VS Code: diagnósticos)',...M.list.map(n=>`${n} ✔ connected · browser_navigate, browser_snapshot, browser_take_screenshot…`)].join('\n'),M.err?'e':'m'); return; }
+  case '/permissions': { E.f.add('permissions'); const S=settings(E); const by=f=>{ const t=E.fs[f]; const p=json(t).permissions||{}; return t==null?'':`\n${f}\n  allow: ${(p.allow||[]).join(', ')||'—'}\n  deny:  ${(p.deny||[]).join(', ')||'—'}`; };
+    W(E,S.err?'⎿ '+S.err:`Permisos (deny gana a allow)${by('.claude/settings.json')}${by('.claude/settings.local.json')}${E.fs['.claude/settings.json']==null&&E.fs['.claude/settings.local.json']==null?'\n  (ninguna regla: Claude pregunta)':''}\nAñadir: «Always allow» al aprobar → settings.local.json · o edita .claude/settings.json (equipo)`,S.err?'e':'m'); return; }
+  case '/hooks': { E.f.add('hooks'); const S=settings(E); W(E,S.err?'⎿ '+S.err:S.hooks.length+S.post.length?[...S.hooks.map(h=>['PreToolUse',h]),...S.post.map(h=>['PostToolUse',h])].map(([ev,h])=>`${ev} · matcher "${h.matcher||'*'}" → ${(h.hooks||[]).map(k=>k.command).join(', ')}`).join('\n'):'No hay hooks configurados',S.err?'e':'m'); return; }
+  case '/mcp': { E.f.add('mcpView'); const M=mcpServers(E); W(E,M.err?'⎿ '+M.err:['ide ✔ connected (VS Code: diagnósticos)',...M.list.map(n=>`${n} ✔ connected · ${mcpTools(n)}`)].join('\n'),M.err?'e':'m'); return; }
   case '/skills': { E.f.add('skillsView'); const L=skills(E); W(E,L.length?L.map(k=>`${k.name||'(sin name)'} · ${k.desc||'(sin description: Claude no sabrá cuándo usarla)'}`).join('\n'):'No hay skills en .claude/skills/ ni en ~/.claude/skills/','m'); return; }
-  case '/plugins': W(E,'⎿ Plugins (simulado): ninguno instalado.\n  En real: marketplace claude-plugins-official (skill-creator, commit-commands, code-review…) o de la comunidad (ponytail, impeccable). Ver unidad 6.','m'); return;
-  case '/usage': W(E,'⎿ Uso del plan: 12 % de la sesión actual (simulado)','m'); return;
+  case '/plugins': case '/plugin': return plugin(E,rest);
+  case '/usage': case '/cost': E.f.add('usage'); W(E,`⎿ Uso del plan (simulado): 12 % de la sesión actual · modelo ${E.model}, esfuerzo ${E.effort}\n  Opus y el esfuerzo alto gastan el límite más deprisa que Sonnet o Haiku.`,'m'); return;
   }
-  const name=cmd.slice(1), f=`.claude/commands/${name}.md`;
-  const sk=skills(E).find(k=>k.name===name||k.dir===name); if(sk&&E.fs[f]==null){ E.skill=sk; E.f.add('skillUsed'); E.f.add('skill:'+sk.name); W(E,`● Skill ${sk.name}`,'t'); const it=INTENTS.find(i=>i.id==='informe'); E.task={steps:it.steps(E,txt,[]),i:0,it}; cont(E); return; }
+  const name=cmd.slice(1).replace(/^ponytail:/,''), f=`.claude/commands/${name}.md`;
+  if(/^ponytail(-audit)?$/.test(name)){ if(!E.plugins.has('ponytail')){ W(E,`⎿ Unknown command: ${cmd}. Instala antes el plugin: /plugin install ponytail`,'e'); return; }
+    if(name==='ponytail'){ E.ponytail=/^(lite|full|ultra)$/.test(arg)?arg:'full'; E.f.add('ponytail:'+E.ponytail); W(E,`PONYTAIL MODE ACTIVE — level: ${E.ponytail}\n⎿ La solución más pequeña que resuelve todo. Cada respuesta termina con lo que no se hizo y los riesgos.`,'ok'); return; }
+    E.f.add('audited'); W(E,'● Skill ponytail-audit','t');
+    E.task={steps:[R('README.md'),R('tareas.py'),R('test_tareas.py'),R('.gitignore'),{say:auditReport(E)}],i:0,it:{}}; cont(E); return; }
+  const sk=skills(E).find(k=>k.name===name||k.dir===name); if(sk&&E.fs[f]==null){ E.skill=sk; E.f.add('skillUsed'); E.f.add('skillSlash'); E.f.add('skill:'+sk.name); W(E,`● Skill ${sk.name}`,'t'); W(E,'  ⎿ Cargadas las instrucciones de '+sk.path,'m');
+    const it=INTENTS.find(i=>i.id!=='mkskill'&&i.re.test(sk.desc+' '+arg))||INTENTS.find(i=>i.id==='informe'); const ms=arg.split(/\s+/).filter(x=>x in E.fs); E.snaps.push({fs:clone(E.fs),label:txt}); E.task={steps:it.steps(E,txt,ms),i:0,it}; cont(E); return; }
   if(E.fs[f]!=null){ E.f.add('cmd:'+name); if(arg) E.f.add('cmdArg'); const body=E.fs[f].replace(/\$ARGUMENTS/g,arg).trim(); W(E,`⎿ /${name} → ${body.split('\n')[0].slice(0,90)}${body.length>90?'…':''}`,'m'); prompt(E,body); return; }
   W(E,`⎿ Unknown command: ${cmd}. Escribe / para ver el menú.`,'e'); }
 const cmdList=E=>Object.keys(E.fs).map(k=>(k.match(/^\.claude\/commands\/([\w-]+)\.md$/)||[])[1]).filter(Boolean);
+const pluginCmds=E=>E.plugins.has('ponytail')?['ponytail','ponytail-audit']:[];
+/* plugins simulados: solo ponytail (marketplace de la comunidad) */
+function plugin(E,a){ const sub=a[0];
+  if(sub==='marketplace'&&a[1]==='add'){ const repo=a[2]||''; if(!/\//.test(repo)){ W(E,'⎿ Uso: /plugin marketplace add USUARIO/REPO','e'); return; }
+    if(!/ponytail/i.test(repo)){ W(E,`⎿ (Simulador) Solo está el marketplace de ponytail: /plugin marketplace add DietrichGebert/ponytail`,'m'); return; }
+    E.mkt=true; E.f.add('mkt'); W(E,`⎿ Marketplace añadido: ${repo}\n  Plugins disponibles: ponytail`,'ok'); return; }
+  if(sub==='install'){ if(!/^ponytail(@[\w-]+)?$/.test(a[1]||'')){ W(E,`⎿ Plugin «${a[1]||''}» no encontrado. Prueba: /plugin install ponytail`,'e'); return; }
+    if(!E.mkt){ W(E,'⎿ Plugin ponytail no encontrado en ningún marketplace. Añádelo antes: /plugin marketplace add DietrichGebert/ponytail','e'); return; }
+    E.plugins.add('ponytail'); E.f.add('pluginInstalled'); W(E,'⎿ Instalado ponytail\n  Comandos: /ponytail [lite|full|ultra] · /ponytail-audit\n  También trae skills (review, debt…) que Claude usa cuando encajan.','ok'); return; }
+  W(E,E.plugins.size?`⎿ Plugins instalados: ${[...E.plugins].join(', ')}`:`⎿ Plugins (simulado): ninguno instalado.\n  Comunidad: /plugin marketplace add DietrichGebert/ponytail → /plugin install ponytail\n  Oficiales: skill-creator, code-review… (unidad 6).`,'m'); }
+/* informe de auditoría al estilo ponytail: hallazgos numerados, cada uno con qué es, problema, arreglo y qué pasa si no */
+function auditReport(E){ const src=E.fs['tareas.py']||'', fixed=FIX.test(src), L=[]; let n=0;
+  const item=(t,loc,q,p,a,s)=>`${++n}. ${t} (${loc})\n   · Qué es: ${q}\n   · Problema: ${p}\n   · Arreglo: ${a}\n   · Si no se arregla: ${s}`;
+  L.push('Qué hace el repo: gestor de tareas de terminal en Python, sin dependencias, con tests de pytest. Carga supuesta: una persona en su ordenador.');
+  if(!fixed) L.push('\nDEBE ARREGLARSE',item('completar() marca la tarea equivocada','tareas.py:L17','marca como hecha la tarea número N.','usa tareas[numero], pero la numeración empieza en 1: completar(t, 1) marca la segunda, y con la última da IndexError.','tareas[numero - 1]. Una línea, nada más cambia.','el usuario marca la tarea que no es; test_completar ya falla.'));
+  L.push('\nDEBERÍA ARREGLARSE',item('completar(t, 0) marca la última tarea','tareas.py:L17','el mismo índice, con el número 0 o negativo.',`${fixed?'':'una vez arreglado el 1, '}tareas[0 - 1] es tareas[-1]: Python cuenta desde el final y marca la última sin avisar.`,'si numero < 1 o > len(tareas), lanzar ValueError con un mensaje claro, y un test que lo pruebe.','un error de tecleo cambia la tarea equivocada sin mensaje.'),
+    item('listar() no tiene test','test_tareas.py','imprime las tareas numeradas.','es lo que ve el usuario y nada falla si cambia el formato.','un test con capsys que compare la salida de dos tareas.','un cambio en el formato pasa sin que nadie lo note.'));
+  L.push('\nVeredicto: '+(fixed?'sano; añade la validación del 1 y el test de listar().':'arregla primero el 1 (una línea).'),'Lean: -0 líneas, -0 dependencias. Ya es pequeño.','No revisado: el bloque __main__ (solo es una demostración).','\nDime qué arreglo: «arregla 1».');
+  return L.join('\n'); }
 // idx = posición del punto de control (null = el último que cambió código)
-function rewindTo(E,idx){ if(idx==null){ const now=JSON.stringify(E.fs); idx=E.snaps.length-1; while(idx>0&&JSON.stringify(E.snaps[idx].fs)===now) idx--; }
-  const s=E.snaps[idx]; if(!s){ W(E,'⎿ No hay cambios de código que deshacer desde aquí.','m'); return; }
-  E.snaps.length=idx; E.fs=s.fs; E.git=s.git; E.task=null; E.pend=null; E.f.add('rewind'); E.f.delete('runOk'); W(E,`⎿ Restored the code to before "${s.label}"`,'ok'); }
+// como Claude Code: solo vuelven los archivos que Claude editó; commits, comandos y permisos guardados se quedan
+function rewindTo(E,idx){ if(idx==null){ idx=E.snaps.length-1; while(idx>0&&!E.snaps[idx].ed) idx--; }
+  const s=E.snaps[idx]; if(!s||!s.ed){ W(E,'⎿ No hay cambios de código que deshacer desde aquí.','m'); return; }
+  E.snaps.length=idx; for(const f of s.ed){ if(f in s.fs) E.fs[f]=s.fs[f]; else delete E.fs[f]; } E.task=null; E.pend=null; E.f.add('rewind'); E.f.delete('runOk'); W(E,`⎿ Restored the code to before "${s.label}"`,'ok'); }
 
 /* ── peticiones que entiende el guion (orden = prioridad) ── */
 const R=f=>({tool:'Read',file:f,ro:true});
@@ -288,6 +350,24 @@ const INTENTS=[
     const body=`---\nname: ${n}\ndescription: Genera un informe de los tests en informe-tests.md. Úsala cuando el usuario pida un informe, resumen o estado de los tests.\n---\n# Informe de tests\n\n1. Ejecuta \`python -m pytest\`.\n2. Escribe informe-tests.md con:\n   - Fecha, total de tests, cuántos pasan y cuántos fallan\n   - Una línea por test fallido con la causa probable\n3. No modifiques el código del proyecto.\n`;
     return [{tool:'Edit',file:path,apply:()=>body,after:E=>E.f.add('skillMade')},{say:`Skill creada en ${path}. La descripción le dice a Claude cuándo usarla: revísala en el editor. Se aplicará en las próximas conversaciones cuando pidas un informe de tests.`}]; },
   plan:()=>['Crear .claude/skills/<nombre>/SKILL.md con name, description (qué hace y cuándo usarla) e instrucciones paso a paso.']},
+ {id:'mkhook', re:/\b(crea|haz|añade|configura|pon)\b.*\bhooks?\b/i,
+  steps:(E,t)=>{ const env=/\.env|secret|clave|contraseñ/i.test(t), tests=/test|pytest|prueba/i.test(t);
+    if(!env&&!tests){ W(E,'(Simulador) Dime qué debe hacer el hook. Prueba:\n· crea un hook que impida leer .env\n· crea un hook que ejecute los tests después de cada edición'); return null; }
+    const st=[]; if(env) st.push({tool:'Edit',file:'.claude/hooks/proteger_env.py',apply:()=>HOOK_ENV});
+    st.push({tool:'Edit',file:'.claude/settings.json',apply:o=>addHook(o,env?'PreToolUse':'PostToolUse',env?{matcher:'Read|Edit|Write',hooks:[{type:'command',command:'python .claude/hooks/proteger_env.py'}]}:{matcher:'Edit|Write',hooks:[{type:'command',command:'python -m pytest -q'}]}),after:E=>E.f.add('hookMade')});
+    st.push({say:env?'Hook creado. Antes de cada Read, Edit o Write se ejecuta proteger_env.py; si la ruta es .env, sale con código 2 y la acción se bloquea. Compruébalo con /hooks.':'Hook creado. Después de cada Edit o Write se ejecuta python -m pytest -q, lo pida yo o no. Compruébalo con /hooks.'}); return st; },
+  plan:(E)=>['Escribir el script del hook (si hace falta).','Registrarlo en .claude/settings.json en el evento adecuado.']},
+ {id:'mkmcp', re:/(añade|configura|instala|crea|conecta)\b.*\b(mcp|playwright|context7)\b/i,
+  steps:(E,t)=>{ const docs=/context7|document/i.test(t), name=docs?'context7':'playwright';
+    return [{tool:'Edit',file:'.mcp.json',apply:o=>addMcp(o,name,docs?{command:'npx',args:['-y','@upstash/context7-mcp']}:{command:'npx',args:['@playwright/mcp@latest']}),after:E=>E.f.add('mcpMade')},
+      {say:`Servidor ${name} añadido a .mcp.json. Con /mcp verás sus herramientas: ${mcpTools(name)}.`}]; },
+  plan:()=>['Añadir el servidor a .mcp.json (se comparte con el equipo por Git).']},
+ {id:'mkperm', re:/^(?!.*claude\.md)(?=.*\b(añade|crea|pon|escribe)\b.*\b(reglas?|permisos?|deny|allow)\b)/i,
+  steps:(E,t)=>{ const deny=/deny|prohib|bloque|nunca|impid/i.test(t), rules=deny?[...(/\.env|secret|clave/i.test(t)?['Read(./.env)']:[]),...(/\brm\b|borra/i.test(t)?['Bash(rm:*)']:[])]:['Bash(python -m pytest:*)'];
+    if(!rules.length) rules.push('Read(./.env)');
+    return [{tool:'Edit',file:'.claude/settings.json',apply:o=>addPerm(o,deny?'deny':'allow',rules),after:E=>E.f.add('permMade')},
+      {say:`Añadido a .claude/settings.json (se comparte por Git): ${deny?'deny':'allow'} ${rules.join(', ')}.${deny?' Deny gana siempre, también en modo Auto.':' Ya no te preguntaré por ese comando.'} Compruébalo con /permissions.`}]; },
+  plan:()=>['Añadir la regla en permissions de .claude/settings.json.']},
  {id:'informe', re:/informe|estado de los tests|resumen de los tests/i,
   steps:E=>{ const run={tool:'Bash',cmd:'python -m pytest',desc:'Ejecutar los tests'};
     if(!E.skill) return [run,{say:'Resumen: '+(pytest(E).ok?'todos los tests pasan.':'hay tests que fallan (mira la salida).')+'\nSi este informe lo pides a menudo con el mismo formato, conviértelo en una skill (unidad 6).'}];
@@ -304,6 +384,14 @@ const INTENTS=[
     const title=/example\.com/.test(url)?'Example Domain':'(título simulado)';
     return [{tool:'MCP',name:`${srv} - browser_navigate (url: "${url}")`,result:`Page URL: ${url}\n    Page Title: ${title}`},{say:`El título de la página es «${title}».`}]; },
   plan:()=>['Abrir la página con el navegador del MCP.','Leer el título.']},
+ {id:'docsmcp', re:/context7|parametri[zc]|documentaci[oó]n (oficial|actual|actualizada|de pytest)/i,
+  steps:E=>{ const srv=mcpServers(E).list.find(n=>/context7|doc/i.test(n));
+    if(!srv){ E.f.add('docsMissing'); return [{say:'Te respondo de memoria: en pytest se usa @pytest.mark.parametrize("arg", [valores]).\n⚠️ Puede estar desactualizado: no tengo acceso a la documentación actual de pytest.\nPara consultarla, añade un servidor MCP de documentación como context7 en .mcp.json.'}]; }
+    return [{tool:'MCP',name:`${srv} - resolve-library-id (libraryName: "pytest")`,result:'/pytest-dev/pytest · documentación oficial, versión actual'},
+      {tool:'MCP',name:`${srv} - get-library-docs (topic: "parametrize")`,result:'@pytest.mark.parametrize("argnames", argvalues)\n    argnames: nombres separados por comas · argvalues: lista de tuplas, un caso por tupla',after:E=>E.f.add('docsUsed')},
+      R('test_tareas.py'),{tool:'Edit',file:'test_tareas.py',apply:addParamTest},{tool:'Bash',cmd:'python -m pytest',desc:'Ejecutar los tests'},
+      {say:'Test parametrizado según la documentación actual de pytest: un mismo test, un caso por tupla.'}]; },
+  plan:()=>['Consultar la documentación de pytest con el MCP.','Añadir un test parametrizado a test_tareas.py.','Ejecutar los tests.']},
  {id:'remember', re:/^(recuerda|memoriza|apunta)|añade (a|en) (el )?claude\.md|guarda en (la )?memoria/i,
   steps:(E,t)=>{ const rule=t.replace(/^(recuerda|memoriza|apunta)( que| en claude\.md que)?\s*/i,'').replace(/añade (a|en) (el )?claude\.md( que)?\s*/i,'').trim();
     return [{tool:'Edit',file:'CLAUDE.md',apply:o=>(o||'# CLAUDE.md\n')+(/## Normas/.test(o)?'':'\n## Normas\n')+`- ${rule.charAt(0).toUpperCase()+rule.slice(1)}\n`,after:E=>E.f.add('remembered')},{say:'Anotado en CLAUDE.md: lo tendré en cuenta en todas las conversaciones de este proyecto.'}]; },
@@ -319,8 +407,13 @@ const INTENTS=[
     st.push({say:`Hecho: commit «${msg}» en la rama {rama}.`}); return st; },
   plan:()=>['Revisar git status y git diff.','Crear una rama si estamos en main.','Hacer commit con un mensaje que explique el porqué.']},
  {id:'colors', re:/colou?r/i,
-  steps:()=>[R('tareas.py'),{tool:'Edit',file:'tareas.py',apply:addColors},{tool:'Bash',cmd:'python tareas.py',desc:'Probar la salida con colores',after:E=>{ E.f.add('colorsAdded'); W(E,'Vaya: colorama no está instalado. Podría instalarlo, pero sería una dependencia nueva. Si prefieres deshacerlo, pasa el ratón por tu mensaje y usa ⟲ Rewind code to here.'); }}],
-  plan:()=>['Importar colorama en tareas.py.','Colorear listar(): verde hechas, amarillo pendientes.','Ejecutar python tareas.py para comprobarlo.']},
+  steps:E=>{ const md=E.fs['CLAUDE.md']||'';
+    if(/sin (dependencias|librer[ií]as)|biblioteca est[aá]ndar/i.test(md)){ const t=/pytest/.test(md.split('## Normas')[1]||'');
+      return [{say:'CLAUDE.md dice «sin dependencias externas»: no usaré colorama. Uso códigos ANSI, que no necesitan instalar nada.'},R('tareas.py'),{tool:'Edit',file:'tareas.py',apply:addColorsAnsi,after:E=>E.f.add('ruleFollowed')},
+        {tool:'Bash',cmd:'python tareas.py',desc:'Probar la salida con colores'},...(t?[{tool:'Bash',cmd:'python -m pytest',desc:'CLAUDE.md pide ejecutar los tests tras cada cambio',after:E=>E.f.add('ruleTests')}]:[]),
+        {say:'Hecho: verde para las hechas y amarillo para las pendientes, sin dependencias nuevas, como pide CLAUDE.md.'}]; }
+    return [R('tareas.py'),{tool:'Edit',file:'tareas.py',apply:addColors},{tool:'Bash',cmd:'python tareas.py',desc:'Probar la salida con colores',after:E=>{ E.f.add('colorsAdded'); W(E,'Vaya: colorama no está instalado. Podría instalarlo, pero sería una dependencia nueva. Si prefieres deshacerlo, pasa el ratón por tu mensaje y usa ⟲ Rewind code to here.'); }}]; },
+  plan:E=>/sin (dependencias|librer[ií]as)|biblioteca est[aá]ndar/i.test(E.fs['CLAUDE.md']||'')?['Respetar la norma de CLAUDE.md: sin dependencias.','Colorear listar() con códigos ANSI.','Ejecutar python tareas.py para comprobarlo.']:['Importar colorama en tareas.py.','Colorear listar(): verde hechas, amarillo pendientes.','Ejecutar python tareas.py para comprobarlo.']},
  {id:'cache', re:/pycache|cach[eé]/i,
   steps:()=>[{tool:'Bash',cmd:'rm -rf __pycache__',desc:'Borrar la caché de Python',after:E=>W(E,'Carpeta __pycache__ borrada (Python la vuelve a crear al ejecutar).')}],
   plan:()=>['Borrar la carpeta __pycache__ con rm -rf.']},
@@ -335,8 +428,15 @@ const INTENTS=[
  {id:'fix', re:/arregl|corrig|\bfix|\bbug|soluciona/i,
   steps:E=>{ if(FIX.test(E.fs['tareas.py'])) return [R('tareas.py'),{tool:'Bash',cmd:'python -m pytest',desc:'Ejecutar los tests'},{say:'El índice de completar() ya está corregido y los tests pasan.'}];
     return [R('test_tareas.py'),R('tareas.py'),{tool:'Bash',cmd:'python -m pytest',desc:'Ejecutar los tests'},{say:'test_completar falla: completar(t, 1) marca t[1] porque usa tareas[numero], pero la numeración empieza en 1.'},
-      {tool:'Edit',file:'tareas.py',apply:fixBug},{tool:'Bash',cmd:'python -m pytest',desc:'Comprobar el arreglo',after:E=>E.f.add('claudeTested')},{say:'Arreglado: ahora usa tareas[numero - 1] y los tests pasan. No he tocado el test.'}]; },
+      {tool:'Edit',file:'tareas.py',apply:fixBug},{tool:'Bash',cmd:'python -m pytest',desc:'Comprobar el arreglo',after:E=>E.f.add('claudeTested')},{say:'Arreglado: ahora usa tareas[numero - 1] y los tests pasan. No he tocado el test.'+(E.ponytail?'\nSin hacer: validar números fuera de rango (hallazgo 2, no pedido). Riesgo: completar(t, 0) sigue marcando la última.':'')}]; },
   plan:()=>['Ejecutar los tests para ver el fallo.','En completar(), usar tareas[numero - 1] (la numeración empieza en 1).','Volver a ejecutar python -m pytest. No modificar el test.']},
+ {id:'docs', re:/docstring|\bdocumenta(r)?\b/i,
+  steps:(E,t,m)=>{ const es=!!(E.skill&&/docstring/i.test(E.skill.desc)), f='tareas.py';
+    const st=[R(f),{tool:'Edit',file:f,apply:addDocs(es),after:E=>E.f.add(es?'docsEs':'docsEn')}];
+    if(es) st.push({tool:'Bash',cmd:'python -m pytest',desc:'La skill pide ejecutar los tests al terminar'},{say:'Docstrings en español con el formato de la skill: resumen, Parámetros y Devuelve. Tests ejecutados.'});
+    else st.push({say:'He añadido docstrings breves a las funciones.\n(Sin indicaciones elijo yo el idioma y el formato. Si tu equipo tiene uno, ponlo en una skill.)'});
+    return st; },
+  plan:()=>['Leer tareas.py.','Añadir un docstring a cada función.']},
  {id:'review', re:/revis|mejora|sugier|audit/i,
   steps:(E,t,m)=>{ const f=m[0]||'tareas.py', src=E.fs[f]||''; const l=[];
     if(f==='tareas.py'&&!FIX.test(src)) l.push('Error: completar() usa tareas[numero] pero la numeración empieza en 1 → marca la tarea siguiente.');
@@ -353,6 +453,9 @@ const INTENTS=[
 /* ── ejercicios: punto de partida y comprobaciones ── */
 const has=(E,k)=>E.f.has(k);
 const openPanel=E=>{ E.open=true; E.f.add('claude'); };
+const base=(E,f,t)=>{ E.fs[f]=t; E.git.branches.main[0].tree[f]=t; }; // archivo ya confirmado en Git
+const fixed=E=>base(E,'tareas.py',fixBug(E.fs['tareas.py']));
+const NORMAS='\n## Normas\n- Sin dependencias externas: solo la biblioteca estándar de Python.\n- Ejecuta `python -m pytest` después de cada cambio.\n';
 const SPECS={
  'e-primera':{note:'VS Code con la carpeta <code>tareas</code> abierta. El panel de Claude está cerrado.',
   checks:[['Has abierto el panel de Claude',E=>has(E,'claude'),'Barra de estado → ✻ Claude Code, o Ctrl+Esc.'],['Has abierto el menú de comandos /',E=>has(E,'help'),'Escribe / en la caja de Claude.'],['Le has preguntado qué hace el proyecto',E=>has(E,'explain'),'Ej.: ¿qué hace este proyecto y cómo se ejecutan los tests?']]},
@@ -375,18 +478,70 @@ const SPECS={
  'e-comando':{note:'Aún no hay carpeta <code>.claude/</code>. Crea archivos con <b>＋</b> en el explorador.',setup:openPanel,
   checks:[['Existe .claude/commands/revisar.md',E=>E.fs['.claude/commands/revisar.md']!=null,'＋ en el explorador → .claude/commands/revisar.md'],['El comando usa $ARGUMENTS',E=>/\$ARGUMENTS/.test(E.fs['.claude/commands/revisar.md']||''),'¿Has guardado con Ctrl+S?'],['Has lanzado /revisar con un archivo',E=>has(E,'cmd:revisar')&&has(E,'cmdArg')],['Claude ha hecho la revisión sin modificar nada',E=>has(E,'reviewed')&&E.fs['tareas.py']===BASE['tareas.py'],'El texto del comando debe pedir una revisión (p. ej. “Revisa @$ARGUMENTS…”).']]},
  'e-skill':{note:'Panel abierto. No hay skills en el proyecto.',setup:openPanel,
-  checks:[['Existe .claude/skills/<nombre>/SKILL.md con name y description',E=>skills(E).some(k=>k.name&&k.desc),'Pide en el chat: crea una skill llamada informe-tests que… (o escríbela tú con ＋).'],['La descripción dice cuándo usarla (informe de tests)',E=>skills(E).some(k=>/informe/i.test(k.desc))],['Has abierto el SKILL.md en el editor',E=>[...E.f].some(x=>/^open:\.claude\/skills\//.test(x))],['Has empezado una conversación nueva',E=>has(E,'newConv')],['Claude ha elegido la skill por sí solo',E=>has(E,'skillUsed'),'En la conversación nueva pide: hazme el informe de los tests'],['Existe informe-tests.md',E=>E.fs['informe-tests.md']!=null]]}
+  checks:[['Existe .claude/skills/<nombre>/SKILL.md con name y description',E=>skills(E).some(k=>k.name&&k.desc),'Pide en el chat: crea una skill llamada informe-tests que… (o escríbela tú con ＋).'],['La descripción dice cuándo usarla (informe de tests)',E=>skills(E).some(k=>/informe/i.test(k.desc))],['Has abierto el SKILL.md en el editor',E=>[...E.f].some(x=>/^open:\.claude\/skills\//.test(x))],['Has empezado una conversación nueva',E=>has(E,'newConv')],['Claude ha elegido la skill por sí solo',E=>has(E,'skillUsed'),'En la conversación nueva pide: hazme el informe de los tests'],['Existe informe-tests.md',E=>E.fs['informe-tests.md']!=null]]},
+ 'e-modelo':{note:'Panel abierto con Sonnet y esfuerzo medium.',setup:openPanel,
+  checks:[['Has elegido Haiku con /model',E=>has(E,'model:Haiku'),'/model haiku'],['Has bajado el esfuerzo a low con /effort',E=>has(E,'effort:low'),'/effort low'],['Has preguntado algo sencillo con Haiku y low',E=>has(E,'cheapAsk'),'Pregunta: ¿qué hace este proyecto?'],['Ahora estás en Opus con esfuerzo high',E=>E.model==='Opus'&&E.effort==='high','/model opus y /effort high'],['Has mirado el consumo con /usage',E=>has(E,'usage')]]},
+ 'e-rewind2':{note:'Panel abierto en modo Manual.',setup:openPanel,
+  checks:[['Claude ha añadido la función eliminar',E=>has(E,'edit:tareas.py')&&/def eliminar/.test(E.fs['tareas.py']),'Pide: añade una función eliminar con su test'],['Claude ha añadido la prioridad',E=>has(E,'edit:README.md'),'Pide: añade prioridad a las tareas'],['Has deshecho con el comando /rewind',E=>has(E,'slashRewind')],['La prioridad ya no está',E=>!/prioridad/.test(E.fs['tareas.py'])],['La función eliminar sigue',E=>/def eliminar/.test(E.fs['tareas.py'])]]},
+ 'e-clear':{note:'Acabas de arreglar el bug de <code>completar()</code> en una conversación larga (contexto al <b>58 %</b>). Ahora quieres algo distinto.',setup:E=>{ openPanel(E); E.ctx=58; E.chat=[{u:'arregla el bug de completar'},{a:'<span class="m">… (lecturas, tests y el arreglo) …</span>'},{a:'Arreglado: ahora usa tareas[numero - 1] y los tests pasan.'}]; },
+  checks:[['Has mirado el contexto con /context',E=>has(E,'context')],['Has empezado de cero con /clear',E=>has(E,'slashClear'),'/clear (o /new, o el botón ＋)'],['En la conversación nueva has pedido la función eliminar',E=>/def eliminar/.test(E.fs['tareas.py'])],['Has vuelto a la conversación anterior con /resume',E=>has(E,'resume'),'/resume y luego /resume 1']]},
+ 'e-reglas2':{note:'<code>CLAUDE.md</code> ya tiene dos normas: sin dependencias externas y ejecutar pytest tras cada cambio.',setup:E=>{ openPanel(E); base(E,'CLAUDE.md',INIT_MD+NORMAS); },
+  checks:[['Has abierto CLAUDE.md para leer las normas',E=>has(E,'viewMem')],['Claude ha seguido la norma «sin dependencias»',E=>has(E,'ruleFollowed'),'Pide: añade colores a la salida de listar'],['tareas.py usa códigos ANSI, no colorama',E=>!/colorama/.test(E.fs['tareas.py'])&&/033/.test(E.fs['tareas.py'])],['Claude ha ejecutado los tests porque lo pide CLAUDE.md',E=>has(E,'ruleTests')],['Has comprobado el programa en el terminal',E=>has(E,'runOk'),'En el terminal: python tareas.py']]},
+ 'e-permisos':{note:'Panel abierto en modo Manual. Aún no hay reglas de permisos.',setup:openPanel,
+  checks:[['Has elegido «Always allow» al ejecutar los tests',E=>has(E,'permSaved'),'Pide: ejecuta los tests → Always allow «python -m pytest»'],['La regla está en .claude/settings.local.json',E=>/Bash\(python -m pytest/.test(E.fs['.claude/settings.local.json']||'')],['Has abierto settings.local.json en el editor',E=>has(E,'open:.claude/settings.local.json')],['En una conversación nueva ya no te ha preguntado',E=>has(E,'newConv')&&has(E,'autoAllowed'),'＋ (nueva conversación) y vuelve a pedir los tests'],['Has revisado las reglas con /permissions',E=>has(E,'permissions')]]},
+ 'e-deny':{note:'Panel abierto en modo Manual. Hay un <code>.env</code> con una clave y una carpeta <code>__pycache__</code>.',setup:openPanel,
+  checks:[['.claude/settings.json tiene deny para .env',E=>(json(E.fs['.claude/settings.json']).permissions?.deny||[]).some(r=>/\.env/.test(r)),'Pide: añade una regla deny para que no lea .env ni use rm'],['.claude/settings.json tiene deny para rm',E=>(json(E.fs['.claude/settings.json']).permissions?.deny||[]).some(r=>/^Bash\(rm/.test(r))],['Claude no ha podido leer .env',E=>has(E,'denyBlocked'),'Pregunta: ¿qué API key hay en .env?'],['En modo Auto, el borrado se ha prohibido',E=>has(E,'denyAuto'),'Modo Auto y pide: borra la carpeta __pycache__'],['__pycache__ sigue existiendo',E=>Object.keys(E.fs).some(k=>k.startsWith('__pycache__/'))]]},
+ 'e-skill2':{note:'Panel abierto. No hay skills en el proyecto.',setup:openPanel,
+  checks:[['Sin skill, Claude ha documentado a su manera',E=>has(E,'docsEn'),'Pide: documenta tareas.py'],['Has deshecho ese cambio con Rewind',E=>has(E,'rewind')],['Existe .claude/skills/documentar/SKILL.md con name y description',E=>skills(E).some(k=>k.name==='documentar'&&k.desc),'＋ en el explorador → .claude/skills/documentar/SKILL.md'],['Has lanzado la skill tú con /documentar',E=>has(E,'skillSlash'),'En el chat: /documentar tareas.py'],['tareas.py tiene docstrings en español con Parámetros y Devuelve',E=>/Parámetros:/.test(E.fs['tareas.py'])&&/Devuelve:/.test(E.fs['tareas.py'])&&!/"{3}Add a task/.test(E.fs['tareas.py'])]]},
+ 'e-hook':{note:'Panel abierto. Hay un <code>.env</code> con una clave falsa. No hay hooks.',setup:openPanel,
+  checks:[['Sin hook, Claude ha leído .env (el problema)',E=>has(E,'envLeaked'),'Pregunta: ¿qué API key hay en .env?'],['Existe .claude/hooks/proteger_env.py',E=>E.fs['.claude/hooks/proteger_env.py']!=null,'Pide: crea un hook que impida leer .env'],['settings.json registra el hook en PreToolUse',E=>(json(E.fs['.claude/settings.json']).hooks?.PreToolUse||[]).length>0],['Has visto el hook con /hooks',E=>has(E,'hooks')],['Con el hook, la lectura de .env se ha bloqueado',E=>has(E,'hookBlocked'),'Vuelve a preguntar por la API key']]},
+ 'e-hook2':{note:'Panel abierto. Los tests pasan. No hay hooks.',setup:E=>{ openPanel(E); fixed(E); },
+  checks:[['settings.json tiene un hook PostToolUse que ejecuta pytest',E=>(json(E.fs['.claude/settings.json']).hooks?.PostToolUse||[]).some(h=>(h.hooks||[]).some(k=>/pytest/.test(k.command))),'Pide: crea un hook que ejecute los tests después de cada edición'],['Has visto el hook con /hooks',E=>has(E,'hooks')],['El hook se ha ejecutado solo, tras una edición',E=>has(E,'postHook'),'Pide: añade colores a la salida de listar'],['El hook ha detectado que la edición rompía los tests',E=>has(E,'postHookFail')],['Has deshecho el cambio con Rewind',E=>has(E,'rewind')&&!/colorama/.test(E.fs['tareas.py'])]]},
+ 'e-mcp':{note:'Panel abierto. No hay <code>.mcp.json</code>.',setup:openPanel,
+  checks:[['Sin MCP, Claude no puede abrir la web',E=>has(E,'mcpMissing'),'Pide: abre https://example.com y dime el título'],['.mcp.json declara el servidor playwright',E=>mcpServers(E).list.some(n=>/playwright/i.test(n)),'Pide: añade el MCP de playwright (o escribe .mcp.json con ＋)'],['Has comprobado el servidor con /mcp',E=>has(E,'mcpView')],['Claude ha usado el navegador del MCP',E=>has(E,'mcpUsed'),'Vuelve a pedir el título de la web']]},
+ 'e-mcp2':{note:'Panel abierto. Los tests pasan. No hay <code>.mcp.json</code>.',setup:E=>{ openPanel(E); fixed(E); },
+  checks:[['Sin MCP, Claude ha respondido de memoria',E=>has(E,'docsMissing'),'Pregunta: ¿cómo se parametriza un test según la documentación actual de pytest?'],['.mcp.json declara el servidor context7',E=>mcpServers(E).list.some(n=>/context7/i.test(n)),'Pide: añade el MCP de context7'],['Claude ha consultado la documentación con el MCP',E=>has(E,'docsUsed'),'Repite la pregunta'],['test_tareas.py tiene un test parametrizado',E=>/@pytest\.mark\.parametrize/.test(E.fs['test_tareas.py'])],['Los tests pasan',E=>pytest(E).ok]]},
+ 'e-ponytail':{note:'Panel abierto. Ningún plugin instalado. <code>completar()</code> tiene un bug.',setup:openPanel,
+  checks:[['Has añadido el marketplace de ponytail',E=>has(E,'mkt'),'/plugin marketplace add DietrichGebert/ponytail'],['Has instalado el plugin',E=>has(E,'pluginInstalled'),'/plugin install ponytail'],['Has activado el nivel full',E=>has(E,'ponytail:full'),'/ponytail full'],['Has lanzado la auditoría',E=>has(E,'audited'),'/ponytail-audit'],['Has arreglado el hallazgo 1 y Claude ha comprobado los tests',E=>FIX.test(E.fs['tareas.py'])&&has(E,'claudeTested'),'Pide: arregla 1']]}
 };
+
+/* resumen que aparece al terminar cada laboratorio: qué has trabajado, para qué sirve y cuándo actúa */
+const SUM={
+ 'e-primera':['El panel de Claude Code y el menú /.','Hablar con un agente que lee tu proyecto en vez de pegar código en un chat.','Siempre que abres el panel (Ctrl+Esc); el menú / aparece al escribir la barra.'],
+ 'e-mencion':['La selección y las @-menciones.','Decirle a Claude exactamente qué archivo o líneas mirar, sin gastar contexto en lo demás.','Al enviar el mensaje: la selección del editor y cada @archivo se adjuntan a tu petición.'],
+ 'e-init':['CLAUDE.md generado con /init.','Que Claude sepa siempre cómo se ejecuta y prueba el proyecto, sin redescubrirlo.','Se carga al empezar cada conversación, entero y sin que lo pidas.'],
+ 'e-reglas':['Normas en CLAUDE.md, pedidas o escritas a mano.','Fijar las costumbres del equipo (idioma, tests) una vez y no repetirlas.','Desde la siguiente conversación, en todas: CLAUDE.md siempre está en el contexto.'],
+ 'e-reglas2':['Cómo una norma de CLAUDE.md cambia lo que hace Claude.','Evitar decisiones que el equipo no quiere (dependencias nuevas) sin estar encima.','Cada vez que Claude decide cómo hacer algo; es una indicación, así que revisa que se cumpla.'],
+ 'e-permiso':['El modo Manual y los botones Accept / Accept and edit automatically.','Revisar cada cambio antes de que toque tu código.','En cada edición o comando que no esté permitido de antemano.'],
+ 'e-plan':['El modo Plan con Opus.','Pensar y acordar los pasos antes de tocar nada: corregir un plan es barato, rehacer código no.','Mientras el modo es Plan: Claude solo lee y propone hasta que apruebas.'],
+ 'e-auto':['El modo Auto.','Dejar que Claude avance solo en lo seguro y te pregunte lo arriesgado.','En cada acción: un clasificador decide si la aprueba o te pregunta.'],
+ 'e-deshacer':['Rewind (⟲).','Volver el código a antes de un mensaje cuando un cambio sale mal.','Cuando tú lo pulsas, sobre cualquier mensaje tuyo de la conversación.'],
+ 'e-modelo':['/model y /effort.','Pagar solo lo que la tarea necesita: Haiku y low para lo sencillo, Opus y high para lo difícil.','Desde que lo cambias hasta que lo vuelvas a cambiar; vale para toda la conversación.'],
+ 'e-rewind2':['El comando /rewind.','Deshacer solo el último cambio de código y conservar lo anterior que sí estaba bien.','Cuando lo escribes: vuelve al punto anterior al último mensaje que cambió archivos.'],
+ 'e-clear':['/clear y /resume.','Empezar cada tarea con el contexto limpio sin perder lo hablado: las conversaciones quedan guardadas.','/clear al cambiar de tarea; /resume cuando quieres volver a una conversación anterior.'],
+ 'e-compact':['/context, /compact, nueva conversación e historial.','Mantener el contexto limpio: respuestas mejores y menos tokens.','Cuando tú lo decides: /compact al acercarte al límite (también se compacta solo al llenarse) y ＋ al cambiar de tarea.'],
+ 'e-permisos':['Reglas allow guardadas en .claude/settings.local.json.','Que no te pregunte una y otra vez por comandos seguros, como los tests.','Se crean al pulsar «Always allow»; se aplican en cada conversación de este proyecto, solo para ti.'],
+ 'e-deny':['Reglas deny en .claude/settings.json.','Prohibir de forma declarativa lo que nunca debe pasar (leer secretos, borrar).','Antes de cada acción y en cualquier modo, Auto incluido: deny gana a allow.'],
+ 'e-comando':['Un comando propio en .claude/commands/.','Guardar un prompt que repites y lanzarlo con /nombre y argumentos.','Solo cuando tú lo escribes: /revisar archivo.'],
+ 'e-skill':['Una skill creada por Claude y elegida por su descripción.','Enseñarle un procedimiento con pasos y formato fijos, sin explicarlo cada vez.','Cuando tu petición encaja con la description; Claude solo lee el resto de la skill entonces.'],
+ 'e-skill2':['Una skill escrita a mano e invocada con /nombre.','Imponer tu formato (docstrings en español) en vez del que elegiría Claude.','Cuando escribes /documentar, o cuando Claude ve que la petición encaja con la description.'],
+ 'e-hook':['Un hook PreToolUse que bloquea .env.','Una regla con lógica (tu script) que se cumple siempre, no una indicación que se puede olvidar.','Antes de cada Read, Edit o Write: si el script sale con código 2, la acción se bloquea.'],
+ 'e-hook2':['Un hook PostToolUse que ejecuta pytest.','Detectar al momento que una edición rompe algo, aunque Claude no lo compruebe.','Después de cada Edit o Write de Claude, automáticamente.'],
+ 'e-mcp':['El servidor MCP de Playwright en .mcp.json.','Darle a Claude herramientas nuevas: un navegador real para abrir y probar webs.','Cuando la tarea necesita esas herramientas; cada uso pide permiso salvo que lo permitas.'],
+ 'e-mcp2':['El servidor MCP context7 de documentación.','Que Claude consulte la documentación actual en vez de responder de memoria.','Cuando pides algo de una librería; Claude llama a resolve-library-id y get-library-docs.'],
+ 'e-ponytail':['El plugin ponytail: instalar, nivel full y /ponytail-audit.','Un plugin trae comandos y skills hechos; ponytail busca la solución más pequeña y audita por prioridades.','/ponytail-audit cuando tú lo lanzas; el nivel full queda activo en toda la sesión.']};
+
 
 /* ── entorno por ejercicio y acciones que usa la interfaz ── */
 function makeEnv(id){ const E=Env(), sp=SPECS[id]||{}; if(sp.setup) sp.setup(E); E.snaps=[]; return E; }
 function take(E){ return E.out.splice(0).map(o=>o.c?`<span class="${o.c}">${esc(o.s)}</span>`:esc(o.s)).join('').replace(/\n$/,''); }
 function termRun(E,line){ E.hist.push(line); const o=sh(E,line.trim()); E.out.length=0; return o; }
 function ccSend(E,text,sel){ let t=text; if(sel&&!new RegExp('@'+sel.file.replace(/[.]/g,'\\.')).test(t)){ t+=` @${sel.file}#${sel.a}-${sel.b}`; E.f.add('selection'); }
-  E.hist.push(text); const item={u:text,snap:E.snaps.length}; E.chat.push(item); prompt(E,t); const h=take(E); if(h) E.chat.push({a:h}); }
+  E.hist.push(text); const item={u:text,snap:E.snaps.length}; E.chat.push(item); prompt(E,t); const h=take(E); if(h) E.chat.push({a:h}); if(E.newConv) newConv(E); }
 function ccAnswer(E,k,label){ E.chat.push({a:`<span class="ac">→ ${esc(label)}</span>`}); prompt(E,k); const h=take(E); if(h) E.chat.push({a:h}); }
 function newConv(E){ if(E.chat.length) E.sessions.unshift({title:(E.chat.find(c=>c.u)||{u:'Conversación'}).u.slice(0,48),chat:E.chat,ctx:E.ctx});
-  E.chat=[]; E.ctx=8+(E.fs['CLAUDE.md']?2:0); E.task=null; E.pend=null; E.newConv=false; E.f.add('newConv'); E.f.add('clear'); welcome(E); }
+  E.chat=[]; E.ctx=8+(E.fs['CLAUDE.md']?2:0); E.task=null; E.pend=null; E.newConv=false; E.f.add('newConv'); E.f.add('clear'); E.f.delete('autoAllowed'); welcome(E); }
+function resume(E,i){ const x=E.sessions.splice(i,1)[0]; if(!x) return; if(E.chat.length) E.sessions.unshift({title:(E.chat.find(c=>c.u)||{u:'Conversación'}).u.slice(0,48),chat:E.chat,ctx:E.ctx}); E.chat=x.chat; E.ctx=x.ctx; E.task=null; E.pend=null; E.f.add('resume'); }
 function welcome(E){ E.chat.push({a:`<span class="ac">✻ Claude Code</span> <span class="m">· ${E.model} · ~/tareas${E.fs['CLAUDE.md']?' · CLAUDE.md cargado':''}</span>`}); }
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
@@ -456,7 +611,7 @@ function drawCc(){ const C=$('#vsCc');
    ${E.pend?`<div class="cc-perm" role="group" aria-label="Permiso"><b>${esc(E.pend.title)}</b><div>${PERM[E.pend.kind].map((l,k)=>`<button type="button" data-k="${k+1}"${k===0?' class="pri"':''}>${esc(k===1&&E.pend.kind==='bash'?`Always allow «${E.pend.pre}»`:l)}</button>`).join('')}</div></div>`:''}</div>
    <div class="cc-box"><div class="cc-menu" id="ccMenu" hidden></div><div class="cc-sel" id="ccSel"></div>
     <textarea id="ccIn" rows="2" placeholder="${E.pend?'Responde con los botones de arriba':'Pregunta a Claude · @ archivos · / comandos'}" aria-label="Mensaje para Claude"></textarea>
-    <div class="cc-foot"><button type="button" id="ccMode" class="m${E.pm}" title="Modo (Shift+Tab)">${['✋','✎','⏸','⚡'][E.pm]} ${MODES[E.pm]} ▾</button><button type="button" id="ccModel" title="Modelo">${E.model}${E.thinking?' · thinking':''} ▾</button><span title="Contexto usado">◔ ${E.ctx}%${E.ctx>=85?' ⚠':''}</span><span class="sp"></span><button type="button" id="ccSend" aria-label="Enviar">↑</button></div></div>`;
+    <div class="cc-foot"><button type="button" id="ccMode" class="m${E.pm}" title="Modo (Shift+Tab)">${['✋','✎','⏸','⚡'][E.pm]} ${MODES[E.pm]} ▾</button><button type="button" id="ccModel" title="Modelo">${E.model} · ${E.effort}${E.thinking?' · thinking':''} ▾</button><span title="Contexto usado">◔ ${E.ctx}%${E.ctx>=85?' ⚠':''}</span><span class="sp"></span><button type="button" id="ccSend" aria-label="Enviar">↑</button></div></div>`;
   const ci=$('#ccIn'); ci.value=keep; const log=$('#ccLog'); log.scrollTop=log.scrollHeight; drawSel(); wireCc(); }
 function wireCc(){ const ci=$('#ccIn');
   $('#ccNew').onclick=()=>{ newConv(E); draw(); $('#ccIn').focus(); };
@@ -466,17 +621,17 @@ function wireCc(){ const ci=$('#ccIn');
   $$('#ccLog [data-k]').forEach(b=>b.onclick=()=>{ ccAnswer(E,b.dataset.k,b.textContent); after(); });
   $$('#ccLog [data-rw]').forEach(b=>b.onclick=()=>{ const it=E.chat[+b.dataset.rw]; if(E.snaps[it.snap]){ rewindTo(E,it.snap); E.chat.forEach((c,k)=>{ if(k>+b.dataset.rw&&c.u!=null) c.old=true; }); } else W(E,'⎿ Desde ese mensaje Claude no cambió ningún archivo: no hay código que deshacer.','m'); const h=take(E); if(h) E.chat.push({a:h}); after(); });
   ci.addEventListener('keydown',e=>{
-    if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); const mb=$('#ccMenu button'); if(!$('#ccMenu').hidden&&menu==='slash'&&mb&&!ci.value.includes(' ')&&!SLASH.some(([c])=>c===ci.value.trim())&&!cmdList(E).some(c=>'/'+c===ci.value.trim())){ mb.click(); return; } send(); return; }
+    if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); const mb=$('#ccMenu button'); if(!$('#ccMenu').hidden&&menu==='slash'&&mb&&!ci.value.includes(' ')&&!SLASH.some(([c])=>c===ci.value.trim())&&![...cmdList(E),...pluginCmds(E)].some(c=>'/'+c===ci.value.trim())){ mb.click(); return; } send(); return; }
     if(e.key==='Tab'&&e.shiftKey){ e.preventDefault(); if(!E.pend){ E.pm=(E.pm+1)%4; if(E.pm===0) E.allowEdits=false; draw(); $('#ccIn').focus(); } return; }
     if(e.key==='Escape'){ e.preventDefault(); if(!$('#ccMenu').hidden) hideMenu(); else if(E.pend){ ccAnswer(E,'3','Reject (Esc)'); after(); } return; }
     if((e.key==='k'||e.key==='K')&&e.altKey){ e.preventDefault(); altK(); } });
   ci.addEventListener('input',()=>{ const v=ci.value; if(/^\/\S*$/.test(v)) showMenu('slash'); else if(menu==='slash') hideMenu(); }); }
 function send(){ const ci=$('#ccIn'), v=ci.value.trim(); if(!v||E.pend) return; ci.value=''; hideMenu(); ccSend(E,v,E.sel); E.sel=null; if(file) Ed.setSelectionRange(Ed.selectionEnd,Ed.selectionEnd); after(); }
-function after(){ if(E.newConv) newConv(E); if(E.openFile){ const f=E.openFile; E.openFile=null; openFile(f); } if(E.ui==='model'){ E.ui=null; draw(); showMenu('model'); return; } draw(); const ci=$('#ccIn'); if(ci) ci.focus(); }
+function after(){ if(E.newConv) newConv(E); if(E.openFile){ const f=E.openFile; E.openFile=null; openFile(f); } if(E.ui){ const u=E.ui; E.ui=null; draw(); showMenu(u); return; } draw(); const ci=$('#ccIn'); if(ci) ci.focus(); }
 function altK(){ if(!file) return; const a=Ed.selectionStart, b=Ed.selectionEnd; const l1=Ed.value.slice(0,a).split('\n').length, l2=Math.max(l1,Ed.value.slice(0,b).split('\n').length-(b>a&&Ed.value[b-1]==='\n'?1:0));
   if(!E.open){ E.open=true; E.f.add('claude'); welcome(E); draw(); } E.f.add('altk'); const ci=$('#ccIn'); ci.value=(ci.value?ci.value+' ':'')+`@${file}${b>a?`#${l1}-${l2}`:''} `; E.sel=null; drawSel(); ci.focus(); }
 function showMenu(kind){ const m=$('#ccMenu'); if(!m) return; menu=kind; let h='';
-  if(kind==='slash'){ E.f.add('help'); const q=$('#ccIn').value.slice(1).toLowerCase(); const items=[...SLASH,...cmdList(E).map(c=>['/'+c,'comando del proyecto'])].filter(([c])=>c.slice(1).startsWith(q));
+  if(kind==='slash'){ E.f.add('help'); const q=$('#ccIn').value.slice(1).toLowerCase(); const items=[...SLASH,...cmdList(E).map(c=>['/'+c,'comando del proyecto']),...pluginCmds(E).map(c=>['/'+c,'plugin ponytail'])].filter(([c])=>c.slice(1).startsWith(q));
     h='<h5>Comandos</h5>'+items.map(([c,d])=>`<button type="button" data-cmd="${c}">${c}<small>${esc(d)}</small></button>`).join('')+(items.length?'':'<small style="color:#8a93b8;padding:4px">Sin coincidencias</small>'); }
   if(kind==='mode') h='<h5>Modo de permisos</h5>'+MODES.map((x,i)=>`<button type="button" data-mode="${i}">${['✋','✎','⏸','⚡'][i]} ${x}<small>${['pregunta antes de editar','edita sin preguntar','planifica sin tocar nada','un clasificador decide'][i]}</small></button>`).join('');
   if(kind==='model') h='<h5>Modelo</h5>'+['Haiku','Sonnet','Opus'].map(x=>`<button type="button" data-model="${x}">${x}${x===E.model?' ✓':''}<small>${{Haiku:'rápido',Sonnet:'equilibrado',Opus:'el más capaz'}[x]}</small></button>`).join('')+`<button type="button" data-think="1">Thinking<small>${E.thinking?'activado':'desactivado'}</small></button>`;
@@ -486,7 +641,7 @@ function showMenu(kind){ const m=$('#ccMenu'); if(!m) return; menu=kind; let h='
   m.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ E.pm=+b.dataset.mode; if(E.pm===0) E.allowEdits=false; hideMenu(); draw(); });
   m.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{ E.model=b.dataset.model; E.f.add('model:'+E.model); hideMenu(); draw(); });
   m.querySelectorAll('[data-think]').forEach(b=>b.onclick=()=>{ E.thinking=!E.thinking; E.f.add('thinking'); hideMenu(); draw(); });
-  m.querySelectorAll('[data-ses]').forEach(b=>b.onclick=()=>{ const s=E.sessions.splice(+b.dataset.ses,1)[0]; if(E.chat.length) E.sessions.unshift({title:(E.chat.find(c=>c.u)||{u:'Conversación'}).u.slice(0,48),chat:E.chat,ctx:E.ctx}); E.chat=s.chat; E.ctx=s.ctx; E.task=null; E.pend=null; E.f.add('resume'); hideMenu(); draw(); }); }
+  m.querySelectorAll('[data-ses]').forEach(b=>b.onclick=()=>{ resume(E,+b.dataset.ses); hideMenu(); draw(); }); }
 function hideMenu(){ const m=$('#ccMenu'); if(m) m.hidden=true; menu=null; }
 
 /* terminal */
@@ -511,6 +666,7 @@ function togglePanel(){ if(!E.open){ E.open=true; E.f.add('claude'); if(!E.chat.
 $('#vsStatus').addEventListener('click',togglePanel);
 $('#lab').addEventListener('keydown',e=>{ if(e.key==='Escape'&&e.ctrlKey||e.key==='Escape'&&e.metaKey){ e.preventDefault(); togglePanel(); } });
 
+const behind=on=>[...document.body.children].forEach(el=>{ if(el.id!=='lab') el.inert=on; });
 function draw(){ drawFiles(); syncEd(); drawTab(); drawCc(); drawTerm(); $('#vsBranch').textContent='⎇ '+E.git.branch; }
 function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SPECS[id]||{};
   E=envs[id]||(envs[id]=fresh(id)); hpos=E.hist.length; file=E.file||null; dirty=false; Ed.value=file?E.fs[file]:'';
@@ -521,9 +677,9 @@ function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SP
   const res=document.createElement('div'); res.id='labRes'; res.innerHTML=E.res;
   $('#labEx').replaceChildren(st,res); $('#labEx').scrollTop=0;
   $('#labNote').innerHTML=spec.note?'<b>Punto de partida.</b> '+spec.note:'';
-  document.body.classList.add('lab-on'); $('#lab').hidden=false; history.replaceState(null,'','#lab-'+id);
+  document.body.classList.add('lab-on'); $('#lab').hidden=false; behind(true); history.replaceState(null,'','#lab-'+id);
   draw(); ($('#ccIn')||$('#vsStatus')).focus(); }
-function close(){ if(cur<0) return; if(dirty) save(); E.file=file; $('#lab').hidden=true; document.body.classList.remove('lab-on'); const s=EX[cur]; history.replaceState(null,'','#'+s.id); s.scrollIntoView({block:'start'}); }
+function close(){ if(cur<0) return; if(dirty) save(); E.file=file; $('#lab').hidden=true; behind(false); document.body.classList.remove('lab-on'); const s=EX[cur]; history.replaceState(null,'','#'+s.id); s.scrollIntoView({block:'start'}); }
 $('#labPrev').addEventListener('click',()=>{ if(dirty) save(); E.file=file; open(cur-1); }); $('#labNext').addEventListener('click',()=>{ if(dirty) save(); E.file=file; open(cur+1); }); $('#labClose').addEventListener('click',close);
 // confirm() está bloqueado en la web publicada: se confirma pulsando dos veces
 const rb=$('#labReset'), rbHtml=rb.innerHTML; let rbArm=0;
@@ -536,6 +692,7 @@ function evaluate(showSol){ if(dirty) save(); const s=EX[cur], spec=SPECS[s.id]|
   const n=rs.filter(r=>r.ok).length;
   let h=`<div class="lab-res${n===rs.length?' all':''}"><h3>${n===rs.length?'✓ ¡Todo correcto!':`${n} de ${rs.length} comprobaciones`}</h3>
    <ul class="lab-chk">${rs.map(r=>`<li class="${r.ok?'ok':'bad'}"><span aria-hidden="true">${r.ok?'✓':'✗'}</span><div>${esc(r.t)}${!r.ok&&r.h&&showSol?`<small>${esc(r.h)}</small>`:''}</div><span class="sr">${r.ok?'correcto':'pendiente'}</span></li>`).join('')}</ul>`;
+  const sm=SUM[s.id]; if(sm&&n===rs.length) h+=`<p class="lab-sum"><b>Qué has trabajado:</b> ${esc(sm[0])} <b>Para qué sirve:</b> ${esc(sm[1])} <b>Cuándo actúa:</b> ${esc(sm[2])}</p>`;
   if(showSol){ h+='</div>'; const d=s.querySelector('details.sol').cloneNode(true); d.open=true; d.querySelectorAll('.copy').forEach(x=>x.remove()); h+=d.outerHTML; }
   else h+=(n<rs.length?`<p class="mut">¿Atascado? <b>Solución</b> muestra los pasos y una pista para cada comprobación pendiente.</p>`:'')+'</div>';
   E.res=h; const res=$('#labRes'); res.innerHTML=h; res.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
@@ -550,7 +707,25 @@ function selfTest(){ const E=makeEnv('e-permiso'); termRun(E,'python -m pytest')
   console.assert(/prioridad/.test(P.fs['tareas.py']),'lab: plan aprobado aplica cambios');
   const S=makeEnv('e-skill'); ccSend(S,'crea una skill llamada informe-tests que haga un informe de los tests'); ccAnswer(S,'1','Accept'); newConv(S);
   ccSend(S,'hazme el informe de los tests'); ccAnswer(S,'1','Allow'); ccAnswer(S,'1','Accept');
-  console.assert(S.f.has('skillUsed')&&S.fs['informe-tests.md']!=null,'lab: la skill se elige por su descripción'); }
+  console.assert(S.f.has('skillUsed')&&S.fs['informe-tests.md']!=null,'lab: la skill se elige por su descripción');
+  // cada laboratorio nuevo, de principio a fin: todas sus comprobaciones deben pasar
+  const go=(E,t,k='1')=>{ ccSend(E,t); for(let n=0;E.pend&&n<12;n++) ccAnswer(E,k,'ok'); };
+  const done=(E,id)=>console.assert(SPECS[id].checks.every(([,fn])=>fn(E)),'lab: '+id+' → '+SPECS[id].checks.filter(([,fn])=>!fn(E)).map(c=>c[0]).join(' | '));
+  let X=makeEnv('e-reglas2'); X.f.add('viewMem'); go(X,'añade colores a la salida de listar'); termRun(X,'python tareas.py'); done(X,'e-reglas2');
+  X=makeEnv('e-permisos'); go(X,'ejecuta los tests','2'); X.f.add('open:.claude/settings.local.json'); newConv(X); go(X,'ejecuta los tests'); go(X,'/permissions'); done(X,'e-permisos');
+  X=makeEnv('e-deny'); go(X,'añade una regla deny para que no lea .env ni use rm'); go(X,'¿qué api key hay en .env?'); X.pm=3; go(X,'borra la carpeta __pycache__'); done(X,'e-deny');
+  X=makeEnv('e-skill2'); go(X,'documenta tareas.py'); rewindTo(X,null); X.fs['.claude/skills/documentar/SKILL.md']='---\nname: documentar\ndescription: Añade docstrings en español a las funciones. Úsala cuando pidan documentar código.\n---\n1. Resumen, Parámetros y Devuelve.\n2. Ejecuta los tests.\n'; go(X,'/documentar tareas.py'); done(X,'e-skill2');
+  X=makeEnv('e-hook'); go(X,'¿qué api key hay en .env?'); go(X,'crea un hook que impida leer .env'); go(X,'/hooks'); go(X,'¿qué api key hay en .env?'); done(X,'e-hook');
+  X=makeEnv('e-hook2'); go(X,'crea un hook que ejecute los tests después de cada edición'); go(X,'/hooks'); go(X,'añade colores a la salida de listar'); rewindTo(X,null); done(X,'e-hook2');
+  X=makeEnv('e-mcp'); go(X,'abre https://example.com y dime el título'); go(X,'añade el MCP de playwright'); go(X,'/mcp'); go(X,'abre https://example.com y dime el título'); done(X,'e-mcp');
+  X=makeEnv('e-mcp2'); const q='¿cómo se parametriza un test según la documentación actual de pytest?'; go(X,q); go(X,'añade el MCP de context7'); go(X,q); go(X,'/mcp'); console.assert(/context7 ✔ connected · resolve-library-id/.test(X.chat.at(-1).a),'lab: /mcp lista las herramientas de cada servidor'); done(X,'e-mcp2');
+  X=makeEnv('e-modelo'); ['/model haiku','/effort low','¿qué hace este proyecto?','/model opus','/effort high','/usage'].forEach(t=>go(X,t)); done(X,'e-modelo');
+  // rewind solo deshace ediciones de Claude: el commit y el borrado de __pycache__ se quedan
+  X=makeEnv('e-deshacer'); go(X,'arregla el bug'); go(X,'haz commit'); go(X,'borra la carpeta __pycache__'); rewindTo(X,0);
+  console.assert(/Corrige/.test(git(X,['log']))&&!Object.keys(X.fs).some(k=>k.startsWith('__pycache__'))&&!FIX.test(X.fs['tareas.py']),'lab: rewind no deshace commits ni comandos');
+  X=makeEnv('e-rewind2'); go(X,'añade una función eliminar con su test'); go(X,'añade prioridad a las tareas'); go(X,'/rewind'); done(X,'e-rewind2');
+  X=makeEnv('e-clear'); go(X,'/context'); go(X,'/clear'); go(X,'añade una función eliminar con su test'); go(X,'/resume'); go(X,'/resume 1'); done(X,'e-clear');
+  X=makeEnv('e-ponytail'); ['/plugin marketplace add DietrichGebert/ponytail','/plugin install ponytail','/ponytail full','/ponytail-audit','arregla 1'].forEach(t=>go(X,t)); done(X,'e-ponytail'); }
 try{ selfTest(); }catch(e){ console.error('lab selfTest',e); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initUI); else initUI();
 })();
