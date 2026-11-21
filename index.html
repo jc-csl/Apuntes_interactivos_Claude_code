@@ -458,11 +458,11 @@ body.lab-on{overflow:hidden}
     <p class="sub">Del chat de IA a un <b>agente</b> que lee, edita y ejecuta en tu proyecto.</p>
     <div class="chips">
       <span>Entorno: VS Code + Git + GitHub</span><span>Taller: una web desde cero</span><span>Modos, modelo y esfuerzo</span>
-      <span>Ahorro de tokens</span><span>Comandos slash</span><span>Skills, hooks, permisos y MCP</span><span>🧪 23 laboratorios</span>
+      <span>Ahorro de tokens</span><span>Comandos slash</span><span>Skills, hooks, permisos y MCP</span><span>🧪 24 laboratorios</span>
     </div>
     <nav class="choose" aria-label="Elige por dónde empezar">
       <a href="#indice"><span class="ico" aria-hidden="true">📘</span><b>Conceptos</b><small>Diapositivas: entorno, taller, modos, contexto, personalizar</small></a>
-      <a href="#labs"><span class="ico" aria-hidden="true">🧪</span><b>Laboratorios</b><small>23 ejercicios con comprobación y solución</small></a>
+      <a href="#labs"><span class="ico" aria-hidden="true">🧪</span><b>Laboratorios</b><small>24 ejercicios con comprobación y solución</small></a>
     </nav>
     <div class="btns">
       <button class="btn" type="button" data-present>▶ Presentar desde aquí</button>
@@ -491,7 +491,7 @@ body.lab-on{overflow:hidden}
     <a href="#u6"><b>6</b><span>Personalizar</span><small>CLAUDE.md, skills, hooks, MCP, plugins recomendados</small></a>
     <a href="#u7"><b>7</b><span>La terminal (CLI)</span><small>Instalar y usar <code>claude</code></small></a>
     <a href="#u8"><b>8</b><span>Referencia</span><small>Flujo de trabajo, glosario</small></a>
-    <a href="#labs" class="lab-link"><b>🧪</b><span>Laboratorios</span><small>Parte 2: 23 ejercicios con comprobación y solución</small></a>
+    <a href="#labs" class="lab-link"><b>🧪</b><span>Laboratorios</span><small>Parte 2: 24 ejercicios con comprobación y solución</small></a>
   </div>
   <p style="margin-top:1em;color:var(--muted)">Modo presentación: <kbd>P</kbd> para entrar, <kbd>←</kbd> <kbd>→</kbd> para avanzar, <kbd>Esc</kbd> para salir, <kbd>F</kbd> pantalla completa. <kbd>S</kbd> abre o cierra la solución de la diapositiva actual.</p>
 </section>
@@ -1318,7 +1318,7 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
     <span class="kicker">Unidad 6</span>
     <h2>Personalizar: CLAUDE.md, skills, hooks, MCP y plugins</h2>
     <p class="lead">Enséñale tareas, ponle normas y dale herramientas.</p>
-    <ul><li>Dónde busca Claude su configuración</li><li>Tu carpeta ~/.claude: normas para todos tus proyectos</li><li>Permisos guardados</li><li>Comandos propios y skills</li><li>Hooks y MCP</li><li>Cómo buscar plugins y skills recomendables</li><li>Plugins recomendados</li><li>🧪 Practica: <a href="#lab-l4">laboratorios L4 a L9</a></li></ul>
+    <ul><li>Dónde busca Claude su configuración</li><li>Tu carpeta ~/.claude: normas para todos tus proyectos</li><li>Permisos guardados</li><li>Comandos propios y skills</li><li>Hooks: normas que se cumplen siempre</li><li>MCP: conectar aplicaciones (Blender, Unity, Photoshop…)</li><li>Cómo buscar plugins y skills recomendables</li><li>Plugins recomendados</li><li>🧪 Practica: <a href="#lab-l4">laboratorios L4 a L9</a></li></ul>
   </div>
 </section>
 
@@ -1430,37 +1430,121 @@ description: Guarda y sube los cambios a GitHub.
   </div>
 </section>
 
-<section class="slide" id="s6-3" data-title="Hooks y MCP">
+<section class="slide" id="s6-3" data-title="Hooks">
   <span class="kicker">6.5</span>
-  <h2>Hooks y MCP</h2>
-  <div class="cols">
+  <h2>Hooks: normas que se cumplen siempre</h2>
+  <div class="cols wide-r">
     <div class="stack">
-      <h3 style="margin:0">🪝 Hooks: normas que se cumplen siempre</h3>
       <div class="flow">
         <div class="cop"><b>Claude va a leer <code>.env</code></b></div>
         <div class="ind"><b>Hook</b><small>tu script</small></div>
-        <div class="bad"><b>⛔ Bloqueado</b></div>
+        <div class="bad"><b>⛔ Bloqueado</b><small>código de salida 2</small></div>
       </div>
       <pre class="txt"><code>// .claude/settings.json
 { "hooks": { "PreToolUse": [{ "matcher": "Read|Edit",
   "hooks": [{ "type": "command",
     "command": "python .claude/hooks/proteger_env.py" }] }] } }</code></pre>
-      <div class="callout"><b>Lo fácil:</b> «crea un hook que impida leer <code>.env</code>». Ver: <code>/hooks</code></div>
+      <div class="callout"><b>Crearlo:</b> pídeselo a Claude («crea un hook que impida leer <code>.env</code>») o con <code>/hooks</code>. Verlos: <code>/hooks</code>.</div>
     </div>
     <div class="stack">
-      <h3 style="margin:0">🔌 MCP: herramientas nuevas</h3>
-      <ul class="dots"><li>Estándar para conectar herramientas externas</li><li>Navegador, documentación, bases de datos, GitHub</li><li>Se declaran en <code>.mcp.json</code> · estado: <code>/mcp</code></li></ul>
-      <pre class="txt"><code>{ "mcpServers": {
-    "playwright": { "command": "npx",
-      "args": ["@playwright/mcp@latest"] } } }</code></pre>
-      <p style="margin:0;font-size:.92em">Ejemplo: Claude abre tu web en un navegador real y la prueba.</p>
-      <div class="callout warn"><b>Solo código de confianza:</b> se ejecutan con tus permisos.</div>
+      <div class="tw"><table>
+        <tr><th>Evento</th><th>Cuándo</th><th>Ejemplo</th></tr>
+        <tr><td><code>PreToolUse</code></td><td>Antes de usar una herramienta; puede <b>bloquear</b></td><td>Proteger <code>.env</code>, impedir <code>git push</code></td></tr>
+        <tr><td><code>PostToolUse</code></td><td>Después de usarla</td><td>Tests o formateador tras cada edición</td></tr>
+        <tr><td><code>UserPromptSubmit</code></td><td>Al enviar tu mensaje</td><td>Añadir datos al contexto</td></tr>
+        <tr><td><code>SessionStart</code></td><td>Al empezar o retomar</td><td>Cargar reglas (así se activa ponytail)</td></tr>
+        <tr><td><code>Stop</code></td><td>Al terminar la respuesta</td><td>Avisar con una notificación</td></tr>
+      </table></div>
+      <div class="callout warn"><b>¿CLAUDE.md, deny o hook?</b> CLAUDE.md se puede olvidar; <code>deny</code> prohíbe sin lógica; el hook ejecuta <b>tu script</b>, con lógica y sin excepción.</div>
+      <div class="callout ok">Se ejecuta con tus permisos: revisa el script. 🧪 <a href="#lab-l7">Laboratorio L7</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s6-mcp" data-title="MCP: qué es">
+  <span class="kicker">6.6</span>
+  <h2>MCP: conectar Claude con otras aplicaciones</h2>
+  <div class="flow">
+    <div class="cop"><b>Claude Code</b><small>pide una herramienta</small></div>
+    <div class="ind"><b>Servidor MCP</b><small>programa de GitHub: <code>npx</code> · <code>uvx</code></small></div>
+    <div class="ok"><b>Aplicación o servicio</b><small>navegador, Blender, GitHub…</small></div>
+  </div>
+  <div class="cols" style="margin-top:16px">
+    <div class="stack">
+      <div class="card tint"><b>💻 Local: aplicaciones de tu equipo</b><p>El servidor se ejecuta en tu ordenador (<code>npx</code>, <code>uvx</code>) y controla una aplicación <b>abierta</b> a través de su addon o plugin: Blender, Unity, Photoshop, el navegador. Tus archivos no salen del equipo.</p></div>
+      <div class="card tint"><b>🌐 En internet: servicios en la nube</b><p>El servidor está en la web: se añade con su dirección (<code>claude mcp add --transport http NOMBRE URL</code>) y se inicia sesión desde <code>/mcp</code>. GitHub, Figma, context7. Lo que pidas viaja a ese servicio.</p></div>
+      <p style="margin:0;font-size:.92em">Los dos son el mismo <b>estándar abierto</b> (Model Context Protocol): añaden <b>herramientas</b> que Claude usa según la tarea, y cada uso pide permiso.</p>
+    </div>
+    <div class="stack">
+      <div class="tw"><table>
+        <tr><th>Cómo se añade</th><th>Dónde queda</th></tr>
+        <tr><td>«añade el MCP de playwright»</td><td><code>.mcp.json</code>: proyecto, va a Git</td></tr>
+        <tr><td><code>claude mcp add NOMBRE COMANDO</code></td><td>Solo tú, este proyecto</td></tr>
+        <tr><td><code>claude mcp add --scope user …</code></td><td>Solo tú, todos tus proyectos</td></tr>
+      </table></div>
+      <pre class="txt"><code>// .mcp.json
+{ "mcpServers": {
+    "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"] },
+    "blender":    { "command": "uvx", "args": ["mcp-for-blender"] } } }</code></pre>
+      <div class="callout warn"><b>Solo código de confianza:</b> el servidor se ejecuta con tus permisos. Estado: <code>/mcp</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s6-mcp2" data-title="MCP: qué puedes conectar">
+  <span class="kicker">6.7</span>
+  <h2>MCP: qué puedes conectar</h2>
+  <div class="tw"><table>
+    <tr><th>Aplicación</th><th>Dónde trabaja</th><th>Servidor</th><th>Qué hace Claude</th><th>Cómo se conecta</th></tr>
+    <tr><td><b>Navegador</b></td><td>💻 Local <small>(abre webs de internet)</small></td><td>Playwright <small>(Microsoft)</small></td><td>Abre tu web, hace clic, rellena y captura</td><td><code>npx</code> · 🧪 <a href="#e-mcp">L8</a></td></tr>
+    <tr><td><b>Documentación</b></td><td>🌐 Internet <small>(su servicio)</small></td><td>context7</td><td>Consulta la documentación actual de una librería</td><td><code>npx</code> · 🧪 <a href="#e-mcp2">L8</a></td></tr>
+    <tr><td><b>Blender</b></td><td>💻 Local <small>(app abierta)</small></td><td>blender-mcp <small>(comunidad)</small></td><td>Crea y anima modelos 3D y los exporta</td><td>Addon + <code>uvx</code> · 🧪 <a href="#e-mcp3">L8</a></td></tr>
+    <tr><td><b>Unity</b></td><td>💻 Local <small>(editor abierto)</small></td><td>MCP for Unity <small>(CoplayDev)</small></td><td>Crea objetos, escenas y scripts en el editor</td><td>Paquete en Unity</td></tr>
+    <tr><td><b>Photoshop</b></td><td>💻 Local <small>(app abierta)</small></td><td>De la comunidad; Adobe ha anunciado uno oficial</td><td>Capas, ajustes y exportar imágenes</td><td>Plugin o scripting</td></tr>
+    <tr><td><b>GitHub</b></td><td>🌐 Internet <small>(tu cuenta)</small></td><td>github-mcp-server <small>(oficial)</small></td><td>Lee y crea issues y pull requests</td><td>Con tu cuenta de GitHub</td></tr>
+    <tr><td><b>Figma</b></td><td>🌐 Internet <small>(tu cuenta)</small></td><td>Servidor MCP de Figma <small>(oficial)</small></td><td>Lee un diseño para maquetarlo</td><td>Con tu cuenta de Figma</td></tr>
+    <tr><td><b>Bases de datos</b></td><td>💻 o 🌐 <small>según dónde esté</small></td><td>PostgreSQL, SQLite…</td><td>Consulta tablas para entender tus datos</td><td>Cadena de conexión</td></tr>
+  </table></div>
+  <div class="cols" style="margin-top:14px">
+    <div class="callout"><b>Dónde buscarlos:</b> el repositorio de la aplicación en GitHub, el registro oficial de MCP y <a href="https://claude.com/marketplace">claude.com/marketplace</a>.</div>
+    <div class="callout warn"><b>Comunidad no es oficial:</b> mira quién lo mantiene, cuándo se actualizó y qué permisos pide.</div>
+  </div>
+</section>
+
+<section class="slide" id="s6-mcp3" data-title="Ejemplo: Blender en tu visor">
+  <span class="kicker">6.8</span>
+  <h2>Ejemplo: un personaje de Blender en tu visor de animación</h2>
+  <div class="flow">
+    <div class="cop"><b>1. Conectar</b><small>addon en Blender + servidor</small></div>
+    <div class="ind"><b>2. Pedir</b><small>Claude modela y anima en Blender</small></div>
+    <div class="ok"><b>3. Exportar</b><small><code>assets/robot.glb</code></small></div>
+    <div class="warn"><b>4. Integrar</b><small>three.js lo carga en tu visor</small></div>
+  </div>
+  <div class="cols wide-l" style="margin-top:16px">
+    <div class="codewrap"><pre class="sh"><code># una vez: el addon de Blender y el servidor MCP
+uvx mcp-for-blender install-addon
+# Blender → Preferencias → Add-ons → activa «MCP for Blender»
+claude mcp add blender uvx mcp-for-blender
+# con Blender abierto, en el panel de Claude
+> /mcp
+│ blender ✔ connected · get_scene_info, execute_blender_code…
+> Crea en Blender un robot low-poly con un ciclo de caminar
+  de 1 s y expórtalo a assets/robot.glb.
+│ ● blender - execute_blender_code   [Allow]
+│ ● blender - get_viewport_screenshot
+> Carga assets/robot.glb en @js/visor.js con GLTFLoader y
+  reproduce su animación con AnimationMixer.</code></pre></div>
+    <div class="stack">
+      <div class="callout"><b>glTF (<code>.glb</code>)</b> es el formato puente: lo leen three.js, Unity y Godot. Con Unity el flujo es el mismo con su MCP.</div>
+      <div class="callout ok"><b>Funciona bien para:</b> prototipos, objetos sencillos, montar escenas y exportar en lote.</div>
+      <div class="callout warn"><b>No sustituye</b> a un artista en un personaje profesional. Revisa el Python que apruebas.</div>
+      <div class="callout copper">Necesita Blender abierto y <code>uv</code> instalado. 🧪 <a href="#e-mcp3">Practícalo en L8</a></div>
     </div>
   </div>
 </section>
 
 <section class="slide" id="s6-4" data-title="¿Qué uso para…?">
-  <span class="kicker">6.6</span>
+  <span class="kicker">6.9</span>
   <h2>¿CLAUDE.md, permisos, comando, skill, hook, MCP o plugin?</h2>
   <div class="tw"><table>
     <tr><th>Pieza</th><th>Quién la activa</th><th>Ocupa contexto</th><th>Úsala para</th><th>Ejemplo</th></tr>
@@ -1476,7 +1560,7 @@ description: Guarda y sube los cambios a GitHub.
 </section>
 
 <section class="slide" id="s6-5" data-title="Buscar plugins y skills">
-  <span class="kicker">6.7</span>
+  <span class="kicker">6.10</span>
   <h2>Cómo buscar plugins y skills</h2>
   <div class="cols">
     <ol class="steps">
@@ -1500,7 +1584,7 @@ claude plugin install ponytail@ponytail
 </section>
 
 <section class="slide" id="s6-6" data-title="Plugins recomendados">
-  <span class="kicker">6.8</span>
+  <span class="kicker">6.11</span>
   <h2>Plugins recomendados para empezar</h2>
   <div class="cols">
     <div class="tw"><table>
@@ -2328,15 +2412,15 @@ $ python tareas.py</code></pre></div>
   <div>
     <span class="kicker">Laboratorio 8</span>
     <h2>MCP</h2>
-    <p class="lead">Herramientas nuevas: navegador, documentación.</p>
-    <ul><li>MCP: un navegador para Claude</li><li>MCP de documentación</li></ul>
+    <p class="lead">Herramientas nuevas: navegador, documentación y Blender.</p>
+    <ul><li>MCP: un navegador para Claude</li><li>MCP de documentación</li><li>MCP de Blender: personaje 3D</li></ul>
   </div>
 </section>
 
 <section class="slide ex" id="e-mcp" data-title="MCP: un navegador para Claude" data-level="2">
   <span class="kicker">MCP</span>
   <h2>MCP de Playwright: un navegador para Claude</h2>
-  <details class="pre"><summary>ℹ️ ¿Qué es Playwright y su servidor MCP? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> <b>MCP</b> (Model Context Protocol) es un estándar abierto para conectar agentes de IA con herramientas y datos externos. <b>Playwright</b> es una herramienta de Microsoft para controlar navegadores (Chromium, Firefox, WebKit) desde código y probar webs. Su servidor MCP le da a Claude herramientas para abrir páginas, leerlas, hacer clic y capturas.</p><p><b>Qué vas a hacer.</b> Ver que sin él Claude no puede abrir una web, declararlo en <code>.mcp.json</code> y pedirle el título de una página.</p><table class="ficha"><tr><th>Cómo se crea</th><td>«añade el MCP…», <code>claude mcp add</code> en la terminal, o editando <code>.mcp.json</code>.</td></tr><tr><th>Cómo se activa</th><td><b>Según la tarea</b>: Claude usa sus herramientas cuando las necesita. Cada uso pide permiso.</td></tr><tr><th>Dónde se guarda</th><td><code>.mcp.json</code> (equipo, va a Git) o tu configuración de usuario.</td></tr><tr><th>Ten en cuenta</th><td>Solo servidores de confianza. Sus herramientas ocupan contexto.</td></tr></table></details>
+  <details class="pre"><summary>ℹ️ ¿Qué es Playwright y su servidor MCP? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> <b>MCP</b> (Model Context Protocol) es un estándar abierto para conectar agentes de IA con herramientas y datos externos. <b>Playwright</b> es una herramienta de Microsoft para controlar navegadores (Chromium, Firefox, WebKit) desde código y probar webs. Su servidor MCP le da a Claude herramientas para abrir páginas, leerlas, hacer clic y capturas.</p><p><b>Qué vas a hacer.</b> Ver que sin él Claude no puede abrir una web, declararlo en <code>.mcp.json</code> y pedirle el título de una página.</p><table class="ficha"><tr><th>Cómo se crea</th><td>«añade el MCP…», <code>claude mcp add</code> en la terminal, o editando <code>.mcp.json</code>.</td></tr><tr><th>Cómo se activa</th><td><b>Según la tarea</b>: Claude usa sus herramientas cuando las necesita. Cada uso pide permiso.</td></tr><tr><th>Dónde se guarda</th><td><code>.mcp.json</code> (equipo, va a Git) o tu configuración de usuario.</td></tr><tr><th>Ten en cuenta</th><td>💻 <b>Local</b>: abre un navegador en tu equipo. Solo servidores de confianza; sus herramientas ocupan contexto.</td></tr></table></details>
   <div class="cols wide-l">
     <div class="prose">
       <p class="sit"><b>Situación.</b> Quieres que Claude abra una web y la revise. Sin herramientas, como mucho descarga el HTML.</p>
@@ -2367,7 +2451,7 @@ $ python tareas.py</code></pre></div>
 <section class="slide ex" id="e-mcp2" data-title="MCP de documentación" data-level="2">
   <span class="kicker">MCP</span>
   <h2>MCP de documentación: <code>context7</code></h2>
-  <details class="pre"><summary>ℹ️ ¿Qué es context7? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> <b>Context7</b> es un servicio con documentación actualizada de librerías y frameworks. Su servidor MCP permite a Claude buscar una librería (<code>resolve-library-id</code>) y leer su documentación (<code>get-library-docs</code>) en vez de responder de memoria.</p><p><b>Qué vas a hacer.</b> Comparar la respuesta de memoria con la de la documentación y escribir un <b>test parametrizado</b>: un test que se repite con varios datos.</p><table class="ficha"><tr><th>Cómo se crea</th><td>Igual: «añade el MCP de context7» o editando <code>.mcp.json</code>.</td></tr><tr><th>Cómo se activa</th><td><b>Según la tarea</b>, o pídelo: «consulta la documentación».</td></tr><tr><th>Dónde se guarda</th><td><code>.mcp.json</code> del proyecto.</td></tr><tr><th>Ten en cuenta</th><td>Necesita conexión a internet.</td></tr></table></details>
+  <details class="pre"><summary>ℹ️ ¿Qué es context7? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> <b>Context7</b> es un servicio con documentación actualizada de librerías y frameworks. Su servidor MCP permite a Claude buscar una librería (<code>resolve-library-id</code>) y leer su documentación (<code>get-library-docs</code>) en vez de responder de memoria.</p><p><b>Qué vas a hacer.</b> Comparar la respuesta de memoria con la de la documentación y escribir un <b>test parametrizado</b>: un test que se repite con varios datos.</p><table class="ficha"><tr><th>Cómo se crea</th><td>Igual: «añade el MCP de context7» o editando <code>.mcp.json</code>.</td></tr><tr><th>Cómo se activa</th><td><b>Según la tarea</b>, o pídelo: «consulta la documentación».</td></tr><tr><th>Dónde se guarda</th><td><code>.mcp.json</code> del proyecto.</td></tr><tr><th>Ten en cuenta</th><td>🌐 <b>Internet</b>: consulta el servicio de context7, así que necesita conexión y tu pregunta sale del equipo.</td></tr></table></details>
   <div class="cols wide-l">
     <div class="prose">
       <p class="sit"><b>Situación.</b> Claude aprendió pytest hace tiempo. Quieres que consulte la documentación <b>actual</b> antes de escribir un test parametrizado.</p>
@@ -2390,6 +2474,40 @@ $ python tareas.py</code></pre></div>
 │ ● context7 - get-library-docs     [Allow]
 │ ● Update test_tareas.py           [Accept]
 │ ● Bash python -m pytest           [Allow]</code></pre></div>
+  </details>
+</section>
+
+<section class="slide ex" id="e-mcp3" data-title="MCP de Blender: personaje 3D" data-level="3">
+  <span class="kicker">MCP</span>
+  <h2>MCP de Blender: un personaje 3D para tu visor</h2>
+  <details class="pre"><summary>ℹ️ ¿Qué es el MCP de Blender? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> <b>Blender</b> es un programa libre de modelado y animación 3D. <b>blender-mcp</b>, de la comunidad y publicado en GitHub, tiene dos partes: un addon dentro de Blender y un servidor MCP que Claude arranca con <code>uvx</code>. Con ellos Claude lee la escena, ejecuta código Python de Blender, hace capturas y exporta modelos.</p><p><b>Qué vas a hacer.</b> Tienes un visor de animación web hecho con three.js. Conectarás Blender, pedirás un robot low-poly con un ciclo de caminar, lo exportarás a <code>assets/robot.glb</code> y lo cargarás en el visor.</p><table class="ficha"><tr><th>Cómo se crea</th><td>Addon: <code>uvx mcp-for-blender install-addon</code> y actívalo en Blender. Servidor: «añade el MCP de blender» o <code>claude mcp add blender uvx mcp-for-blender</code>.</td></tr><tr><th>Cómo se activa</th><td><b>Según la tarea</b>: cuando pides algo de Blender, que debe estar abierto. Cada herramienta pide permiso.</td></tr><tr><th>Dónde se guarda</th><td><code>.mcp.json</code> (equipo) o tu configuración local; el addon, en Blender.</td></tr><tr><th>Ten en cuenta</th><td>💻 <b>Local</b>: controla Blender abierto en tu equipo. <code>execute_blender_code</code> ejecuta Python: revisa lo que apruebas. Sirve para prototipos; no sustituye a un artista.</td></tr></table></details>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación.</b> Tu visor (<code>js/visor.js</code>) muestra un cubo de prueba. Quieres un personaje animado sin saber modelar. Blender ya está abierto con el addon activado.</p>
+      <ol class="goal">
+        <li>Pide «haz en Blender un robot low-poly con un ciclo de caminar y expórtalo a assets/robot.glb»: sin MCP, no puede.</li>
+        <li>Pide «añade el MCP de blender» y acepta.</li>
+        <li>Mira sus herramientas con <code>/mcp</code>.</li>
+        <li>Repite la petición del paso 1 y aprueba cada herramienta.</li>
+        <li>Pide «carga assets/robot.glb en el visor con su animación».</li>
+      </ol>
+      <div class="cmds"><span>Interfaz</span><code>añade el MCP…</code><code>/mcp</code><code>Allow</code></div>
+    </div>
+    <div class="callout"><b>glTF (<code>.glb</code>) es el formato puente:</b> lo leen three.js, Unity y Godot. Blender crea el modelo; tu proyecto solo lo carga.</div>
+  </div>
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code>> haz en Blender un robot low-poly con un ciclo de caminar y expórtalo a assets/robot.glb
+│ No tengo forma de controlar Blender…
+> añade el MCP de blender
+│ ● Write .mcp.json   [Accept]
+> /mcp
+│ blender ✔ connected · get_scene_info, execute_blender_code…
+> haz en Blender un robot low-poly con un ciclo de caminar y expórtalo a assets/robot.glb
+│ ● blender - get_scene_info              [Allow]
+│ ● blender - execute_blender_code ×3     [Allow]   modelo, animación, exportar
+│ ● blender - get_viewport_screenshot     [Allow]
+> carga assets/robot.glb en el visor con su animación
+│ ● Update js/visor.js   [Accept]   GLTFLoader + AnimationMixer</code></pre></div>
   </details>
 </section>
 

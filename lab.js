@@ -119,6 +119,32 @@ const EXPL={
 'README.md':'README.md describe el proyecto y cómo ejecutarlo (python tareas.py) y probarlo (python -m pytest).',
 'CLAUDE.md':'CLAUDE.md es la memoria del proyecto: la leo al empezar cada sesión.'};
 
+const VISOR_JS=`import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const escena = new THREE.Scene();
+const camara = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camara.position.set(3, 2, 5);
+const render = new THREE.WebGLRenderer({ antialias: true });
+render.setSize(innerWidth, innerHeight);
+document.body.append(render.domElement);
+escena.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+new OrbitControls(camara, render.domElement);
+
+// modelo de prueba: se sustituirá por el personaje
+const cubo = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ color: 0xe58d52 }));
+escena.add(cubo);
+
+render.setAnimationLoop(() => render.render(escena, camara));
+`;
+// proyecto del laboratorio de Blender: un visor de animación web con three.js
+const VISOR={'README.md':'# visor\n\nVisor de animación 3D en el navegador con three.js.\nModelos en assets/ (formato glTF, .glb).\nAbrir: python -m http.server y http://localhost:8000\n',
+  'index.html':'<!DOCTYPE html>\n<html lang="es">\n<head>\n  <meta charset="utf-8">\n  <title>Visor de animación</title>\n  <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }</script>\n</head>\n<body style="margin:0">\n  <script type="module" src="js/visor.js"></script>\n</body>\n</html>\n',
+  'js/visor.js':VISOR_JS,'.gitignore':'.claude/settings.local.json\n'};
+const addRobot=s=>s.replace('import { OrbitControls } from "three/addons/controls/OrbitControls.js";','import { OrbitControls } from "three/addons/controls/OrbitControls.js";\nimport { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";')
+  .replace(/\/\/ modelo de prueba[\s\S]*?escena\.add\(cubo\);\n/,'// personaje exportado desde Blender, con su animación «caminar»\nlet mezclador = null;\nconst reloj = new THREE.Clock();\nnew GLTFLoader().load("assets/robot.glb", (gltf) => {\n  escena.add(gltf.scene);\n  mezclador = new THREE.AnimationMixer(gltf.scene);\n  mezclador.clipAction(gltf.animations[0]).play();\n});\n')
+  .replace('render.setAnimationLoop(() => render.render(escena, camara));','render.setAnimationLoop(() => {\n  if (mezclador) mezclador.update(reloj.getDelta());\n  render.render(escena, camara);\n});');
+
 /* ── estado ── */
 function Env(){ const E={fs:clone(BASE), f:new Set(), pm:0, ctx:8, out:[], hist:[], pend:null, snaps:[], allowEdits:false, lastPrompt:'', model:'Sonnet', effort:'medium', thinking:false, plugins:new Set(), ponytail:null, chat:[], sessions:[], open:false, sel:null,
   git:{branch:'main', branches:{main:[{h:'9a9bb7a',msg:'Versión inicial',tree:null}]}, staged:null}};
@@ -198,7 +224,7 @@ function git(E,a){ const G=E.git, s=a[0];
 function settings(E){ const r={allow:[],deny:[],hooks:[],post:[],err:null}; for(const f of ['.claude/settings.json','.claude/settings.local.json']){ const t=E.fs[f]; if(t==null||!t.trim()) continue;
   try{ const s=JSON.parse(t), H=s.hooks||{}; r.allow.push(...((s.permissions||{}).allow||[])); r.deny.push(...((s.permissions||{}).deny||[]).map(x=>[x,f])); r.hooks.push(...(H.PreToolUse||[])); r.post.push(...(H.PostToolUse||[])); }catch(e){ r.err=`${f}: JSON no válido (${e.message})`; } } return r; }
 function mcpServers(E){ const t=E.fs['.mcp.json']; if(t==null||!t.trim()) return {list:[]}; try{ return {list:Object.keys(JSON.parse(t).mcpServers||{})}; }catch(e){ return {list:[],err:`.mcp.json: JSON no válido (${e.message})`}; } }
-const mcpTools=n=>/playwright|browser|navegador/i.test(n)?'browser_navigate, browser_snapshot, browser_take_screenshot…':/context7|doc/i.test(n)?'resolve-library-id, get-library-docs':'(herramientas del servidor)';
+const mcpTools=n=>/blender/i.test(n)?'get_scene_info, execute_blender_code, get_viewport_screenshot…':/playwright|browser|navegador/i.test(n)?'browser_navigate, browser_snapshot, browser_take_screenshot…':/context7|doc/i.test(n)?'resolve-library-id, get-library-docs':'(herramientas del servidor)';
 const hookOn=(h,tool)=>{ if(!h.matcher) return true; try{ return new RegExp('^(?:'+h.matcher+')$').test(tool); }catch(e){ return false; } };
 /* PostToolUse: el comando del hook se ejecuta después de cada edición, lo pida o no Claude */
 function postHooks(E,tool){ const S=settings(E); if(S.err) return;
@@ -359,9 +385,10 @@ const INTENTS=[
     st.push({say:env?'Hook creado. Antes de cada Read, Edit o Write se ejecuta proteger_env.py; si la ruta es .env, sale con código 2 y la acción se bloquea. Compruébalo con /hooks.':'Hook creado. Después de cada Edit o Write se ejecuta python -m pytest -q, lo pida yo o no. Compruébalo con /hooks.'}); return st; },
   plan:(E)=>['Escribir el script del hook (si hace falta).','Registrarlo en .claude/settings.json en el evento adecuado.']},
  {id:'mkmcp', re:/(añade|configura|instala|crea|conecta)\b.*\b(mcp|playwright|context7)\b/i,
-  steps:(E,t)=>{ const docs=/context7|document/i.test(t), name=docs?'context7':'playwright';
-    return [{tool:'Edit',file:'.mcp.json',apply:o=>addMcp(o,name,docs?{command:'npx',args:['-y','@upstash/context7-mcp']}:{command:'npx',args:['@playwright/mcp@latest']}),after:E=>E.f.add('mcpMade')},
-      {say:`Servidor ${name} añadido a .mcp.json. Con /mcp verás sus herramientas: ${mcpTools(name)}.`}]; },
+  steps:(E,t)=>{ const b3d=/blender/i.test(t), docs=/context7|document/i.test(t), name=b3d?'blender':docs?'context7':'playwright';
+    const cfg=b3d?{command:'uvx',args:['mcp-for-blender']}:docs?{command:'npx',args:['-y','@upstash/context7-mcp']}:{command:'npx',args:['@playwright/mcp@latest']};
+    return [{tool:'Edit',file:'.mcp.json',apply:o=>addMcp(o,name,cfg),after:E=>E.f.add('mcpMade')},
+      {say:`Servidor ${name} añadido a .mcp.json. Con /mcp verás sus herramientas: ${mcpTools(name)}.`+(b3d?'\nBlender debe estar abierto con el addon «MCP for Blender» activado.':'')}]; },
   plan:()=>['Añadir el servidor a .mcp.json (se comparte con el equipo por Git).']},
  {id:'mkperm', re:/^(?!.*claude\.md)(?=.*\b(añade|crea|pon|escribe)\b.*\b(reglas?|permisos?|deny|allow)\b)/i,
   steps:(E,t)=>{ const deny=/deny|prohib|bloque|nunca|impid/i.test(t), rules=deny?[...(/\.env|secret|clave/i.test(t)?['Read(./.env)']:[]),...(/\brm\b|borra/i.test(t)?['Bash(rm:*)']:[])]:['Bash(python -m pytest:*)'];
@@ -393,6 +420,20 @@ const INTENTS=[
       R('test_tareas.py'),{tool:'Edit',file:'test_tareas.py',apply:addParamTest},{tool:'Bash',cmd:'python -m pytest',desc:'Ejecutar los tests'},
       {say:'Test parametrizado según la documentación actual de pytest: un mismo test, un caso por tupla.'}]; },
   plan:()=>['Consultar la documentación de pytest con el MCP.','Añadir un test parametrizado a test_tareas.py.','Ejecutar los tests.']},
+ {id:'blender', re:/blender/i,
+  steps:(E,t)=>{ const srv=mcpServers(E).list.find(n=>/blender/i.test(n));
+    if(!srv){ E.f.add('blenderMissing'); W(E,'No tengo forma de controlar Blender. Puedo escribirte un script de Python para que lo ejecutes tú, pero no ver la escena, comprobar el resultado ni exportar el modelo.\nPara eso añade el servidor MCP de Blender en .mcp.json (y su addon en Blender).'); return null; }
+    return [{tool:'MCP',name:`${srv} - get_scene_info`,result:'Escena «Scene»: Cube, Camera, Light'},
+      {tool:'MCP',name:`${srv} - execute_blender_code (robot low-poly)`,result:'Creado «Robot»: 7 mallas, 312 caras y una armadura con 6 huesos'},
+      {tool:'MCP',name:`${srv} - execute_blender_code (ciclo de caminar)`,result:'Acción «caminar»: 24 fotogramas, en bucle'},
+      {tool:'MCP',name:`${srv} - execute_blender_code (exportar glTF)`,result:'bpy.ops.export_scene.gltf → assets/robot.glb (0,4 MB)',after:E=>{ E.fs['assets/robot.glb']='(modelo glTF binario: robot low-poly con la animación «caminar»)'; E.f.add('glbExported'); }},
+      {tool:'MCP',name:`${srv} - get_viewport_screenshot`,result:'(captura de Blender: el robot a mitad de paso)'},
+      {say:'Robot creado en Blender y exportado a assets/robot.glb con la animación «caminar». Para verlo en tu visor, pídeme que lo cargue en js/visor.js.'}]; },
+  plan:()=>['Ver la escena de Blender.','Modelar un robot low-poly con una armadura.','Animar un ciclo de caminar de 1 s.','Exportar a assets/robot.glb (glTF).']},
+ {id:'visor', re:/visor|gltf|\.glb/i,
+  steps:E=>{ if(E.fs['assets/robot.glb']==null) return [{say:'Aún no hay assets/robot.glb. Primero pídeme que lo cree en Blender.'}];
+    return [R('js/visor.js'),{tool:'Edit',file:'js/visor.js',apply:addRobot},{say:'js/visor.js carga assets/robot.glb con GLTFLoader y reproduce «caminar» con AnimationMixer. Ábrelo con python -m http.server y míralo en el navegador.'}]; },
+  plan:()=>['Leer js/visor.js.','Cargar assets/robot.glb con GLTFLoader en lugar del cubo.','Reproducir la animación con AnimationMixer.']},
  {id:'remember', re:/^(recuerda|memoriza|apunta)|añade (a|en) (el )?claude\.md|guarda en (la )?memoria/i,
   steps:(E,t)=>{ const rule=t.replace(/^(recuerda|memoriza|apunta)( que| en claude\.md que)?\s*/i,'').replace(/añade (a|en) (el )?claude\.md( que)?\s*/i,'').trim();
     return [{tool:'Edit',file:'CLAUDE.md',apply:o=>(o||'# CLAUDE.md\n')+(/## Normas/.test(o)?'':'\n## Normas\n')+`- ${rule.charAt(0).toUpperCase()+rule.slice(1)}\n`,after:E=>E.f.add('remembered')},{say:'Anotado en CLAUDE.md: lo tendré en cuenta en todas las conversaciones de este proyecto.'}]; },
@@ -502,6 +543,8 @@ const SPECS={
   checks:[['Sin MCP, Claude no puede abrir la web',E=>has(E,'mcpMissing'),'Pide: abre https://example.com y dime el título'],['.mcp.json declara el servidor playwright',E=>mcpServers(E).list.some(n=>/playwright/i.test(n)),'Pide: añade el MCP de playwright (o escribe .mcp.json con ＋)'],['Has comprobado el servidor con /mcp',E=>has(E,'mcpView')],['Claude ha usado el navegador del MCP',E=>has(E,'mcpUsed'),'Vuelve a pedir el título de la web']]},
  'e-mcp2':{note:'Panel abierto. Los tests pasan. No hay <code>.mcp.json</code>.',setup:E=>{ openPanel(E); fixed(E); },
   checks:[['Sin MCP, Claude ha respondido de memoria',E=>has(E,'docsMissing'),'Pregunta: ¿cómo se parametriza un test según la documentación actual de pytest?'],['.mcp.json declara el servidor context7',E=>mcpServers(E).list.some(n=>/context7/i.test(n)),'Pide: añade el MCP de context7'],['Claude ha consultado la documentación con el MCP',E=>has(E,'docsUsed'),'Repite la pregunta'],['test_tareas.py tiene un test parametrizado',E=>/@pytest\.mark\.parametrize/.test(E.fs['test_tareas.py'])],['Los tests pasan',E=>pytest(E).ok]]},
+ 'e-mcp3':{note:'Proyecto <code>visor</code>: un visor de animación web con three.js que muestra un cubo de prueba. Blender está abierto con el addon <i>MCP for Blender</i> activado. No hay <code>.mcp.json</code>.',setup:E=>{ openPanel(E); E.fs={}; E.git.branches.main[0].tree={}; for(const f in VISOR) base(E,f,VISOR[f]); },
+  checks:[['Sin MCP, Claude no puede controlar Blender',E=>has(E,'blenderMissing'),'Pide: haz en Blender un robot low-poly con un ciclo de caminar y expórtalo a assets/robot.glb'],['.mcp.json declara el servidor blender',E=>mcpServers(E).list.some(n=>/blender/i.test(n)),'Pide: añade el MCP de blender'],['Has comprobado el servidor con /mcp',E=>has(E,'mcpView')],['Claude ha creado y exportado assets/robot.glb desde Blender',E=>E.fs['assets/robot.glb']!=null,'Repite la petición del paso 1 y aprueba cada herramienta'],['js/visor.js carga el robot y su animación',E=>{ const v=E.fs['js/visor.js']||''; return /GLTFLoader/.test(v)&&/robot\.glb/.test(v)&&/AnimationMixer/.test(v); },'Pide: carga assets/robot.glb en el visor con su animación']]},
  'e-ponytail':{note:'Panel abierto. Ningún plugin instalado. <code>completar()</code> tiene un bug. Los plugins se instalan en el <b>terminal</b>, no en el chat.',setup:openPanel,
   checks:[['Has añadido el marketplace de ponytail',E=>has(E,'mkt'),'En el terminal: claude plugin marketplace add DietrichGebert/ponytail'],['Has instalado el plugin',E=>has(E,'pluginInstalled'),'En el terminal: claude plugin install ponytail@ponytail'],['Has activado el nivel full',E=>has(E,'ponytail:full'),'/ponytail full'],['Has lanzado la auditoría',E=>has(E,'audited'),'/ponytail-audit'],['Has arreglado el hallazgo 1 y Claude ha comprobado los tests',E=>FIX.test(E.fs['tareas.py'])&&has(E,'claudeTested'),'Pide: arregla 1']]}
 };
@@ -530,6 +573,7 @@ const SUM={
  'e-hook2':['Un hook PostToolUse que ejecuta pytest.','Detectar al momento que una edición rompe algo, aunque Claude no lo compruebe.','Después de cada Edit o Write de Claude, automáticamente.'],
  'e-mcp':['El servidor MCP de Playwright en .mcp.json.','Darle a Claude herramientas nuevas: un navegador real para abrir y probar webs.','Cuando la tarea necesita esas herramientas; cada uso pide permiso salvo que lo permitas.'],
  'e-mcp2':['El servidor MCP context7 de documentación.','Que Claude consulte la documentación actual en vez de responder de memoria.','Cuando pides algo de una librería; Claude llama a resolve-library-id y get-library-docs.'],
+ 'e-mcp3':['El servidor MCP de Blender y la integración de un modelo glTF en un visor web.','Que Claude maneje una aplicación externa y lleve el resultado a tu proyecto: modelo, animación y el código que lo carga.','Cuando la tarea necesita Blender: debe estar abierto con su addon, y cada herramienta pide permiso.'],
  'e-ponytail':['El plugin ponytail: instalar, nivel full y /ponytail-audit.','Un plugin trae comandos y skills hechos; ponytail busca la solución más pequeña y audita por prioridades.','/ponytail-audit cuando tú lo lanzas; el nivel full queda activo en toda la sesión.']};
 
 
@@ -720,6 +764,7 @@ function selfTest(){ const E=makeEnv('e-permiso'); termRun(E,'python -m pytest')
   X=makeEnv('e-hook2'); go(X,'crea un hook que ejecute los tests después de cada edición'); go(X,'/hooks'); go(X,'añade colores a la salida de listar'); rewindTo(X,null); done(X,'e-hook2');
   X=makeEnv('e-mcp'); go(X,'abre https://example.com y dime el título'); go(X,'añade el MCP de playwright'); go(X,'/mcp'); go(X,'abre https://example.com y dime el título'); done(X,'e-mcp');
   X=makeEnv('e-mcp2'); const q='¿cómo se parametriza un test según la documentación actual de pytest?'; go(X,q); go(X,'añade el MCP de context7'); go(X,q); go(X,'/mcp'); console.assert(/context7 ✔ connected · resolve-library-id/.test(X.chat.at(-1).a),'lab: /mcp lista las herramientas de cada servidor'); done(X,'e-mcp2');
+  X=makeEnv('e-mcp3'); const b3='haz en Blender un robot low-poly con un ciclo de caminar y expórtalo a assets/robot.glb'; go(X,b3); go(X,'añade el MCP de blender'); go(X,'/mcp'); go(X,b3); go(X,'carga assets/robot.glb en el visor con su animación'); done(X,'e-mcp3');
   X=makeEnv('e-modelo'); ['/model haiku','/effort low','¿qué hace este proyecto?','/model opus','/effort high','/usage'].forEach(t=>go(X,t)); done(X,'e-modelo');
   // rewind solo deshace ediciones de Claude: el commit y el borrado de __pycache__ se quedan
   X=makeEnv('e-deshacer'); go(X,'arregla el bug'); go(X,'haz commit'); go(X,'borra la carpeta __pycache__'); rewindTo(X,0);
