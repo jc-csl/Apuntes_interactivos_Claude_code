@@ -34,4 +34,5 @@ y comprobar los criterios de aceptación de `docs/requisitos.md`.
 
 ## Documentación
 - Requisitos y criterios de aceptación: [docs/requisitos.md](docs/requisitos.md)
+- Cómo trabajamos con Claude (lo importa `CLAUDE.md`): [docs/como-trabajar.md](docs/como-trabajar.md)
 - Plan de trabajo (lo genera Claude en modo Plan): `docs/plan.md`

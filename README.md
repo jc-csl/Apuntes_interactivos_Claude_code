@@ -24,5 +24,5 @@ Abre `index.html` en el navegador. No necesita servidor ni instalación.
 
 - `index.html`: diapositivas, estilos y lógica de la presentación
 - `lab.js`: laboratorio simulado (respuestas de guion y comprobaciones de cada ejercicio)
-- `plantilla-proyecto/`: README y `docs/requisitos.md` de ejemplo para el taller, y la skill `.claude/skills/proyecto-nuevo/SKILL.md`
+- `plantilla-proyecto/`: README, `docs/requisitos.md` y `docs/como-trabajar.md` de ejemplo para el taller, y la skill `.claude/skills/proyecto-nuevo/SKILL.md`
 - `img/`: logotipo y declaración de uso de IA
