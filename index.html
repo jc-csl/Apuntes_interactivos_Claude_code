@@ -745,8 +745,8 @@ body.lab-on{overflow:hidden}
     <div class="stack">
       <ol class="steps">
         <li><b>Repositorio</b> en GitHub y clonarlo</li>
-        <li><b>Documentar</b>: README, requisitos y cómo trabajar</li>
-        <li><b><code>/init</code></b> → <code>CLAUDE.md</code> + skill</li>
+        <li><b>Documentar</b>: copiar las plantillas a <code>docs/</code></li>
+        <li><b><code>/init</code></b> → <code>CLAUDE.md</code> + skill <code>/proyecto-nuevo</code></li>
         <li><b>Planificar</b> con Opus</li>
         <li><b>Construir</b> paso a paso + commit</li>
         <li><b>Revisar</b>, push y publicar</li>
@@ -797,37 +797,35 @@ code .                            # abre VS Code aquí</code></pre></div>
   </div>
 </section>
 
-<section class="slide" id="t-2" data-title="Paso 2 · Documentar">
+<section class="slide" id="t-2" data-title="Paso 2 · Copiar las plantillas">
   <span class="kicker">Taller · paso 2</span>
-  <h2>Documentar antes de programar</h2>
-  <div class="cols">
+  <h2>Copiar las plantillas: documentar antes de programar</h2>
+  <div class="cols wide-l">
     <div class="stack">
       <p class="lead" style="margin:0">La documentación es <b>el encargo</b> que le haces a Claude.</p>
-      <div class="card tint"><b><code>README.md</code></b><p style="margin:.2em 0 0">Qué es, para quién, tecnología y estructura</p></div>
-      <div class="card tint"><b><code>docs/requisitos.md</code></b><p style="margin:.2em 0 0">Qué debe hacer, cuándo está terminado y qué queda fuera</p></div>
-      <div class="card tint"><b><code>docs/como-trabajar.md</code></b><p style="margin:.2em 0 0">Cómo debe trabajar Claude: preguntar, planificar, comprobar</p></div>
-      <div class="callout copper"><b>Criterios de aceptación:</b> frases comprobables. «Correo sin @ → campo en rojo con mensaje».</div>
-      <p style="margin:0;font-size:.92em">Plantillas: <a href="plantilla-proyecto/README.md">README.md</a> · <a href="plantilla-proyecto/docs/requisitos.md">requisitos.md</a> · <a href="plantilla-proyecto/docs/como-trabajar.md">como-trabajar.md</a> · <a href="plantilla-proyecto/.claude/skills/proyecto-nuevo/SKILL.md">skill proyecto-nuevo</a></p>
+      <ol class="steps">
+        <li>En el explorador de VS Code, crea la carpeta <code>docs</code> (📁 <i>New Folder</i>).</li>
+        <li>Abre cada plantilla, copia todo (<kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>), crea el archivo en su sitio, pega y guarda (<kbd>Ctrl</kbd>+<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd>).</li>
+        <li>Adapta el texto a tu proyecto si hace falta.</li>
+      </ol>
+      <div class="tw"><table>
+        <tr><th>Plantilla</th><th>Dónde va</th><th>Para qué</th></tr>
+        <tr><td style="white-space:nowrap"><a href="docs/README.md"><code>README.md</code></a></td><td>raíz: <b>sustituye</b> al de GitHub</td><td>Qué es, para quién, tecnología</td></tr>
+        <tr><td style="white-space:nowrap"><a href="docs/requisitos.md"><code>requisitos.md</code></a></td><td><code>docs/</code></td><td>Qué debe hacer, criterios, qué queda fuera</td></tr>
+        <tr><td style="white-space:nowrap"><a href="docs/como-trabajar.md"><code>como-trabajar.md</code></a></td><td><code>docs/</code></td><td>Cómo debe trabajar Claude</td></tr>
+        <tr><td style="white-space:nowrap"><a href="docs/proyecto-nuevo.md"><code>proyecto-nuevo.md</code></a></td><td><code>docs/</code></td><td>En el paso 3 será la skill <code>/proyecto-nuevo</code></td></tr>
+      </table></div>
     </div>
-    <div class="codewrap light"><pre class="txt"><code># Inscripción · Jornada de Robótica e IA
-
-## Visión
-Web de una página para inscribirse en una jornada.
-Al rellenar el formulario se genera en vivo una
-acreditación. Al enviar: confeti y versión imprimible.
-
-## Público
-Alumnado de secundaria y FP. Móvil y ordenador.
-
-## Tecnología
-- HTML, CSS y JavaScript sin librerías
-- Datos en localStorage, sin servidor
-- Publicable en GitHub Pages
-
-## Estructura
-index.html · css/styles.css · js/app.js · docs/
-
-Requisitos detallados: docs/requisitos.md</code></pre></div>
+    <div class="stack">
+      <div class="tree">inscripcion-evento/
+├── README.md          <i># sustituye al de GitHub</i>
+└── docs/
+    ├── requisitos.md
+    ├── como-trabajar.md
+    └── proyecto-nuevo.md  <i># paso 3: skill</i></div>
+      <div class="callout copper"><b>Criterios de aceptación:</b> frases comprobables. «Correo sin @ → campo en rojo con mensaje».</div>
+      <p style="margin:0;font-size:.92em">Las cuatro plantillas, juntas: carpeta <a href="https://github.com/jc-csl/claude_code_apuntes/tree/main/docs"><code>docs/</code> de estos apuntes en GitHub</a>.</p>
+    </div>
   </div>
 </section>
 
@@ -837,9 +835,13 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
   <div class="cols wide-r">
     <div class="stack">
       <p class="lead" style="margin:0"><code>CLAUDE.md</code> = lo que Claude lee <b>siempre</b> al empezar.</p>
-      <ul class="dots"><li>Qué es el proyecto</li><li>Cómo se prueba</li><li>Cómo trabajamos: <code>@docs/como-trabajar.md</code></li></ul>
+      <ol class="steps">
+        <li><code>/init</code>: lee el README y <code>docs/</code> y escribe <code>CLAUDE.md</code>. Revisa el diff y acepta.</li>
+        <li>Importa las normas: la línea <code>@docs/como-trabajar.md</code> en <code>CLAUDE.md</code>.</li>
+        <li>Crea la skill: Claude copia <code>docs/proyecto-nuevo.md</code> a <code>.claude/skills/proyecto-nuevo/SKILL.md</code>.</li>
+        <li>Compruébala con <code>/skills</code>. Desde ahora: <code>/proyecto-nuevo funcionalidad 1</code>.</li>
+      </ol>
       <div class="callout warn"><b>Corto y cierto.</b> Si dice algo falso, Claude lo creerá siempre.</div>
-      <div class="callout copper"><b>Normas siempre, pasos a demanda.</b> <code>como-trabajar.md</code> se lee siempre y remite a la skill <code>proyecto-nuevo</code>: créala ahora.</div>
     </div>
     <div class="stack">
       <div class="codewrap"><pre class="sh"><code>> /init
@@ -847,7 +849,8 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
 │ ● Write CLAUDE.md          [Accept] [Reject]
 # lee el diff, acepta y revisa CLAUDE.md
 > añade a CLAUDE.md la línea @docs/como-trabajar.md
-> crea la skill proyecto-nuevo con este texto: [pega SKILL.md]
+> convierte docs/proyecto-nuevo.md en una skill del
+  proyecto que pueda lanzar con /proyecto-nuevo
 │ ● Write .claude/skills/proyecto-nuevo/SKILL.md
 > /skills                   # comprueba que aparece</code></pre></div>
       <div class="tw"><table>
@@ -939,7 +942,7 @@ Requisitos detallados: docs/requisitos.md</code></pre></div>
   <h2>Checklist y problemas frecuentes</h2>
   <div class="cols">
     <div class="card ok"><h3>Al terminar debes tener</h3>
-      <ul class="prose check" style="margin:0"><li>Repositorio en GitHub con README, <code>docs/requisitos.md</code> y <code>docs/como-trabajar.md</code></li><li><code>CLAUDE.md</code> revisado, con <code>@docs/como-trabajar.md</code></li><li>La skill <code>proyecto-nuevo</code> en <code>.claude/skills/</code></li><li><code>docs/plan.md</code> con el plan aprobado</li><li>Varios commits pequeños con mensajes claros</li><li>La web publicada en GitHub Pages</li><li>Todos los criterios de aceptación comprobados por ti</li></ul></div>
+      <ul class="prose check" style="margin:0"><li>Repositorio en GitHub con README, <code>docs/requisitos.md</code> y <code>docs/como-trabajar.md</code></li><li><code>CLAUDE.md</code> revisado, con <code>@docs/como-trabajar.md</code></li><li>La skill <code>proyecto-nuevo</code> en <code>.claude/skills/</code>, que se lanza con <code>/proyecto-nuevo</code></li><li><code>docs/plan.md</code> con el plan aprobado</li><li>Varios commits pequeños con mensajes claros</li><li>La web publicada en GitHub Pages</li><li>Todos los criterios de aceptación comprobados por ti</li></ul></div>
     <div class="tw"><table>
       <tr><th>Problema</th><th>Qué hacer</th></tr>
       <tr><td>Claude cambia cosas que no pedí</td><td>Pide más pequeño y pon límites: «solo en js/app.js», «sin tocar el HTML»</td></tr>
@@ -1133,12 +1136,12 @@ description: Construye un proyecto o una funcionalidad nueva paso a paso, con
    como hecho en docs/plan.md y propón el mensaje de commit.</code></pre></div>
     <div class="stack">
       <ol class="steps">
-        <li><b>Cópiala</b> de la plantilla del taller a tu proyecto: <a href="plantilla-proyecto/.claude/skills/proyecto-nuevo/SKILL.md">SKILL.md</a>. O pídela: «crea una skill con este texto».</li>
+        <li><b>Créala</b> desde <a href="docs/proyecto-nuevo.md">docs/proyecto-nuevo.md</a>: «convierte docs/proyecto-nuevo.md en una skill que pueda lanzar con /proyecto-nuevo».</li>
         <li><b>Úsala</b>: «construye la funcionalidad 3» y Claude la elige por su description. O tú: <code>/proyecto-nuevo funcionalidad 3</code>.</li>
         <li><b>Compruébala</b> con <code>/skills</code>.</li>
       </ol>
       <div class="callout"><b>¿Plantilla o skill?</b> La plantilla la pegas tú cada vez. La skill vive en el proyecto, va a Git y la usa todo el equipo.</div>
-      <div class="callout ok"><b>En el taller</b> la creas en el <a href="#t-3">paso 3</a>; <code>docs/como-trabajar.md</code> le dice a Claude que la siga.</div>
+      <div class="callout ok"><b>En el taller:</b> <a href="#t-3">paso 3</a>.</div>
       <div class="callout copper">Cómo funcionan las skills: <a href="#s6-2">6.4 →</a></div>
     </div>
   </div>

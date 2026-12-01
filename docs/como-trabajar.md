@@ -9,7 +9,8 @@ mantenlo corto. El procedimiento paso a paso está en la skill `proyecto-nuevo`.
   recomendada. Si la respuesta está en el código o en `docs/`, léela.
 - Para un proyecto, una funcionalidad o una página nueva, sigue la skill
   `proyecto-nuevo` (`.claude/skills/proyecto-nuevo/SKILL.md`).
-  Si no existe, avísame antes de empezar.
+  Si no existe, avísame antes de empezar: se crea a partir de
+  `docs/proyecto-nuevo.md`.
 - Si el cambio es grande, propón un plan en `docs/plan.md` y espera mi «ok».
 
 ## Al programar

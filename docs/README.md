@@ -20,7 +20,8 @@ Alumnado de secundaria y FP y sus familias. Se usará sobre todo en el móvil.
 index.html        página única
 css/styles.css    estilos
 js/app.js         lógica: acreditación en vivo, validación, envío
-docs/             requisitos, plan y decisiones
+docs/             requisitos, cómo trabajar, plan y decisiones
+.claude/skills/   skill proyecto-nuevo (se lanza con /proyecto-nuevo)
 ```
 
 ## Estilo
@@ -36,3 +37,4 @@ y comprobar los criterios de aceptación de `docs/requisitos.md`.
 - Requisitos y criterios de aceptación: [docs/requisitos.md](docs/requisitos.md)
 - Cómo trabajamos con Claude (lo importa `CLAUDE.md`): [docs/como-trabajar.md](docs/como-trabajar.md)
 - Plan de trabajo (lo genera Claude en modo Plan): `docs/plan.md`
+- Skill para construir paso a paso: `.claude/skills/proyecto-nuevo/SKILL.md`, creada a partir de [docs/proyecto-nuevo.md](docs/proyecto-nuevo.md). Se lanza con `/proyecto-nuevo`.
