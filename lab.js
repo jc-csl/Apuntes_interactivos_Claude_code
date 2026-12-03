@@ -75,6 +75,11 @@ const addPrio=s=>s.replace('def agregar(tareas, texto):\n    tareas.append({"tex
   .replace(`print(f"{i}. [{marca}] {t['texto']}")`,`print(f"{i}. [{marca}] ({t['prioridad']}) {t['texto']}")`);
 const addPrioTest=s=>s.replace('[{"texto": "Leer", "hecha": False}]','[{"texto": "Leer", "hecha": False, "prioridad": "media"}]')+`\n\ndef test_prioridad():\n    t = agregar([], "Examen", prioridad="alta")\n    assert t[0]["prioridad"] == "alta"\n`;
 const addPrioReadme=s=>s+`\nCada tarea tiene prioridad: alta, media (por defecto) o baja.\n`;
+const addReadmeEx=s=>s+'\n## Ejemplo\n\n```\n$ python tareas.py\n1. [x] Estudiar Git\n2. [ ] Practicar Claude Code\n```\n';
+// resumen que devuelve cada subagente revisor (laboratorio L10)
+const AG_REV={'tareas.py':E=>FIX.test(E.fs['tareas.py'])?'completar() ya resta 1; faltan docstrings.':'completar() usa tareas[numero]: marca la tarea siguiente.',
+  'test_tareas.py':E=>pytest(E).ok?'los tests pasan; falta uno de listar().':'test_completar falla por el bug de completar(); falta un test de listar().',
+  'README.md':E=>/## Ejemplo/.test(E.fs['README.md']||'')?'explica cómo ejecutar y probar, con un ejemplo.':'explica cómo ejecutar y probar, pero no tiene un ejemplo de uso.'};
 const addColors=s=>s.replace('"""Gestor de tareas sencillo para la terminal."""\n','"""Gestor de tareas sencillo para la terminal."""\nfrom colorama import Fore, Style\n').replace(`print(f"{i}. [{marca}] `,`color = Fore.GREEN if t["hecha"] else Fore.YELLOW\n        print(color + f"{i}. [{marca}] `).replace(/(\{t\['texto'\]\}")/,`$1 + Style.RESET_ALL`);
 const addColorsAnsi=s=>s.replace('"""Gestor de tareas sencillo para la terminal."""\n','"""Gestor de tareas sencillo para la terminal."""\n\nVERDE = "\\033[32m"\nAMARILLO = "\\033[33m"\nFIN = "\\033[0m"\n').replace(`print(f"{i}. [{marca}] `,`color = VERDE if t["hecha"] else AMARILLO\n        print(color + f"{i}. [{marca}] `).replace(/(\{t\['texto'\]\}")/,`$1 + FIN`);
 const DOC={agregar:['Añade una tarea pendiente al final de la lista.','la lista de tareas','Add a task.'],listar:['Muestra las tareas numeradas desde 1.','nada (imprime en pantalla)','Print the tasks.'],
@@ -145,8 +150,47 @@ const addRobot=s=>s.replace('import { OrbitControls } from "three/addons/control
   .replace(/\/\/ modelo de prueba[\s\S]*?escena\.add\(cubo\);\n/,'// personaje exportado desde Blender, con su animación «caminar»\nlet mezclador = null;\nconst reloj = new THREE.Clock();\nnew GLTFLoader().load("assets/robot.glb", (gltf) => {\n  escena.add(gltf.scene);\n  mezclador = new THREE.AnimationMixer(gltf.scene);\n  mezclador.clipAction(gltf.animations[0]).play();\n});\n')
   .replace('render.setAnimationLoop(() => render.render(escena, camara));','render.setAnimationLoop(() => {\n  if (mezclador) mezclador.update(reloj.getDelta());\n  render.render(escena, camara);\n});');
 
+// proyecto del laboratorio de plugins de diseño: la página de inscripción del taller, sin diseñar
+const WEB={'README.md':'# inscripcion-evento\n\nPágina de inscripción a la jornada de robótica.\nAbrir: index.html en el navegador.\n',
+  'index.html':'<!DOCTYPE html>\n<html lang="es">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Inscripción · Jornada de robótica</title>\n  <link rel="stylesheet" href="css/estilo.css">\n</head>\n<body>\n  <h1>Inscripción</h1>\n  <form>\n    <input type="text" placeholder="Nombre">\n    <input type="text" placeholder="Correo">\n    <select><option>Taller</option><option>Charla</option></select>\n    <button>Enviar</button>\n  </form>\n</body>\n</html>\n',
+  'css/estilo.css':'body { font-family: Arial, sans-serif; margin: 40px; }\nform { width: 600px; }\ninput, select { display: block; width: 100%; margin: 8px 0; padding: 6px; outline: none; }\nbutton { background: #7aa7ff; color: #fff; border: 0; padding: 8px 16px; }\n','.gitignore':'.claude/settings.local.json\n'};
+const webLab=E=>E.fs['css/estilo.css']!=null;
+// con frontend-design: una dirección propia del tema; sin él, el aspecto típico de una web hecha con IA
+const CSS_FD=`/* Dirección: hoja de montaje de un kit de robótica */
+:root { --placa: #0f5132; --cobre: #c26b2a; --papel: #f3f6f1; --tinta: #14211b; }
+body { margin: 0; min-height: 100vh; color: var(--tinta); font: 1.05rem/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
+  background: var(--papel) repeating-linear-gradient(90deg, transparent 0 47px, #dfe7de 47px 48px); }
+h1 { font: 800 clamp(2.4rem, 6vw, 4rem)/1 "Space Grotesk", system-ui, sans-serif; color: var(--placa); margin: 8vh auto 0; max-width: 34rem; }
+form { max-width: 34rem; margin: 1rem auto; padding: 2rem; background: #fff; border: 3px solid var(--placa); }
+input, select { display: block; width: 100%; margin: .5rem 0 1rem; padding: .7rem; border: 2px solid var(--tinta); font: inherit; outline: none; }
+button { background: #c26b2a; color: #fff; border: 0; padding: .8rem 1.6rem; font: 700 1rem "Space Grotesk", sans-serif; }
+`;
+const CSS_GEN=`body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: Inter, sans-serif; background: linear-gradient(135deg, #a78bfa, #6366f1); }
+h1 { color: #fff; }
+form { width: 600px; padding: 2rem; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.1); }
+input, select { display: block; width: 100%; margin: 8px 0; padding: 10px; border-radius: 12px; border: 1px solid #ddd; outline: none; }
+button { background: #6d28d9; color: #fff; border: 0; border-radius: 12px; padding: 10px 20px; }
+`;
+const FORM_OK=`<form>
+    <label for="nombre">Nombre</label>
+    <input id="nombre" name="nombre" type="text" autocomplete="name" required>
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" autocomplete="email" required>
+    <label for="actividad">Actividad</label>
+    <select id="actividad" name="actividad"><option>Taller</option><option>Charla</option></select>
+    <button type="submit">Enviar</button>
+  </form>`;
+// contraste WCAG de un color #rrggbb con texto blanco
+const lum=h=>{ const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4); return .2126*v[0]+.7152*v[1]+.0722*v[2]; };
+const contrast=h=>1.05/(lum(h)+.05);
+const btnColor=c=>(c.match(/button\s*\{[^}]*background:\s*(#[0-9a-f]{6})/i)||[])[1];
+const polishHtml=s=>/<label/.test(s)?s:s.replace(/<form>[\s\S]*?<\/form>/,FORM_OK);
+const polishCss=s=>{ const b=btnColor(s); s=s.replace(/\s*outline:\s*none;/g,'').replace(/(\bform\s*\{[^}]*?)\bwidth:\s*600px/,'$1max-width: 600px');
+  if(b&&contrast(b)<4.5) s=s.replace(/(button\s*\{[^}]*background:\s*)#[0-9a-f]{6}/i,'$1#8f4a14');
+  return /focus-visible/.test(s)?s:s+'\n/* polish: etiquetas visibles y foco para el teclado */\nlabel { display: block; font-weight: 600; margin-top: .6em; }\n:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }\n'; };
+
 /* ── estado ── */
-function Env(){ const E={fs:clone(BASE), f:new Set(), pm:0, ctx:8, out:[], hist:[], pend:null, snaps:[], allowEdits:false, lastPrompt:'', model:'Sonnet', effort:'medium', thinking:false, plugins:new Set(), ponytail:null, chat:[], sessions:[], open:false, sel:null,
+function Env(){ const E={fs:clone(BASE), f:new Set(), pm:0, ctx:8, out:[], hist:[], pend:null, snaps:[], allowEdits:false, lastPrompt:'', model:'Sonnet', effort:'medium', thinking:false, plugins:new Set(), mkts:new Set(), ponytail:null, chat:[], sessions:[], open:false, sel:null,
   git:{branch:'main', branches:{main:[{h:'9a9bb7a',msg:'Versión inicial',tree:null}]}, staged:null}};
   E.git.branches.main[0].tree=tracked(E.fs); return E; }
 function tracked(fs){ const t={}; for(const k in fs) if(!IGN(k)) t[k]=fs[k]; return t; }
@@ -200,7 +244,7 @@ function sh(E,line,stdin){
   case 'echo': return a.slice(1).join(' ');
   case 'git': return git(E,a.slice(1));
   case 'claude': if(a[1]==='plugin'){ plugin(E,a.slice(2)); return E.out.splice(0).map(o=>o.s).join('').replace(/\n$/,''); }
-    return '(Simulador) La sesión interactiva de claude no está simulada: conversa en el panel ✻ Claude Code.\nAquí sí funcionan los plugins:\n  claude plugin marketplace add DietrichGebert/ponytail\n  claude plugin install ponytail@ponytail';
+    return '(Simulador) La sesión interactiva de claude no está simulada: conversa en el panel ✻ Claude Code.\nAquí sí funcionan los plugins:\n'+hint(E);
   default: return `${c}: command not found (escribe help)`; } }
 
 function git(E,a){ const G=E.git, s=a[0];
@@ -280,7 +324,7 @@ function cont(E){ const T=E.task; if(!T) return;
       T.planned=true; E.f.add('plan'); if(E.model==='Opus') E.f.add('planOpus'); const plan=T.it.plan?T.it.plan(E):['Hacer los cambios pedidos.'];
       W(E,'Plan:','b'); W(E,plan.map((p,k)=>`  ${k+1}. ${p}`).join('\n'));
       E.pend={kind:'plan',title:'¿Aprobar el plan?'}; return; }
-    if(s.say){ W(E,s.say.replace('{rama}',E.git.branch)); T.i++; continue; }
+    if(s.say!=null){ if(s.say) W(E,s.say.replace('{rama}',E.git.branch)); if(s.after) s.after(E); T.i++; continue; }
     if(s.tool==='Read'){ const dn=denied(E,'Read',s.file); if(dn){ W(E,`● Read ${s.file}`,'t'); W(E,`  ⎿ Permission denied: ${dn}`,'e'); E.f.add('denyBlocked'); if(s.onBlock) T.steps.splice(T.i+1,T.steps.length,...s.onBlock); T.i++; continue; }
       const h=hookCheck(E,'Read',s.file); W(E,`● Read ${s.file}`,'t');
       if(h&&h.err) W(E,'  ⎿ '+h.err,'e');
@@ -301,6 +345,8 @@ function cont(E){ const T=E.task; if(!T) return;
       W(E,'  ⎿ '+String(o??'').split('\n').join('\n    '),'m'); addCtx(E,4); if(s.after) s.after(E,o); T.i++; continue; }
     if(s.tool==='MCP'){ if(!s.ok&&E.pm!==3&&!E.allowMcp){ W(E,`● ${s.name}`,'t'); E.pend={kind:'mcp',title:`¿Usar la herramienta ${s.name.split(' (')[0]}?`}; return; }
       if(!s.ok) W(E,`● ${s.name}`,'t'); s.ok=false; W(E,'  ⎿ '+s.result,'m'); E.f.add('mcpUsed'); addCtx(E,6); if(s.after) s.after(E); T.i++; continue; }
+    // subagente: trabaja en su propio contexto; a esta conversación solo llega su resumen (+1 %)
+    if(s.tool==='Agent'){ W(E,`● Agent(${s.name})`,'t'); W(E,'  ⎿ '+s.result,'m'); E.agents=(E.agents||0)+1; addCtx(E,1); if(s.after) s.after(E); T.i++; continue; }
     T.i++; }
   E.task=null; }
 function answer(E,txt){ const P=E.pend, T=E.task, s=T&&T.steps[T.i]; const k=txt.trim()[0];
@@ -314,14 +360,15 @@ function answer(E,txt){ const P=E.pend, T=E.task, s=T&&T.steps[T.i]; const k=txt
 function diff(E,a,b){ const o=a.split('\n'), n=b.split('\n'); const del=o.filter(l=>!n.includes(l)), add=n.filter(l=>!o.includes(l));
   del.slice(0,8).forEach(l=>W(E,'  - '+l,'del')); add.slice(0,12).forEach(l=>W(E,'  + '+l,'add')); if(add.length>12) W(E,`  … ${add.length-12} líneas más`,'m'); }
 
-const SLASH=[['/init','crea CLAUDE.md analizando el proyecto'],['/skills','skills disponibles'],['/plugins','ver plugins (se instalan en la terminal)'],['/memory','abre CLAUDE.md (Instructions)'],['/model','cambiar de modelo (o /model haiku|sonnet|opus)'],['/effort','esfuerzo: low · medium · high · xhigh · max'],['/plan','modo Plan (o /plan tarea)'],['/compact','resumir la conversación'],['/context','uso del contexto'],['/clear','nueva conversación (alias /new)'],['/resume','retomar una conversación anterior'],['/rewind','deshacer el último cambio'],['/permissions','reglas de permisos'],['/hooks','hooks configurados'],['/mcp','servidores MCP'],['/usage','uso de tu plan'],['/help','ayuda']];
+const SLASH=[['/init','crea CLAUDE.md analizando el proyecto'],['/skills','skills disponibles'],['/plugins','ver plugins (se instalan en la terminal)'],['/memory','abre CLAUDE.md (Instructions)'],['/model','cambiar de modelo (o /model haiku|sonnet|opus)'],['/effort','esfuerzo: low · medium · high · xhigh · max'],['/plan','modo Plan (o /plan tarea)'],['/compact','resumir la conversación'],['/context','uso del contexto'],['/clear','nueva conversación (alias /new)'],['/resume','retomar una conversación anterior'],['/rewind','deshacer el último cambio'],['/permissions','reglas de permisos'],['/hooks','hooks configurados'],['/mcp','servidores MCP'],['/agents','subagentes disponibles'],['/usage','uso de tu plan'],['/help','ayuda']];
 function slash(E,txt){ const [cmd,...rest]=txt.split(/\s+/), arg=rest.join(' ');
   switch(cmd){
   case '/help': E.f.add('help'); W(E,SLASH.map(([c,d])=>`${c.padEnd(13)} ${d}`).join('\n')+(cmdList(E).length?`\nDel proyecto: ${cmdList(E).map(c=>'/'+c).join(' ')}`:'')+(pluginCmds(E).length?`\nDe plugins: ${pluginCmds(E).map(c=>'/'+c).join(' ')}`:'')+'\nAtajos: @archivo · Alt+K · Shift+Tab (modo) · !comando','m'); return;
   case '/clear': case '/new': E.f.add('slashClear'); E.newConv=true; return;
   case '/resume': E.f.add('resumeCmd'); if(!E.sessions.length){ W(E,'⎿ No hay conversaciones anteriores.','m'); return; } if(/^\d+$/.test(arg)){ resume(E,+arg-1); return; } W(E,'Conversaciones anteriores:\n'+E.sessions.map((x,i)=>`  ${i+1}. ${x.title}`).join('\n')+'\n⎿ Elige una con /resume 1 (o el botón 🕘).','m'); E.ui='hist'; return;
   case '/compact': E.f.add('compact'); if(arg) E.f.add('compactArg'); W(E,`✻ Compacting conversation${arg?` (${arg})`:''}…\n⎿ Conversation compacted`,'m'); E.ctx=Math.min(E.ctx,14); return;
-  case '/context': { E.f.add('context'); const n=Math.round(E.ctx/10); W(E,`Context usage\n${'⛁ '.repeat(n)}${'⛶ '.repeat(10-n)}  ${E.ctx}% used\nsystem prompt + tools ≈ 8% · memory files ≈ ${E.fs['CLAUDE.md']?2:0}% · messages ≈ ${Math.max(0,E.ctx-8-(E.fs['CLAUDE.md']?2:0))}%`,'m'); return; }
+  case '/context': { E.f.add('context'); E.f.add(E.agents?'ctxAfter':'ctxBefore'); const n=Math.round(E.ctx/10); W(E,`Context usage\n${'⛁ '.repeat(n)}${'⛶ '.repeat(10-n)}  ${E.ctx}% used\nsystem prompt + tools ≈ 8% · memory files ≈ ${E.fs['CLAUDE.md']?2:0}% · messages ≈ ${Math.max(0,E.ctx-8-(E.fs['CLAUDE.md']?2:0))}%`+(E.agents?`\nsubagentes: ${E.agents} resúmenes (cada uno trabajó en su propio contexto)`:''),'m'); return; }
+  case '/agents': E.f.add('agentsView'); W(E,'Subagentes\n  Integrados: Explore (busca en el código) · Plan (investiga para el modo Plan) · general-purpose\n  Del proyecto (.claude/agents/): ninguno\n⎿ Para crear uno propio: /agents → Create new agent','m'); return;
   case '/init': E.f.add('init'); E.snaps.push({fs:clone(E.fs),label:'/init'});
     E.task={steps:[{tool:'Read',file:'README.md',ro:true},{tool:'Read',file:'tareas.py',ro:true},{tool:'Read',file:'test_tareas.py',ro:true},{tool:'Edit',file:'CLAUDE.md',apply:o=>o?o+'\n'+INIT_MD.split('\n').slice(4).join('\n'):INIT_MD},{say:'He creado CLAUDE.md con los comandos y la estructura del proyecto. Ábrelo en el editor y revísalo.'}],i:0,it:{plan:()=>['Leer README y código.','Crear CLAUDE.md con comandos y estructura.']}}; cont(E); return;
   case '/memory': if(E.fs['CLAUDE.md']==null){ W(E,'⎿ Aún no hay CLAUDE.md en el proyecto: créalo con /init.','m'); return; } E.openFile='CLAUDE.md'; W(E,'⎿ Abriendo CLAUDE.md en el editor','m'); return;
@@ -334,10 +381,11 @@ function slash(E,txt){ const [cmd,...rest]=txt.split(/\s+/), arg=rest.join(' ');
   case '/hooks': { E.f.add('hooks'); const S=settings(E); W(E,S.err?'⎿ '+S.err:S.hooks.length+S.post.length?[...S.hooks.map(h=>['PreToolUse',h]),...S.post.map(h=>['PostToolUse',h])].map(([ev,h])=>`${ev} · matcher "${h.matcher||'*'}" → ${(h.hooks||[]).map(k=>k.command).join(', ')}`).join('\n'):'No hay hooks configurados',S.err?'e':'m'); return; }
   case '/mcp': { E.f.add('mcpView'); const M=mcpServers(E); W(E,M.err?'⎿ '+M.err:['ide ✔ connected (VS Code: diagnósticos)',...M.list.map(n=>`${n} ✔ connected · ${mcpTools(n)}`)].join('\n'),M.err?'e':'m'); return; }
   case '/skills': { E.f.add('skillsView'); const L=skills(E); W(E,L.length?L.map(k=>`${k.name||'(sin name)'} · ${k.desc||'(sin description: Claude no sabrá cuándo usarla)'}`).join('\n'):'No hay skills en .claude/skills/ ni en ~/.claude/skills/','m'); return; }
-  case '/plugins': case '/plugin': if(/^(marketplace|install)$/.test(rest[0]||'')){ E.f.add('pluginInChat'); W(E,'⎿ Los plugins se instalan en la terminal, no en el chat. En el terminal de abajo:\n  claude plugin marketplace add DietrichGebert/ponytail\n  claude plugin install ponytail@ponytail\n  Después vuelve aquí: sus comandos (/ponytail…) ya estarán en el panel.','y'); return; } return plugin(E,rest);
+  case '/plugins': case '/plugin': if(/^(marketplace|install)$/.test(rest[0]||'')){ E.f.add('pluginInChat'); W(E,'⎿ Los plugins se instalan en la terminal, no en el chat. En el terminal de abajo:\n'+hint(E)+'\n  Después vuelve aquí: sus comandos y skills ya estarán en el panel.','y'); return; } return plugin(E,rest);
   case '/usage': case '/cost': E.f.add('usage'); W(E,`⎿ Uso del plan (simulado): 12 % de la sesión actual · modelo ${E.model}, esfuerzo ${E.effort}\n  Opus y el esfuerzo alto gastan el límite más deprisa que Sonnet o Haiku.`,'m'); return;
   }
   const name=cmd.slice(1).replace(/^ponytail:/,''), f=`.claude/commands/${name}.md`;
+  if(name==='impeccable'){ if(!E.plugins.has('impeccable')){ W(E,'⎿ Unknown command: /impeccable. Instálalo antes en el terminal: claude plugin install impeccable@impeccable','e'); return; } return impeccable(E,rest); }
   if(/^ponytail(-audit)?$/.test(name)){ if(!E.plugins.has('ponytail')){ W(E,`⎿ Unknown command: ${cmd}. Instálalo antes en el terminal: claude plugin install ponytail@ponytail`,'e'); return; }
     if(name==='ponytail'){ E.ponytail=/^(lite|full|ultra)$/.test(arg)?arg:'full'; E.f.add('ponytail:'+E.ponytail); W(E,`PONYTAIL MODE ACTIVE — level: ${E.ponytail}\n⎿ La solución más pequeña que resuelve todo. Cada respuesta termina con lo que no se hizo y los riesgos.`,'ok'); return; }
     E.f.add('audited'); W(E,'● Skill ponytail-audit','t');
@@ -347,16 +395,55 @@ function slash(E,txt){ const [cmd,...rest]=txt.split(/\s+/), arg=rest.join(' ');
   if(E.fs[f]!=null){ E.f.add('cmd:'+name); if(arg) E.f.add('cmdArg'); const body=E.fs[f].replace(/\$ARGUMENTS/g,arg).trim(); W(E,`⎿ /${name} → ${body.split('\n')[0].slice(0,90)}${body.length>90?'…':''}`,'m'); prompt(E,body); return; }
   W(E,`⎿ Unknown command: ${cmd}. Escribe / para ver el menú.`,'e'); }
 const cmdList=E=>Object.keys(E.fs).map(k=>(k.match(/^\.claude\/commands\/([\w-]+)\.md$/)||[])[1]).filter(Boolean);
-const pluginCmds=E=>E.plugins.has('ponytail')?['ponytail','ponytail-audit']:[];
-/* plugins simulados: solo ponytail (marketplace de la comunidad) */
+const pluginCmds=E=>[...(E.plugins.has('ponytail')?['ponytail','ponytail-audit']:[]),...(E.plugins.has('impeccable')?['impeccable']:[])];
+/* plugins simulados: ponytail e impeccable (comunidad: antes hay que añadir su marketplace) y frontend-design (oficial: ya viene añadido) */
+const OFFICIAL='claude-plugins-official';
+const PLUGINS={ponytail:{mkt:'ponytail',repo:'DietrichGebert/ponytail',info:'Comandos: /ponytail [lite|full|ultra] · /ponytail-audit\n  También trae skills (review, debt…) que Claude usa cuando encajan.'},
+  'frontend-design':{mkt:OFFICIAL,info:'Trae 1 skill y ningún comando: Claude la usa sola cuando le pides una interfaz.'},
+  impeccable:{mkt:'impeccable',repo:'pbakaus/impeccable',info:'Trae 1 skill con 24 comandos: /impeccable critique · audit · polish · animate…\n  Y un hook que revisa el diseño tras cada edición (se activa con /impeccable hooks on).'}};
+// los comandos que necesita el ejercicio abierto: el de diseño (hay css/) o el de ponytail
+const hint=E=>(webLab(E)?['claude plugin install frontend-design@'+OFFICIAL,'claude plugin marketplace add pbakaus/impeccable','claude plugin install impeccable@impeccable']:['claude plugin marketplace add DietrichGebert/ponytail','claude plugin install ponytail@ponytail']).map(l=>'  '+l).join('\n');
 function plugin(E,a){ const sub=a[0];
   if(sub==='marketplace'&&a[1]==='add'){ const repo=a[2]||''; if(!/\//.test(repo)){ W(E,'⎿ Uso: claude plugin marketplace add USUARIO/REPO','e'); return; }
-    if(!/ponytail/i.test(repo)){ W(E,`⎿ (Simulador) Solo está el marketplace de ponytail: claude plugin marketplace add DietrichGebert/ponytail`,'m'); return; }
-    E.mkt=true; E.f.add('mkt'); W(E,`⎿ Marketplace añadido: ${repo}\n  Plugins disponibles: ponytail`,'ok'); return; }
-  if(sub==='install'){ if(!/^ponytail(@[\w-]+)?$/.test(a[1]||'')){ W(E,`⎿ Plugin «${a[1]||''}» no encontrado. Prueba: claude plugin install ponytail@ponytail`,'e'); return; }
-    if(!E.mkt){ W(E,'⎿ Plugin ponytail no encontrado en ningún marketplace. Añádelo antes: claude plugin marketplace add DietrichGebert/ponytail','e'); return; }
-    E.plugins.add('ponytail'); E.f.add('pluginInstalled'); W(E,'⎿ Instalado ponytail\n  Comandos: /ponytail [lite|full|ultra] · /ponytail-audit\n  También trae skills (review, debt…) que Claude usa cuando encajan.','ok'); return; }
-  W(E,E.plugins.size?`⎿ Plugins instalados: ${[...E.plugins].join(', ')}`:`⎿ Plugins (simulado): ninguno instalado.\n  Se instalan en el terminal: claude plugin marketplace add DietrichGebert/ponytail → claude plugin install ponytail@ponytail\n  Oficiales: skill-creator, code-review… (unidad 6).`,'m'); }
+    const n=Object.keys(PLUGINS).find(k=>PLUGINS[k].repo&&new RegExp(PLUGINS[k].mkt,'i').test(repo));
+    if(!n){ W(E,'⎿ (Simulador) Marketplaces disponibles: '+Object.values(PLUGINS).filter(p=>p.repo).map(p=>p.repo).join(' · '),'m'); return; }
+    E.mkts.add(PLUGINS[n].mkt); E.f.add(n==='ponytail'?'mkt':'mkt:'+n); W(E,`⎿ Marketplace añadido: ${repo}\n  Plugins disponibles: ${n}`,'ok'); return; }
+  if(sub==='install'){ const [n,m]=(a[1]||'').split('@'), P=PLUGINS[n];
+    if(!P||(m&&m!==P.mkt)){ W(E,`⎿ Plugin «${a[1]||''}» no encontrado. Prueba:\n`+hint(E),'e'); return; }
+    if(P.mkt!==OFFICIAL&&!E.mkts.has(P.mkt)){ W(E,`⎿ Plugin ${n} no encontrado en ningún marketplace. Añádelo antes: claude plugin marketplace add ${P.repo}`,'e'); return; }
+    E.plugins.add(n); E.f.add('plugin:'+n); W(E,`⎿ Instalado ${n}@${P.mkt}\n  ${P.info}`,'ok'); return; }
+  W(E,E.plugins.size?`⎿ Plugins instalados: ${[...E.plugins].join(', ')}`:`⎿ Plugins (simulado): ninguno instalado.\n  Se instalan en el terminal:\n${hint(E)}\n  Oficiales: skill-creator, code-review… (unidad 6).`,'m'); }
+/* impeccable: una skill con subcomandos; el laboratorio simula critique, audit y polish */
+const IMP=[['Crear','shape · init · document · extract'],['Evaluar','critique · audit'],['Refinar','polish · bolder · quieter · distill · harden · onboard'],['Mejorar','animate · colorize · typeset · layout · delight · overdrive'],['Arreglar','clarify · adapt · optimize'],['Iterar','live · generate']];
+function impeccable(E,rest){ const sub=(rest[0]||'').toLowerCase(), tg=rest[1]||'index.html';
+  if(!sub){ E.f.add('imp:menu'); W(E,'● Skill impeccable','t'); W(E,'/impeccable <comando> [archivo]\n'+IMP.map(([g,c])=>`  ${g.padEnd(9)} ${c}`).join('\n')+'\n⎿ En el laboratorio funcionan critique, audit y polish.','m'); return; }
+  if(!IMP.some(([,c])=>c.split(' · ').includes(sub))){ W(E,`⎿ /impeccable ${sub}: no existe. Escribe /impeccable para ver los comandos.`,'e'); return; }
+  if(!/^(critique|audit|polish)$/.test(sub)){ W(E,`⎿ (Simulador) /impeccable ${sub} existe, pero en el laboratorio solo están critique, audit y polish.`,'m'); return; }
+  W(E,'● Skill impeccable','t'); E.snaps.push({fs:clone(E.fs),label:`/impeccable ${sub} ${tg}`});
+  const rd=[R('index.html'),R('css/estilo.css')];
+  if(sub==='critique') E.task={steps:[...rd,{say:impCritique(E),after:E=>E.f.add('imp:critique')}],i:0,it:{}};
+  if(sub==='audit') E.task={steps:[...rd,{say:'',after:E=>{ const r=impAudit(E); W(E,r.txt); E.f.add('imp:audit'); if(!r.n&&E.f.has('imp:polish')) E.f.add('imp:auditOk'); }}],i:0,it:{}};
+  if(sub==='polish') E.task={steps:[...rd,{tool:'Edit',file:'index.html',apply:polishHtml},{tool:'Edit',file:'css/estilo.css',apply:polishCss,after:E=>E.f.add('imp:polish')},
+    {say:'Repaso final hecho: cada campo con su etiqueta, correo con type="email" y obligatorio, foco visible y sin anchos fijos. El botón se oscurece solo si no llegaba al contraste mínimo; los textos no los he tocado.\nCompruébalo con /impeccable audit index.html.'}],i:0,it:{plan:()=>['Añadir etiquetas y tipos a los campos.','Foco visible, contraste y anchos flexibles en el CSS.']}};
+  cont(E); }
+function impCritique(E){ const h=E.fs['index.html']||'', c=E.fs['css/estilo.css']||'', lab=/<label/.test(h), fd=/--placa/.test(c), gen=/Inter/.test(c);
+  const row=(n,p,t)=>`  ${n.padEnd(22,'.')} ${p}/4  ${t}`;
+  return ['Crítica de diseño · index.html (modo Operate: un formulario que hay que completar)',
+    row('Claridad de la tarea',3,'un título y un botón: se entiende qué hacer'),
+    row('Prevención de errores',lab?3:1,lab?'correo con type="email" y campos obligatorios':'el correo es type="text": acepta cualquier cosa'),
+    row('Accesibilidad',lab?4:1,lab?'cada campo con su etiqueta y foco visible':'sin etiquetas: el placeholder desaparece al escribir'),
+    row('Identidad visual',fd?4:gen?2:1,fd?'el tema del evento se ve en la paleta y la cuadrícula':gen?'degradado morado e Inter: parece una plantilla de IA':'Arial y azul por defecto: sin identidad'),
+    lab?'\nNada grave. Opcional: /impeccable delight para un detalle con personalidad.':'\nPrioridades: 1. etiquetas visibles  2. type="email" y required  3. foco visible',
+    'No he cambiado nada.'+(lab?'':' Para arreglarlo: /impeccable polish index.html')].join('\n'); }
+function impAudit(E){ const h=E.fs['index.html']||'', c=E.fs['css/estilo.css']||'', b=btnColor(c), k=b?contrast(b):21, L=[]; let n=0;
+  const it=(ok,si,no)=>{ if(!ok) n++; L.push(`  ${ok?'✓':'✗'} ${ok?si:no}`); };
+  L.push('Auditoría técnica · index.html'); it(/<label/.test(h),'cada campo tiene su <label>','3 campos sin <label>: solo placeholder');
+  it(!/outline:\s*none/.test(c)||/focus-visible/.test(c),'foco visible con el teclado','outline: none quita el foco a quien usa el teclado');
+  it(k>=4.5,`contraste del botón ${k.toFixed(1).replace('.',',')}:1`,`contraste del botón ${k.toFixed(1).replace('.',',')}:1 (mínimo 4,5:1)`);
+  it(/type="email"/.test(h),'el correo usa type="email"','el correo usa type="text": el móvil no muestra el teclado con @');
+  it(!/[^-]width:\s*600px/.test(c),'sin anchos fijos: cabe en un móvil','form con width: 600px: se sale de la pantalla en un móvil');
+  L.push(n?`\n${n} problema${n>1?'s':''}. No he cambiado nada. Para arreglarlos: /impeccable polish index.html`:'\nSin problemas. No he cambiado nada.');
+  return {n,txt:L.join('\n')}; }
 /* informe de auditoría al estilo ponytail: hallazgos numerados, cada uno con qué es, problema, arreglo y qué pasa si no */
 function auditReport(E){ const src=E.fs['tareas.py']||'', fixed=FIX.test(src), L=[]; let n=0;
   const item=(t,loc,q,p,a,s)=>`${++n}. ${t} (${loc})\n   · Qué es: ${q}\n   · Problema: ${p}\n   · Arreglo: ${a}\n   · Si no se arregla: ${s}`;
@@ -375,6 +462,25 @@ function rewindTo(E,idx){ if(idx==null){ idx=E.snaps.length-1; while(idx>0&&!E.s
 /* ── peticiones que entiende el guion (orden = prioridad) ── */
 const R=f=>({tool:'Read',file:f,ro:true});
 const INTENTS=[
+ {id:'agents', re:/subagente|en paralelo/i,
+  steps:(E,t)=>{ const ALL=['tareas.py','test_tareas.py','README.md'], st=[];
+    if(/revis/i.test(t)){ const fs=ALL.filter(f=>new RegExp('(^|[^\\w])'+f.replace('.','\\.'),'i').test(t)); // (^|[^\w]): tareas.py no cuenta dentro de test_tareas.py
+      (fs.length?fs:ALL).forEach(f=>st.push({tool:'Agent',ro:true,name:'revisar '+f,result:'Done (1 tool use) · '+AG_REV[f](E),after:E=>E.f.add('agentRev:'+f)}));
+      return [{say:`Lanzo ${st.length} subagentes a la vez; cada uno lee su archivo en su propio contexto.`},...st,{say:'Aquí solo han llegado sus resúmenes: los archivos no han entrado en esta conversación.'}]; }
+    if(/arregl|corrig|\bbug/i.test(t)) st.push({tool:'Agent',ro:true,name:'arreglar completar()',result:'Trabaja en tareas.py',after:E=>E.f.add('agent:fix')},{tool:'Edit',file:'tareas.py',apply:fixBug},{tool:'Bash',cmd:'python -m pytest',desc:'Comprobar el arreglo'});
+    if(/readme/i.test(t)) st.push({tool:'Agent',ro:true,name:'ejemplo en el README',result:'Trabaja en README.md',after:E=>E.f.add('agent:readme')},{tool:'Edit',file:'README.md',apply:addReadmeEx});
+    if(!st.length){ W(E,'(Simulador) Dime qué tareas independientes reparto. Prueba:\n· usa tres subagentes en paralelo para revisar tareas.py, test_tareas.py y README.md\n· en paralelo, un subagente para cada tarea: arregla el bug de completar y añade un ejemplo de uso al README','m'); return null; }
+    const n=st.filter(s=>s.tool==='Agent').length;
+    return [{say:`Lanzo ${n} subagente${n>1?'s a la vez: tocan archivos distintos, así que no se pisan':''}. Sus ediciones y comandos te piden permiso igual.`},...st,{say:'Los subagentes han terminado.'}]; },
+  plan:()=>['Repartir las tareas independientes: un subagente para cada una.','Lanzarlos a la vez y reunir sus resultados.']},
+ {id:'design', re:/redise|diseña|mejora el diseño|más (atractiv|bonit)/i,
+  steps:E=>{ if(!webLab(E)) return [{say:'(Simulador) Este proyecto es de terminal: no hay página que diseñar. Pruébalo en los ejercicios de frontend-design e impeccable.'}];
+    const fd=E.plugins.has('frontend-design');
+    if(fd){ W(E,'● Skill frontend-design','t'); W(E,'  ⎿ Cargadas las instrucciones del plugin frontend-design (nadie la ha llamado: encaja con la petición)','m'); E.f.add('fdUsed'); addCtx(E,2); }
+    return [R('index.html'),R('css/estilo.css'),...(fd?[{say:'Plan de diseño:\n  · Tema: la hoja de montaje de un kit de robótica\n  · Paleta: placa #0f5132 · cobre #c26b2a · papel #f3f6f1 · tinta #14211b\n  · Letra: Space Grotesk en títulos, Atkinson Hyperlegible en el texto\n  · Una sola idea fuerte, la cuadrícula de papel; todo lo demás, sobrio'}]:[]),
+      {tool:'Edit',file:'css/estilo.css',apply:()=>fd?CSS_FD:CSS_GEN,after:E=>E.f.add(fd?'designFd':'designGen')},
+      {say:fd?'Rediseño con una dirección propia del tema del evento. Para revisar la calidad: /impeccable critique (otro plugin).':'Rediseño hecho: tarjeta centrada, degradado morado, fuente Inter y esquinas redondeadas.\n(Sin indicaciones elijo lo de siempre: es el aspecto típico de una web hecha con IA.)'}]; },
+  plan:E=>E.plugins.has('frontend-design')?['Elegir una dirección visual propia del tema (skill frontend-design).','Reescribir css/estilo.css.']:['Reescribir css/estilo.css con un estilo moderno.']},
  {id:'mkskill', re:/(crea|haz|genera|escribe)\b.*\bskill\b/i,
   steps:(E,t)=>{ const n=(t.match(/(?:llamada|nombre|named)\s+["«]?([\w-]+)/i)||[])[1]||'informe-tests'; const path=`.claude/skills/${n}/SKILL.md`;
     const body=`---\nname: ${n}\ndescription: Genera un informe de los tests en informe-tests.md. Úsala cuando el usuario pida un informe, resumen o estado de los tests.\n---\n# Informe de tests\n\n1. Ejecuta \`python -m pytest\`.\n2. Escribe informe-tests.md con:\n   - Fecha, total de tests, cuántos pasan y cuántos fallan\n   - Una línea por test fallido con la causa probable\n3. No modifiques el código del proyecto.\n`;
@@ -549,7 +655,13 @@ const SPECS={
  'e-mcp3':{note:'Proyecto <code>visor</code>: un visor de animación web con three.js que muestra un cubo de prueba. Blender está abierto con el addon <i>MCP for Blender</i> activado. No hay <code>.mcp.json</code>.',setup:E=>{ openPanel(E); E.fs={}; E.git.branches.main[0].tree={}; for(const f in VISOR) base(E,f,VISOR[f]); },
   checks:[['Sin MCP, Claude no puede controlar Blender',E=>has(E,'blenderMissing'),'Pide: haz en Blender un robot low-poly con un ciclo de caminar y expórtalo a assets/robot.glb'],['.mcp.json declara el servidor blender',E=>mcpServers(E).list.some(n=>/blender/i.test(n)),'Pide: añade el MCP de blender'],['Has comprobado el servidor con /mcp',E=>has(E,'mcpView')],['Claude ha creado y exportado assets/robot.glb desde Blender',E=>E.fs['assets/robot.glb']!=null,'Repite la petición del paso 1 y aprueba cada herramienta'],['js/visor.js carga el robot y su animación',E=>{ const v=E.fs['js/visor.js']||''; return /GLTFLoader/.test(v)&&/robot\.glb/.test(v)&&/AnimationMixer/.test(v); },'Pide: carga assets/robot.glb en el visor con su animación']]},
  'e-ponytail':{note:'Panel abierto. Ningún plugin instalado. <code>completar()</code> tiene un bug. Los plugins se instalan en el <b>terminal</b>, no en el chat.',setup:openPanel,
-  checks:[['Has añadido el marketplace de ponytail',E=>has(E,'mkt'),'En el terminal: claude plugin marketplace add DietrichGebert/ponytail'],['Has instalado el plugin',E=>has(E,'pluginInstalled'),'En el terminal: claude plugin install ponytail@ponytail'],['Has activado el nivel full',E=>has(E,'ponytail:full'),'/ponytail full'],['Has lanzado la auditoría',E=>has(E,'audited'),'/ponytail-audit'],['Has arreglado el hallazgo 1 y Claude ha comprobado los tests',E=>FIX.test(E.fs['tareas.py'])&&has(E,'claudeTested'),'Pide: arregla 1']]}
+  checks:[['Has añadido el marketplace de ponytail',E=>has(E,'mkt'),'En el terminal: claude plugin marketplace add DietrichGebert/ponytail'],['Has instalado el plugin',E=>has(E,'plugin:ponytail'),'En el terminal: claude plugin install ponytail@ponytail'],['Has activado el nivel full',E=>has(E,'ponytail:full'),'/ponytail full'],['Has lanzado la auditoría',E=>has(E,'audited'),'/ponytail-audit'],['Has arreglado el hallazgo 1 y Claude ha comprobado los tests',E=>FIX.test(E.fs['tareas.py'])&&has(E,'claudeTested'),'Pide: arregla 1']]},
+ 'e-frontend':{note:'Proyecto <code>inscripcion-evento</code>: una página de inscripción sin diseñar (Arial y un botón azul). Ningún plugin instalado.',setup:E=>{ openPanel(E); E.fs={}; E.git.branches.main[0].tree={}; for(const f in WEB) base(E,f,WEB[f]); },
+  checks:[['Sin plugin, Claude ha hecho un diseño genérico',E=>has(E,'designGen'),'Pide: rediseña la página de inscripción'],['Has deshecho ese diseño con Rewind',E=>has(E,'rewind')&&!/Inter/.test(E.fs['css/estilo.css']),'⟲ sobre tu mensaje, o /rewind'],['Has instalado frontend-design desde la terminal',E=>has(E,'plugin:frontend-design'),'En el terminal: claude plugin install frontend-design@claude-plugins-official'],['La skill frontend-design se ha activado sola',E=>has(E,'fdUsed'),'Repite: rediseña la página de inscripción'],['css/estilo.css tiene una paleta propia del tema',E=>/--placa/.test(E.fs['css/estilo.css']||'')]]},
+ 'e-impeccable':{note:'La página de inscripción ya está rediseñada con frontend-design. Ningún plugin instalado.',setup:E=>{ openPanel(E); E.fs={}; E.git.branches.main[0].tree={}; for(const f in WEB) base(E,f,WEB[f]); base(E,'css/estilo.css',CSS_FD); },
+  checks:[['Has añadido el marketplace e instalado impeccable',E=>has(E,'plugin:impeccable'),'En el terminal: claude plugin marketplace add pbakaus/impeccable y claude plugin install impeccable@impeccable'],['Has visto sus comandos con /impeccable',E=>has(E,'imp:menu'),'/impeccable'],['Has pedido una crítica de diseño',E=>has(E,'imp:critique'),'/impeccable critique index.html'],['Has pasado la auditoría técnica',E=>has(E,'imp:audit'),'/impeccable audit index.html'],['Tras /impeccable polish, la auditoría sale limpia',E=>has(E,'imp:auditOk'),'/impeccable polish index.html, acepta y repite el audit']]},
+ 'e-agentes':{note:'Panel abierto en modo Manual. <code>completar()</code> tiene un bug y el README no tiene ejemplo de uso.',setup:openPanel,
+  checks:[['Has mirado el contexto antes de empezar',E=>has(E,'ctxBefore'),'/context'],['Tres subagentes han revisado un archivo cada uno',E=>['tareas.py','test_tareas.py','README.md'].every(f=>has(E,'agentRev:'+f)),'Pide: usa tres subagentes en paralelo para revisar tareas.py, test_tareas.py y README.md'],['Has vuelto a mirar el contexto: solo han llegado los resúmenes',E=>has(E,'ctxAfter'),'/context otra vez'],['Dos subagentes han trabajado a la vez: uno en tareas.py y otro en README.md',E=>has(E,'agent:fix')&&has(E,'agent:readme'),'Pide: en paralelo, un subagente para cada tarea: arregla el bug de completar y añade un ejemplo de uso al README'],['Los tests pasan y el README tiene un ejemplo',E=>pytest(E).ok&&/## Ejemplo/.test(E.fs['README.md']||''),'Acepta los cambios de los dos subagentes']]}
 };
 
 /* resumen que aparece al terminar cada laboratorio: qué has trabajado, para qué sirve y cuándo actúa */
@@ -577,7 +689,10 @@ const SUM={
  'e-mcp':['El servidor MCP de Playwright en .mcp.json.','Darle a Claude herramientas nuevas: un navegador real para abrir y probar webs.','Cuando la tarea necesita esas herramientas; cada uso pide permiso salvo que lo permitas.'],
  'e-mcp2':['El servidor MCP context7 de documentación.','Que Claude consulte la documentación actual en vez de responder de memoria.','Cuando pides algo de una librería; Claude llama a resolve-library-id y get-library-docs.'],
  'e-mcp3':['El servidor MCP de Blender y la integración de un modelo glTF en un visor web.','Que Claude maneje una aplicación externa y lleve el resultado a tu proyecto: modelo, animación y el código que lo carga.','Cuando la tarea necesita Blender: debe estar abierto con su addon, y cada herramienta pide permiso.'],
- 'e-ponytail':['El plugin ponytail: instalar, nivel full y /ponytail-audit.','Un plugin trae comandos y skills hechos; ponytail busca la solución más pequeña y audita por prioridades.','/ponytail-audit cuando tú lo lanzas; el nivel full queda activo en toda la sesión.']};
+ 'e-ponytail':['El plugin ponytail: instalar, nivel full y /ponytail-audit.','Un plugin trae comandos y skills hechos; ponytail busca la solución más pequeña y audita por prioridades.','/ponytail-audit cuando tú lo lanzas; el nivel full queda activo en toda la sesión.'],
+ 'e-frontend':['El plugin oficial frontend-design: una skill sin comandos.','Que Claude diseñe con una dirección propia del tema en vez del aspecto genérico de una web hecha con IA.','Sola, cuando pides crear o rediseñar una interfaz: Claude la elige por su descripción.'],
+ 'e-impeccable':['El plugin impeccable: una skill con comandos para evaluar (critique, audit) y corregir (polish…).','Revisar una interfaz como lo haría un diseñador y un auditor, y arreglar lo que encuentran.','Cuando escribes /impeccable comando; su hook, si lo activas, tras cada edición de la interfaz.'],
+ 'e-agentes':['Subagentes lanzados a la vez, cada uno con una tarea independiente.','Repartir el trabajo: va más rápido y tu conversación solo recibe los resúmenes, no los archivos.','Cuando lo pides («usa N subagentes…») o cuando Claude decide delegar; los tuyos se crean con /agents.']};
 
 
 /* ── entorno por ejercicio y acciones que usa la interfaz ── */
@@ -589,7 +704,7 @@ function ccSend(E,text,sel){ let t=text; if(sel&&!new RegExp('@'+sel.file.replac
 function ccAnswer(E,k,label){ E.chat.push({a:`<span class="ac">→ ${esc(label)}</span>`}); prompt(E,k); const h=take(E); if(h) E.chat.push({a:h}); }
 const stash=E=>{ if(E.chat.length) E.sessions.unshift({title:(E.chat.find(c=>c.u)||{u:'Conversación'}).u.slice(0,48),chat:E.chat,ctx:E.ctx}); }; // guarda la conversación abierta en el historial
 function newConv(E){ stash(E);
-  E.chat=[]; E.ctx=8+(E.fs['CLAUDE.md']?2:0); E.task=null; E.pend=null; E.newConv=false; E.f.add('newConv'); E.f.add('clear'); E.f.delete('autoAllowed'); welcome(E); }
+  E.chat=[]; E.ctx=8+(E.fs['CLAUDE.md']?2:0); E.agents=0; E.task=null; E.pend=null; E.newConv=false; E.f.add('newConv'); E.f.add('clear'); E.f.delete('autoAllowed'); welcome(E); }
 function resume(E,i){ const x=E.sessions.splice(i,1)[0]; if(!x) return; stash(E); E.chat=x.chat; E.ctx=x.ctx; E.task=null; E.pend=null; E.f.add('resume'); }
 function welcome(E){ E.chat.push({a:`<span class="ac">✻ Claude Code</span> <span class="m">· ${E.model} · ~/tareas${E.fs['CLAUDE.md']?' · CLAUDE.md cargado':''}</span>`}); }
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -600,7 +715,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EX=$$('section.ex'); if(!EX.length) return;
 const LV={1:['básico','ok'],2:['medio','warn'],3:['avanzado','bad']};
 const PERM={edit:['Accept','Accept and edit automatically','Reject'],bash:['Allow','Always allow','Reject'],mcp:['Allow','Always allow','Reject'],plan:['Approve and edit automatically','Approve and review edits','Keep planning']};
-const envs={}; let cur=-1, E=null, hpos=0, file=null, dirty=false, menu=null;
+const envs={}; let cur=-1, E=null, hpos=0, file=null, dirty=false, menu=null, opener=null;
 document.body.insertAdjacentHTML('beforeend',`
 <div id="lab" class="lab" hidden role="dialog" aria-modal="true" aria-labelledby="labTitle">
  <div class="lab-top">
@@ -659,7 +774,7 @@ function drawCc(){ const C=$('#vsCc');
    <div class="cc-log" id="ccLog" aria-live="polite">${E.chat.map((c,i)=>c.u!=null?`<div class="cc-u${c.old?' old':''}">${esc(c.u)}<button type="button" class="rw" data-rw="${i}" title="Rewind code to here" aria-label="Rewind code to here">⟲</button></div>`:`<div class="cc-a">${c.a}</div>`).join('')}
    ${E.pend?`<div class="cc-perm" role="group" aria-label="Permiso"><b>${esc(E.pend.title)}</b><div>${PERM[E.pend.kind].map((l,k)=>`<button type="button" data-k="${k+1}"${k===0?' class="pri"':''}>${esc(k===1&&E.pend.kind==='bash'?`Always allow «${E.pend.pre}»`:l)}</button>`).join('')}</div></div>`:''}</div>
    <div class="cc-box"><div class="cc-menu" id="ccMenu" hidden></div><div class="cc-sel" id="ccSel"></div>
-    <textarea id="ccIn" rows="2" placeholder="${E.pend?'Responde con los botones de arriba':'Pregunta a Claude · @ archivos · / comandos'}" aria-label="Mensaje para Claude"></textarea>
+    <textarea id="ccIn" rows="3" placeholder="${E.pend?'Responde con los botones de arriba':'Pregunta a Claude · @ archivos · / comandos'}" aria-label="Mensaje para Claude"></textarea>
     <div class="cc-foot"><button type="button" id="ccMode" class="m${E.pm}" title="Modo (Shift+Tab)">${['✋','✎','⏸','⚡'][E.pm]} ${MODES[E.pm]} ▾</button><button type="button" id="ccModel" title="Modelo">${E.model} · ${E.effort}${E.thinking?' · thinking':''} ▾</button><span title="Contexto usado">◔ ${E.ctx}%${E.ctx>=85?' ⚠':''}</span><span class="sp"></span><button type="button" id="ccSend" aria-label="Enviar">↑</button></div></div>`;
   const ci=$('#ccIn'); ci.value=keep; const log=$('#ccLog'); log.scrollTop=log.scrollHeight; drawSel(); wireCc(); }
 function wireCc(){ const ci=$('#ccIn');
@@ -680,7 +795,7 @@ function after(){ if(E.newConv) newConv(E); if(E.openFile){ const f=E.openFile; 
 function altK(){ if(!file) return; const a=Ed.selectionStart, b=Ed.selectionEnd; const l1=Ed.value.slice(0,a).split('\n').length, l2=Math.max(l1,Ed.value.slice(0,b).split('\n').length-(b>a&&Ed.value[b-1]==='\n'?1:0));
   if(!E.open){ E.open=true; E.f.add('claude'); welcome(E); draw(); } E.f.add('altk'); const ci=$('#ccIn'); ci.value=(ci.value?ci.value+' ':'')+`@${file}${b>a?`#${l1}-${l2}`:''} `; E.sel=null; drawSel(); ci.focus(); }
 function showMenu(kind){ const m=$('#ccMenu'); if(!m) return; menu=kind; let h='';
-  if(kind==='slash'){ E.f.add('help'); const q=$('#ccIn').value.slice(1).toLowerCase(); const items=[...SLASH,...cmdList(E).map(c=>['/'+c,'comando del proyecto']),...pluginCmds(E).map(c=>['/'+c,'plugin ponytail'])].filter(([c])=>c.slice(1).startsWith(q));
+  if(kind==='slash'){ E.f.add('help'); const q=$('#ccIn').value.slice(1).toLowerCase(); const items=[...SLASH,...cmdList(E).map(c=>['/'+c,'comando del proyecto']),...pluginCmds(E).map(c=>['/'+c,'plugin '+(c==='impeccable'?'impeccable':'ponytail')])].filter(([c])=>c.slice(1).startsWith(q));
     h='<h5>Comandos</h5>'+items.map(([c,d])=>`<button type="button" data-cmd="${c}">${c}<small>${esc(d)}</small></button>`).join('')+(items.length?'':'<small style="color:#8a93b8;padding:4px">Sin coincidencias</small>'); }
   if(kind==='mode') h='<h5>Modo de permisos</h5>'+MODES.map((x,i)=>`<button type="button" data-mode="${i}">${['✋','✎','⏸','⚡'][i]} ${x}<small>${['pregunta antes de editar','edita sin preguntar','planifica sin tocar nada','un clasificador decide'][i]}</small></button>`).join('');
   if(kind==='model') h='<h5>Modelo</h5>'+['Haiku','Sonnet','Opus'].map(x=>`<button type="button" data-model="${x}">${x}${x===E.model?' ✓':''}<small>${{Haiku:'rápido',Sonnet:'equilibrado',Opus:'el más capaz'}[x]}</small></button>`).join('')+`<button type="button" data-think="1">Thinking<small>${E.thinking?'activado':'desactivado'}</small></button>`;
@@ -717,7 +832,7 @@ $('#lab').addEventListener('keydown',e=>{ if(e.key==='Escape'&&e.ctrlKey||e.key=
 
 const behind=on=>[...document.body.children].forEach(el=>{ if(el.id!=='lab') el.inert=on; });
 function draw(){ drawFiles(); syncEd(); drawTab(); drawCc(); drawTerm(); $('#vsBranch').textContent='⎇ '+E.git.branch; }
-function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SPECS[id]||{};
+function open(i){ if($('#lab').hidden) opener=document.activeElement; cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SPECS[id]||{};
   E=envs[id]||(envs[id]=fresh(id)); hpos=E.hist.length; file=E.file||null; dirty=false; Ed.value=file?E.fs[file]:'';
   const lv=LV[s.dataset.level]||LV[1];
   $('#labTitle').innerHTML=`<b>Ejercicio ${s.dataset.n}</b> · ${esc((s.dataset.title||'').replace(/^Ej \d+ · /,''))} <span class="pill ${lv[1]}">${lv[0]}</span>`;
@@ -727,8 +842,10 @@ function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SP
   $('#labEx').replaceChildren(st,res); $('#labEx').scrollTop=0;
   $('#labNote').innerHTML=spec.note?'<b>Punto de partida.</b> '+spec.note:'';
   document.body.classList.add('lab-on'); $('#lab').hidden=false; behind(true); history.replaceState(null,'','#lab-'+id);
-  draw(); ($('#ccIn')||$('#vsStatus')).focus(); }
-function close(){ if(cur<0) return; if(dirty) save(); E.file=file; $('#lab').hidden=true; behind(false); document.body.classList.remove('lab-on'); const s=EX[cur]; history.replaceState(null,'','#'+s.id); s.scrollIntoView({block:'start'}); }
+  draw(); $('.lab-body').scrollTop=0; ($('#ccIn')||$('#vsStatus')).focus({preventScroll:true}); } // en móvil se empieza por el enunciado
+function close(){ if(cur<0) return; if(dirty) save(); E.file=file; $('#lab').hidden=true; behind(false); document.body.classList.remove('lab-on'); const s=EX[cur]; history.replaceState(null,'','#'+s.id);
+  // el foco vuelve a quien abrió el laboratorio (p. ej. 🧪 de la barra); si fue el botón de un ejercicio, al del ejercicio actual
+  const back=!opener||opener===document.body||opener.classList.contains('lab-open')?s.querySelector('.lab-open'):opener; if(back) back.focus({preventScroll:true}); s.scrollIntoView({block:'start'}); }
 $('#labPrev').addEventListener('click',()=>{ if(dirty) save(); E.file=file; open(cur-1); }); $('#labNext').addEventListener('click',()=>{ if(dirty) save(); E.file=file; open(cur+1); }); $('#labClose').addEventListener('click',close);
 // confirm() está bloqueado en la web publicada: se confirma pulsando dos veces
 const rb=$('#labReset'), rbHtml=rb.innerHTML; let rbArm=0;
@@ -779,7 +896,13 @@ function selfTest(){ const E=makeEnv('e-permiso'); termRun(E,'python -m pytest')
   X=makeEnv('e-rewind2'); go(X,'añade una función eliminar con su test'); go(X,'añade prioridad a las tareas'); go(X,'/rewind'); done(X,'e-rewind2');
   X=makeEnv('e-clear'); go(X,'/context'); go(X,'/clear'); go(X,'añade una función eliminar con su test'); go(X,'/resume'); go(X,'/resume 1'); done(X,'e-clear');
   X=makeEnv('e-ponytail'); go(X,'/plugin install ponytail'); console.assert(!X.plugins.size&&X.f.has('pluginInChat'),'lab: en el chat no se instalan plugins');
-  termRun(X,'claude plugin marketplace add DietrichGebert/ponytail'); termRun(X,'claude plugin install ponytail@ponytail'); ['/ponytail full','/ponytail-audit','arregla 1'].forEach(t=>go(X,t)); done(X,'e-ponytail'); }
+  termRun(X,'claude plugin marketplace add DietrichGebert/ponytail'); termRun(X,'claude plugin install ponytail@ponytail'); ['/ponytail full','/ponytail-audit','arregla 1'].forEach(t=>go(X,t)); done(X,'e-ponytail');
+  X=makeEnv('e-frontend'); go(X,'rediseña la página de inscripción'); rewindTo(X,null); termRun(X,'claude plugin install frontend-design@claude-plugins-official'); go(X,'rediseña la página de inscripción'); done(X,'e-frontend');
+  X=makeEnv('e-impeccable'); termRun(X,'claude plugin install impeccable@impeccable'); console.assert(!X.plugins.size,'lab: impeccable necesita antes su marketplace');
+  termRun(X,'claude plugin marketplace add pbakaus/impeccable'); termRun(X,'claude plugin install impeccable@impeccable');
+  ['/impeccable','/impeccable critique index.html','/impeccable audit index.html'].forEach(t=>go(X,t)); console.assert(!X.f.has('imp:auditOk')&&/contraste del botón 3,9:1/.test(X.chat.at(-1).a),'lab: el audit encuentra el contraste del botón');
+  ['/impeccable polish index.html','/impeccable audit index.html'].forEach(t=>go(X,t)); done(X,'e-impeccable');
+  X=makeEnv('e-agentes'); ['/context','usa tres subagentes en paralelo para revisar tareas.py, test_tareas.py y README.md','/context','en paralelo, un subagente para cada tarea: arregla el bug de completar y añade un ejemplo de uso al README'].forEach(t=>go(X,t)); done(X,'e-agentes'); }
 try{ selfTest(); }catch(e){ console.error('lab selfTest',e); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initUI); else initUI();
 })();

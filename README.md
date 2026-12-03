@@ -5,7 +5,7 @@ Apuntes en formato presentación para empezar a programar con Claude Code en VS 
 Dos partes, a elegir en la portada:
 
 - **Conceptos**: diapositivas por unidades (0 a 8).
-- **Laboratorios**: 24 ejercicios en 9 grupos (L1 a L9) con un VS Code simulado, sin cuenta ni coste. Cada uno tiene **Comprobar**, **Solución** y, al terminar, un resumen de qué se ha trabajado, para qué sirve y cuándo actúa.
+- **Laboratorios**: 27 ejercicios en 10 grupos (L1 a L10) con un VS Code simulado, sin cuenta ni coste. Cada uno tiene **Comprobar**, **Solución** y, al terminar, un resumen de qué se ha trabajado, para qué sirve y cuándo actúa.
 
 **Versión online:** https://jc-csl.github.io/claude_code_apuntes/
 

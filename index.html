@@ -7,9 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{ const t=localStorage.getItem("tema"); if(t==="light"||t==="dark") document.documentElement.dataset.theme=t; }catch(e){}</script>
 <style>
 /* Apuntes de Claude Code en VS Code: navy + cobre (acento) + verde = correcto, rojo = destructivo.
-   Parte 1: conceptos en diapositivas y taller guiado (unidad 2). Parte 2: laboratorios por temas (L1-L9), cada ejercicio con situación → tareas → solución desplegable + laboratorio (lab.js). */
+   Parte 1: conceptos en diapositivas y taller guiado (unidad 2). Parte 2: laboratorios por temas (L1-L10), cada ejercicio con situación → tareas → solución desplegable + laboratorio (lab.js). */
 :root{
   --bg:#f3f5fa; --surface:#ffffff; --surface-2:#eef1f8; --ink:#171c2c; --muted:#596079; --line:#dbe0ec;
   --accent:#a5571f; --accent-soft:#f6e6d9; --indigo:#3c4fc4; --indigo-soft:#e5e8fb;
@@ -19,12 +20,6 @@
   --f-display:"Archivo","Segoe UI",system-ui,sans-serif; --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
   --r:12px; color-scheme:light;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0d111d; --surface:#151a2b; --surface-2:#1c2236; --ink:#e7eaf4; --muted:#a2a9c2; --line:#2b3250;
-  --accent:#e58d52; --accent-soft:#3a2617; --indigo:#93a0ff; --indigo-soft:#232a4f;
-  --ok:#3dcc9c; --ok-soft:#123327; --bad:#ff7070; --bad-soft:#3a1a1d; --warn:#f0b443; --warn-soft:#382a10;
-  --ok-ink:#3dcc9c; --warn-ink:#f0b443; --bad-ink:#ff7070; --on-accent:#151a2b;
-  --code-bg:#0a0d17; --code-ink:#e3e7f5; color-scheme:dark; }}
 :root[data-theme="dark"]{
   --bg:#0d111d; --surface:#151a2b; --surface-2:#1c2236; --ink:#e7eaf4; --muted:#a2a9c2; --line:#2b3250;
   --accent:#e58d52; --accent-soft:#3a2617; --indigo:#93a0ff; --indigo-soft:#232a4f;
@@ -243,7 +238,7 @@ ul.dots li::before{content:"";position:absolute;left:0;top:.6em;width:.45em;heig
 .gl .card b{font-family:var(--f-display)}
 .gl .try{margin:.5em 0 0;font-size:.9em;background:var(--surface-2);border-radius:8px;padding:.35em .6em}
 .gl .try b{color:var(--ok)}
-.gl .card small{display:block;color:var(--accent);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+.gl .card small{display:block;color:var(--accent);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
 footer.footer{max-width:1180px;margin:10px auto 0;color:var(--muted);font-size:.9rem;padding:10px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line)}
 
 /* taller: pasos, checklist y maqueta del resultado */
@@ -270,7 +265,7 @@ ul.check li::before{content:"☐ ";color:var(--ok);font-weight:700}
 .demo-card b{font:800 1.1em var(--f-display)}
 .demo-card small{color:#596079}
 .demo-qr{width:54px;height:54px;background:repeating-conic-gradient(#171c2c 0 25%,#fff 0 50%) 0 0/12px 12px;border:3px solid #171c2c;border-radius:4px}
-.demo-card em{font:700 .75em var(--f-display);letter-spacing:.12em;color:#8a4415;font-style:normal}
+.demo-card em{font:700 .85em var(--f-display);letter-spacing:.12em;color:#8a4415;font-style:normal}
 @media (max-width:520px){ .demo{grid-template-columns:1fr} }
 
 @media print{ .topbar,.sidebar,.pres-ui,.btn{display:none!important} .layout{display:block} .slide{break-inside:avoid;border:none} body{background:#fff} details{display:block} details>*{display:block} }
@@ -290,7 +285,7 @@ body.present .slide.active h2{font-size:2em}
 body.present pre{font-size:.8em}
 body.present th,body.present td{padding:.32em .7em}
 body.present .hero.active h1{max-width:none}
-body.present .hero .ia-decl{font-size:.6em}
+body.present .hero .ia-decl{font-size:.75em}
 body.present .hero.active canvas{display:none}
 body.present .hero .web-online{font-size:.75em!important}
 body.present .unit-cover h2{font-size:2.6em}
@@ -321,27 +316,18 @@ body.lab-on{overflow:hidden}
 .lab-top{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
 .lab-title{font:600 1rem var(--f-display);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lab-top .sp{flex:1}
-.lab-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
+.lab-body{flex:1;display:grid;grid-template-columns:minmax(260px,.62fr) minmax(0,2fr);min-height:0}
 .lab-ex{overflow:auto;padding:20px 24px 40px;border-right:1px solid var(--line)}
 .lab-ex .cols,.lab-ex .cols.wide-l,.lab-ex .cols.wide-r{grid-template-columns:1fr}
 .lab-ex h2{font-size:1.45rem}
-.lab-tw{display:flex;flex-direction:column;min-height:0;padding:12px;gap:8px;position:relative}
 .lab-note{font-size:.92rem;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:8px;padding:8px 12px}
 .lab-note:empty{display:none}
-.lab-term{flex:1;min-height:0;overflow:auto;background:var(--code-bg);color:var(--code-ink);border-radius:12px 12px 0 0;padding:12px 14px;font:400 .84rem/1.5 var(--f-mono);cursor:text}
+.lab-term{flex:1;min-height:0;overflow:auto;background:var(--code-bg);color:var(--code-ink);padding:8px 10px;font:400 var(--lab-text)/1.5 var(--f-mono);cursor:text}
 #labOut{white-space:pre-wrap;word-break:break-word}
 .lab-in{display:flex;align-items:baseline}
 .lab-in input{flex:1;background:transparent;border:0;color:inherit;font:inherit;outline:none;padding:0;min-width:4em}
-.lab-foot{margin-top:-8px;background:var(--code-bg);border-top:1px solid #2b3250;border-radius:0 0 12px 12px;padding:5px 14px;font:400 .76rem var(--f-mono);color:#8a93b8;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.lab-foot .pm{color:#bb9af7} .lab-foot .ae{color:#bb9af7} .lab-foot .pl{color:#7dcfff}
-.lab-term .ps{color:#9ece6a} .lab-term .ps b{color:#7aa2f7;font-weight:400} .lab-term .cc{color:#e58d52;font-weight:700}
-.lab-term .e,.lab-term .del{color:#ff7a90} .lab-term .m{color:#8a93b8} .lab-term .y{color:#e0af68} .lab-term .t{color:#7dcfff}
-.lab-term .add,.lab-term .ok{color:#9ece6a} .lab-term .b{font-weight:600;color:#fff} .lab-term .q{color:#bb9af7} .lab-term .ac{color:#e58d52}
-.lab-ed{position:absolute;inset:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:10px;z-index:2}
-.lab-ed[hidden]{display:none}
-.lab-ed textarea{flex:1;font:400 .9rem/1.5 var(--f-mono);background:var(--code-bg);color:var(--code-ink);border-radius:8px;border:0;padding:10px;resize:none}
-.lab-ed-h{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
-.lab-ed-b{display:flex;gap:8px}
+.lab-term .ps{color:#9ece6a} .lab-term .ps b{color:#7aa2f7;font-weight:400}
+.lab-term .e{color:#ff7a90} .lab-term .m{color:#8a93b8} .lab-term .y{color:#e0af68}
 .lab-res{margin-top:18px;border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
 .lab-res:empty{display:none}
 .lab-res.all{border-color:var(--ok)}
@@ -353,6 +339,9 @@ body.lab-on{overflow:hidden}
 .lab-chk li>span{font-weight:800} .lab-chk li.ok>span{color:var(--ok)} .lab-chk li.bad>span{color:var(--bad)}
 .lab-chk small{display:block;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--accent);color:var(--on-accent);font-weight:700;padding:.5em 1em;border-radius:999px;text-decoration:none}
+.skip:focus{top:10px}
+main:focus{outline:none}
 
 /* esquema del panel (diapositiva 2.2) */
 .vsmock{border:2px solid var(--line);border-radius:14px;overflow:hidden;font:400 .86em var(--f-body);background:var(--surface)}
@@ -362,66 +351,71 @@ body.lab-on{overflow:hidden}
 .vsmock .vm-a{font-family:var(--f-mono);font-size:.9em}
 .vsmock .vm-box{border-top:1px solid var(--line);padding:8px 12px;display:grid;gap:6px}
 .vsmock .vm-sel{font-size:.9em;color:var(--muted)}
-.vsmock .vm-in{border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--muted)} .vsmock .vm-in i{font-size:.8em}
+.vsmock .vm-in{border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--muted)} .vsmock .vm-in i{font-size:.9em}
 .vsmock .vm-f{display:flex;gap:12px;font:600 .9em var(--f-mono);color:var(--muted)} .vsmock .vm-f span:last-child{margin-left:auto}
-.vm-n{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--accent);color:var(--on-accent);font:700 .75em var(--f-display);margin-right:3px;vertical-align:middle}
+.vm-n{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--accent);color:var(--on-accent);font:700 .85em var(--f-display);margin-right:3px;vertical-align:middle}
 
 /* ── laboratorio: VS Code simulado ── */
-.lab-body{grid-template-columns:minmax(260px,.62fr) minmax(0,2fr)}
-.vsc{display:flex;flex-direction:column;min-height:0;padding:10px;gap:8px}
-.vs-win{flex:1;min-height:0;display:grid;grid-template-columns:150px minmax(0,1fr) minmax(300px,1fr);border:1px solid #2b3250;border-radius:10px;overflow:hidden;background:#151a2b;color:#d5d9ee;font-size:.86rem}
-.vs-h{display:flex;align-items:center;gap:6px;padding:6px 10px;font:700 .68rem var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:#a2a9c2;background:#10141f;border-bottom:1px solid #2b3250}
+.vsc{--lab-text:1rem;display:flex;flex-direction:column;min-height:0;padding:10px;gap:8px} /* editor, terminal y chat: legibles en un proyector */
+.vs-win{flex:1;min-height:0;display:grid;grid-template-columns:170px minmax(0,1fr) minmax(320px,1fr);border:1px solid #2b3250;border-radius:10px;overflow:hidden;background:#151a2b;color:#d5d9ee;font-size:.86rem}
+.vs-h{display:flex;align-items:center;gap:6px;padding:6px 10px;font:700 .75rem var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:#a2a9c2;background:#10141f;border-bottom:1px solid #2b3250}
 .vs-h .sp{flex:1}
-.vs-h button,.cc-foot button,.cc-perm button,.cc-menu button{min-height:24px;font:600 .78rem var(--f-body);background:#232a40;color:#e3e7f5;border:1px solid #3a4260;border-radius:6px;padding:.2em .55em;cursor:pointer}
+.vs-h button,.cc-foot button,.cc-perm button,.cc-menu button{min-height:28px;font:600 .85rem var(--f-body);background:#232a40;color:#e3e7f5;border:1px solid #3a4260;border-radius:6px;padding:.2em .55em;cursor:pointer}
 .vs-h button:hover,.cc-foot button:hover,.cc-perm button:hover,.cc-menu button:hover{border-color:#e58d52}
 .vs-exp{border-right:1px solid #2b3250;display:flex;flex-direction:column;min-height:0}
 .vs-exp ul{list-style:none;margin:0;padding:4px 0;overflow:auto;flex:1}
-.vs-exp li button{all:unset;display:block;width:100%;box-sizing:border-box;padding:4px 10px;font:400 .8rem/16px var(--f-mono);color:#c7cbe4;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-exp li button{all:unset;display:block;width:100%;box-sizing:border-box;padding:5px 10px;font:400 .88rem/18px var(--f-mono);color:#c7cbe4;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vs-exp li button:hover,.vs-exp li button[aria-current="true"]{background:#232a40;color:#fff}
 .vs-exp li button:focus-visible{outline:2px solid #e58d52}
-.vs-exp input{margin:4px;font:400 .8rem var(--f-mono);background:#0a0d17;color:#fff;border:1px solid #e58d52;border-radius:4px;padding:3px}
+.vs-exp input{margin:4px;font:400 .88rem var(--f-mono);background:#0a0d17;color:#fff;border:1px solid #e58d52;border-radius:4px;padding:3px}
 .vs-main{display:flex;flex-direction:column;min-height:0;border-right:1px solid #2b3250}
-.vs-tab{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#10141f;border-bottom:1px solid #2b3250;font:400 .8rem var(--f-mono);color:#fff;min-height:30px}
+.vs-tab{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#10141f;border-bottom:1px solid #2b3250;font:400 .88rem var(--f-mono);color:#fff;min-height:32px}
 .vs-tab .dirty{color:#e58d52}
+.vs-ed:focus-visible,.vsc .lab-term:focus-within{box-shadow:inset 0 0 0 2px #e58d52}
 .vs-tab .sp{flex:1}
-.vs-ed{flex:1;min-height:0;resize:none;border:0;background:#121729;color:#e3e7f5;font:400 .82rem/1.5 var(--f-mono);padding:8px 10px;outline:none;tab-size:4;white-space:pre;overflow:auto}
+.vs-ed{flex:1;min-height:0;resize:none;border:0;background:#121729;color:#e3e7f5;font:400 var(--lab-text)/1.5 var(--f-mono);padding:8px 10px;outline:none;tab-size:4;white-space:pre;overflow:auto}
 .vs-term{height:38%;min-height:110px;display:flex;flex-direction:column;border-top:1px solid #2b3250}
-.vsc .lab-term{border-radius:0;padding:8px 10px;font-size:.78rem}
 .vs-cc{display:flex;flex-direction:column;min-height:0;position:relative}
-.cc-closed{margin:auto;text-align:center;color:#a2a9c2;padding:20px;font-size:.9rem}
+.cc-closed{margin:auto;text-align:center;color:#a2a9c2;padding:20px;font-size:1rem}
 .cc-log{flex:1;min-height:0;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
-.cc-u{align-self:flex-end;max-width:90%;background:#232a4f;border-radius:10px;padding:6px 10px;position:relative;white-space:pre-wrap;word-break:break-word}
+.cc-u{align-self:flex-end;max-width:90%;font-size:var(--lab-text);background:#232a4f;border-radius:10px;padding:6px 10px;position:relative;white-space:pre-wrap;word-break:break-word}
 .cc-u .rw{position:absolute;left:-30px;top:4px;min-width:24px;min-height:24px;opacity:0;background:#232a40;color:#fff;border:1px solid #3a4260;border-radius:6px;cursor:pointer;font-size:.8rem;padding:1px 5px}
 .cc-u:hover .rw,.cc-u .rw:focus-visible{opacity:1}
 @media (hover:none){ .cc-u .rw{opacity:1} }
 .cc-u.old{opacity:.55}
-.cc-a{font:400 .78rem/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word;color:#d5d9ee}
+.cc-a{font:400 calc(var(--lab-text)*.94)/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word;color:#d5d9ee}
 .cc-a .t{color:#7dcfff} .cc-a .m{color:#8a93b8} .cc-a .e,.cc-a .del{color:#ff7a90} .cc-a .add,.cc-a .ok{color:#9ece6a} .cc-a .y{color:#e0af68} .cc-a .ac{color:#e58d52} .cc-a .b{color:#fff;font-weight:600}
 .cc-perm{border:1px solid #e58d52;border-radius:10px;padding:8px 10px;background:#1c2236;display:grid;gap:6px}
 .cc-perm b{font-family:var(--f-display);color:#fff}
 .cc-perm div{display:flex;flex-wrap:wrap;gap:6px}
 .cc-perm button.pri{background:#e58d52;border-color:#e58d52;color:#151a2b}
 .cc-box{border-top:1px solid #2b3250;padding:8px;display:grid;gap:6px;position:relative}
-.cc-sel{font-size:.74rem;color:#a2a9c2;min-height:1em}
-.cc-box textarea{resize:none;background:#0a0d17;color:#fff;border:1px solid #3a4260;border-radius:8px;padding:6px 8px;font:400 .85rem var(--f-body);outline:none}
+.cc-sel{font-size:.82rem;color:#a2a9c2;min-height:1em}
+.cc-box textarea{resize:none;min-height:4.6em;background:#0a0d17;color:#fff;border:1px solid #3a4260;border-radius:8px;padding:10px 12px;font:400 calc(var(--lab-text)*1.12)/1.45 var(--f-body);outline:none} /* caja de escribir amplia: se lee desde el fondo del aula */
 .cc-box textarea:focus{border-color:#e58d52}
-.cc-foot{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:600 .72rem var(--f-mono);color:#a2a9c2}
+.cc-foot{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:600 .82rem var(--f-mono);color:#a2a9c2}
 .cc-foot .sp{flex:1}
 .cc-foot .m0{color:#93a0ff} .cc-foot .m1{color:#e58d52} .cc-foot .m2{color:#3dcc9c} .cc-foot .m3{color:#f0b443}
 .cc-menu{position:absolute;left:8px;right:8px;bottom:100%;background:#1c2236;border:1px solid #3a4260;border-radius:10px;padding:6px;display:grid;gap:4px;max-height:260px;overflow:auto;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .cc-menu[hidden]{display:none}
 .cc-menu button{text-align:left;display:flex;justify-content:space-between;gap:10px}
 .cc-menu button small{color:#8a93b8;font-weight:400}
-.cc-menu h5{margin:.2em .2em 0;font:700 .66rem var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:#8a93b8}
-.vs-status{display:flex;align-items:center;gap:12px;padding:3px 10px;background:#3c4fc4;color:#fff;font:600 .76rem var(--f-mono);border-radius:0 0 8px 8px;margin-top:-8px}
-.vs-status button{all:unset;cursor:pointer;padding:1px 6px;border-radius:4px} .vs-status button:hover,.vs-status button:focus-visible{background:rgba(255,255,255,.2)}
-@media (max-width:1100px){ .vs-win{grid-template-columns:120px minmax(0,1fr) minmax(260px,1fr)} }
-@media (max-width:980px){ .lab-body{grid-template-columns:1fr;grid-template-rows:minmax(0,32vh) minmax(0,1fr)} .vs-win{grid-template-columns:1fr;grid-template-rows:auto 1fr 1fr} .vs-exp ul{display:flex;flex-wrap:wrap;max-height:60px} }
+.cc-menu h5{margin:.2em .2em 0;font:700 .75rem var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:#8a93b8}
+.vs-status{display:flex;align-items:center;gap:12px;padding:3px 10px;background:#3c4fc4;color:#fff;font:600 .82rem var(--f-mono);border-radius:0 0 8px 8px;margin-top:-8px}
+.vs-status button{all:unset;cursor:pointer;padding:3px 8px;border-radius:4px} .vs-status button:hover,.vs-status button:focus-visible{background:rgba(255,255,255,.2)}
+@media (max-width:1100px){ .vs-win{grid-template-columns:130px minmax(0,1fr) minmax(280px,1fr)} }
 
 @media (max-width:980px){
-  .lab-body{grid-template-columns:1fr;grid-template-rows:minmax(0,40vh) minmax(0,1fr)}
-  .lab-ex{border-right:0;border-bottom:1px solid var(--line)}
+  .lab-body{display:block;overflow:auto}
+  .lab-ex{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
+  .vs-win{grid-template-columns:minmax(0,1fr)}
+  .vs-exp{border-right:0;border-bottom:1px solid #2b3250}
+  .vs-exp ul{display:flex;flex-wrap:wrap;max-height:84px}
+  .vs-main{height:70vh;border-right:0;border-bottom:1px solid #2b3250}
+  .vs-cc{height:75vh}
   .lab-top{flex-wrap:wrap}
+  .lab-title{flex:1 1 0}
+  .lab-top .sp{flex-basis:100%;height:0} /* título y flechas arriba; acciones en la segunda fila */
   .layout{grid-template-columns:1fr}
   .sidebar{display:none}
   .toc-btn{display:inline-flex}
@@ -431,14 +425,15 @@ body.lab-on{overflow:hidden}
   .cols3{grid-template-columns:1fr 1fr}
   .unit-cover{grid-template-columns:1fr}
 }
-@media (max-width:520px){ .cols3,.cols4,.loop{grid-template-columns:1fr} .topbar .hide-s{display:none} body{font-size:16px} .hero canvas{display:none} .brand{font-size:.95rem} }
+@media (max-width:520px){ .cols3,.cols4,.loop{grid-template-columns:1fr} .topbar .hide-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} body{font-size:16px} .hero canvas{display:none} .brand{font-size:.95rem} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Saltar al contenido</a>
 <header class="topbar">
   <button class="btn toc-btn" id="tocBtn" type="button" aria-controls="toc" aria-expanded="false" title="Índice">☰ <span class="hide-s">Índice</span></button>
-  <a class="brand" href="#inicio"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="var(--accent)"/><path d="M7 9l4 4-4 4M13 18h6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Claude Code · Apuntes</a>
+  <a class="brand" href="#inicio"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="var(--accent)"/><path d="M7 9l4 4-4 4M13 18h6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="hide-s">Claude Code · Apuntes</span></a>
   <span class="sp"></span>
   <button class="btn" id="solBtn" type="button" aria-pressed="false" title="Abrir o cerrar todas las soluciones">✓ <span class="hide-s">Soluciones</span></button>
   <button class="btn" id="themeBtn" type="button" title="Cambiar tema claro/oscuro">◐ <span class="hide-s">Tema</span></button>
@@ -447,7 +442,7 @@ body.lab-on{overflow:hidden}
 
 <div class="layout">
 <nav class="sidebar" id="toc" aria-label="Índice"></nav>
-<main id="main">
+<main id="main" tabindex="-1">
 
 <!-- ═════════════════════════════ PORTADA ═════════════════════════════ -->
 <section class="hero" id="inicio" data-title="Portada">
@@ -458,11 +453,11 @@ body.lab-on{overflow:hidden}
     <p class="sub">Del chat de IA a un <b>agente</b> que lee, edita y ejecuta en tu proyecto.</p>
     <div class="chips">
       <span>Entorno: VS Code + Git + GitHub</span><span>Taller: una web desde cero</span><span>Modos, modelo y esfuerzo</span>
-      <span>Ahorro de tokens</span><span>Comandos slash</span><span>Skills, hooks, permisos y MCP</span><span>🧪 24 laboratorios</span>
+      <span>Ahorro de tokens</span><span>Comandos slash</span><span>Skills, hooks, permisos y MCP</span><span>🧪 27 laboratorios</span>
     </div>
     <nav class="choose" aria-label="Elige por dónde empezar">
       <a href="#indice"><span class="ico" aria-hidden="true">📘</span><b>Conceptos</b><small>Diapositivas: entorno, taller, modos, contexto, personalizar</small></a>
-      <a href="#labs"><span class="ico" aria-hidden="true">🧪</span><b>Laboratorios</b><small>24 ejercicios con comprobación y solución</small></a>
+      <a href="#labs"><span class="ico" aria-hidden="true">🧪</span><b>Laboratorios</b><small>27 ejercicios con comprobación y solución</small></a>
     </nav>
     <div class="btns">
       <button class="btn" type="button" data-present>▶ Presentar desde aquí</button>
@@ -491,7 +486,7 @@ body.lab-on{overflow:hidden}
     <a href="#u6"><b>6</b><span>Personalizar</span><small>CLAUDE.md, skills, hooks, MCP, plugins recomendados</small></a>
     <a href="#u7"><b>7</b><span>La terminal (CLI)</span><small>Instalar y usar <code>claude</code></small></a>
     <a href="#u8"><b>8</b><span>Referencia</span><small>Flujo de trabajo, glosario</small></a>
-    <a href="#labs" class="lab-link"><b>🧪</b><span>Laboratorios</span><small>Parte 2: 24 ejercicios con comprobación y solución</small></a>
+    <a href="#labs" class="lab-link"><b>🧪</b><span>Laboratorios</span><small>Parte 2: 27 ejercicios con comprobación y solución</small></a>
   </div>
   <p style="margin-top:1em;color:var(--muted)">Modo presentación: <kbd>P</kbd> para entrar, <kbd>←</kbd> <kbd>→</kbd> para avanzar, <kbd>Esc</kbd> para salir, <kbd>F</kbd> pantalla completa. <kbd>S</kbd> abre o cierra la solución de la diapositiva actual.</p>
 </section>
@@ -932,7 +927,7 @@ code .                            # abre VS Code aquí</code></pre></div>
 > Actualiza CLAUDE.md con lo que hemos decidido.</code></pre></div>
     <div class="stack">
       <div class="callout ok"><b>GitHub Pages:</b> <i>Settings → Pages → main / (root)</i>. En un minuto: <code>TU-USUARIO.github.io/<wbr>inscripcion-evento</code></div>
-      <div class="callout"><b>Pulido opcional:</b> plugin <b>impeccable</b> o <b>frontend-design</b> (unidad 6).</div>
+      <div class="callout"><b>Pulido opcional:</b> plugin <b>impeccable</b> o <b>frontend-design</b> (unidad 6). 🧪 <a href="#e-frontend">Practícalo en L8</a></div>
     </div>
   </div>
 </section>
@@ -1235,7 +1230,7 @@ description: Construye un proyecto o una funcionalidad nueva paso a paso, con
       <div class="card tint"><b>Tareas sueltas: <code>claude -p</code></b><p>Responde y se cierra. No alarga tu conversación.</p></div>
       <div class="codewrap"><pre class="sh"><code>claude -p "lista los errores de accesibilidad de js/app.js"
 claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></div>
-      <div class="card tint"><b>Subagentes</b><p>«usa un subagente para buscar dónde se valida el correo». Te devuelve solo el resumen.</p></div>
+      <div class="card tint"><b>Subagentes</b><p>«usa un subagente para buscar dónde se valida el correo». Te devuelve solo el resumen. 🧪 <a href="#lab-l10">L10</a></p></div>
     </div>
     <div class="stack">
       <div class="tw"><table>
@@ -1345,7 +1340,7 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
     │   └── subir/<b>SKILL.md</b>  <i># una carpeta por skill</i>
     ├── <b>agents/</b>             <i># subagentes</i>
     └── <b>hooks/</b>              <i># scripts de hooks</i>
-~/.claude/                  <i># lo mismo, para todos tus proyectos (6.2)</i></div>
+~/.claude/                  <i># igual, en todos tus proyectos (6.2)</i></div>
     <div class="tw"><table>
       <tr><th>Pieza</th><th>Cuándo la usa Claude</th></tr>
       <tr><td><b>CLAUDE.md</b></td><td><b>Siempre</b>. Son indicaciones: puede olvidarlas.</td></tr>
@@ -1422,7 +1417,6 @@ claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md</code></pre></di
       <li>Una <b>skill</b> = carpeta con <code>SKILL.md</code></li>
       <li>La <b>descripción</b> dice qué hace y <b>cuándo</b> usarla</li>
       <li>Créala pidiéndolo: «crea una skill que…»</li>
-      <li>Un <b>comando</b> (<code>.claude/commands/</code>) lo lanzas tú: <code>/revisar archivo</code></li>
       <li><code>/skills</code> las lista · <code>/reload-skills</code> recarga</li>
     </ul>
     <pre class="txt"><code>.claude/skills/subir/SKILL.md
@@ -1436,6 +1430,7 @@ description: Guarda y sube los cambios a GitHub.
 3. Tras mi visto bueno: commit y `git push`.
 4. Nunca uses --force.</code></pre>
   </div>
+  <div class="callout" style="margin-top:16px"><b>¿Comando o skill?</b> Un <b>comando</b> es un prompt guardado (<code>.claude/commands/revisar.md</code>): solo actúa cuando <b>tú</b> escribes <code>/revisar</code>. Una <b>skill</b> es una carpeta con instrucciones y, si hace falta, scripts: Claude la usa <b>sola</b> cuando tu petición encaja con su descripción, y también puedes lanzarla con <code>/nombre</code>. Un prompt que repites, comando; un procedimiento con pasos, skill.</div>
 </section>
 
 <section class="slide" id="s6-3" data-title="Hooks">
@@ -1451,7 +1446,8 @@ description: Guarda y sube los cambios a GitHub.
       <pre class="txt"><code>// .claude/settings.json
 { "hooks": { "PreToolUse": [{ "matcher": "Read|Edit",
   "hooks": [{ "type": "command",
-    "command": "python .claude/hooks/proteger_env.py" }] }] } }</code></pre>
+    "command":
+      "python .claude/hooks/proteger_env.py" }] }] } }</code></pre>
       <div class="callout"><b>Crearlo:</b> pídeselo a Claude («crea un hook que impida leer <code>.env</code>») o con <code>/hooks</code>. Verlos: <code>/hooks</code>.</div>
     </div>
     <div class="stack">
@@ -1492,8 +1488,10 @@ description: Guarda y sube los cambios a GitHub.
       </table></div>
       <pre class="txt"><code>// .mcp.json
 { "mcpServers": {
-    "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"] },
-    "blender":    { "command": "uvx", "args": ["mcp-for-blender"] } } }</code></pre>
+    "playwright": { "command": "npx",
+                    "args": ["@playwright/mcp@latest"] },
+    "blender":    { "command": "uvx",
+                    "args": ["mcp-for-blender"] } } }</code></pre>
       <div class="callout warn"><b>Solo código de confianza:</b> el servidor se ejecuta con tus permisos. Estado: <code>/mcp</code>.</div>
     </div>
   </div>
@@ -1504,9 +1502,9 @@ description: Guarda y sube los cambios a GitHub.
   <h2>MCP: qué puedes conectar</h2>
   <div class="tw"><table>
     <tr><th>Aplicación</th><th>Dónde trabaja</th><th>Servidor</th><th>Qué hace Claude</th><th>Cómo se conecta</th></tr>
-    <tr><td><b>Navegador</b></td><td>💻 Local <small>(abre webs de internet)</small></td><td>Playwright <small>(Microsoft)</small></td><td>Abre tu web, hace clic, rellena y captura; o usa tu Chrome con la sesión iniciada (<a href="#s6-mcp4">6.9</a>)</td><td><code>npx</code> · 🧪 <a href="#e-mcp">L8</a></td></tr>
-    <tr><td><b>Documentación</b></td><td>🌐 Internet <small>(su servicio)</small></td><td>context7</td><td>Consulta la documentación actual de una librería</td><td><code>npx</code> · 🧪 <a href="#e-mcp2">L8</a></td></tr>
-    <tr><td><b>Blender</b></td><td>💻 Local <small>(app abierta)</small></td><td>blender-mcp <small>(comunidad)</small></td><td>Crea y anima modelos 3D y los exporta</td><td>Addon + <code>uvx</code> · 🧪 <a href="#e-mcp3">L8</a></td></tr>
+    <tr><td><b>Navegador</b></td><td>💻 Local <small>(abre webs de internet)</small></td><td>Playwright <small>(Microsoft)</small></td><td>Abre tu web, hace clic, rellena y captura; o usa tu Chrome con la sesión iniciada (<a href="#s6-mcp4">6.9</a>)</td><td><code>npx</code> · 🧪 <a href="#e-mcp">L9</a></td></tr>
+    <tr><td><b>Documentación</b></td><td>🌐 Internet <small>(su servicio)</small></td><td>context7</td><td>Consulta la documentación actual de una librería</td><td><code>npx</code> · 🧪 <a href="#e-mcp2">L9</a></td></tr>
+    <tr><td><b>Blender</b></td><td>💻 Local <small>(app abierta)</small></td><td>blender-mcp <small>(comunidad)</small></td><td>Crea y anima modelos 3D y los exporta</td><td>Addon + <code>uvx</code> · 🧪 <a href="#e-mcp3">L9</a></td></tr>
     <tr><td><b>Unity</b></td><td>💻 Local <small>(editor abierto)</small></td><td>MCP for Unity <small>(CoplayDev)</small></td><td>Crea objetos, escenas y scripts en el editor</td><td>Paquete en Unity</td></tr>
     <tr><td><b>Photoshop</b></td><td>💻 Local <small>(app abierta)</small></td><td>De la comunidad; Adobe ha anunciado uno oficial</td><td>Capas, ajustes y exportar imágenes</td><td>Plugin o scripting</td></tr>
     <tr><td><b>GitHub</b></td><td>🌐 Internet <small>(tu cuenta)</small></td><td>github-mcp-server <small>(oficial)</small></td><td>Lee y crea issues y pull requests</td><td>Con tu cuenta de GitHub</td></tr>
@@ -1546,7 +1544,7 @@ claude mcp add blender uvx mcp-for-blender
       <div class="callout"><b>glTF (<code>.glb</code>)</b> es el formato puente: lo leen three.js, Unity y Godot. Con Unity el flujo es el mismo con su MCP.</div>
       <div class="callout ok"><b>Funciona bien para:</b> prototipos, objetos sencillos, montar escenas y exportar en lote.</div>
       <div class="callout warn"><b>No sustituye</b> a un artista en un personaje profesional. Revisa el Python que apruebas.</div>
-      <div class="callout copper">Necesita Blender abierto y <code>uv</code> instalado. 🧪 <a href="#e-mcp3">Practícalo en L8</a></div>
+      <div class="callout copper">Necesita Blender abierto y <code>uv</code> instalado. 🧪 <a href="#e-mcp3">Practícalo en L9</a></div>
     </div>
   </div>
 </section>
@@ -1645,7 +1643,7 @@ claude plugin install ponytail@ponytail
       <tr><td><b>caveman</b><br><small><code>JuliusBrussee/caveman</code></small></td><td>Respuestas ultracortas</td></tr>
     </table></div>
   </div>
-  <p style="margin-top:.8em;font-size:.92em;color:var(--muted)">Ya incluidos: <code>/code-review</code>, <code>/security-review</code>, <code>/simplify</code>. Para el taller: <b>frontend-design</b> o <b>impeccable</b>.</p>
+  <p style="margin-top:.8em;font-size:.92em;color:var(--muted)">Ya incluidos: <code>/code-review</code>, <code>/security-review</code>, <code>/simplify</code>. Para el taller: <b>frontend-design</b> o <b>impeccable</b> (🧪 <a href="#e-frontend">L8</a>).</p>
 </section>
 
 <!-- ═════════════════════════════ UNIDAD 7 ═════════════════════════════ -->
@@ -1795,6 +1793,7 @@ git diff | claude -p "escribe el mensaje de commit"</code></pre></div>
     <tr><td><code>/context</code></td><td>Qué ocupa la memoria de trabajo</td><td>Cuando lo consultas</td><td><a href="#lab-l3">L3</a></td></tr>
     <tr><td><code>/compact</code></td><td>Resumir la conversación y liberar sitio</td><td>Tú, o solo al llenarse</td><td><a href="#lab-l3">L3</a></td></tr>
     <tr><td><code>/clear</code> · <code>/resume</code></td><td>Conversación nueva · volver a una anterior</td><td>Al cambiar de tarea</td><td><a href="#lab-l3">L3</a></td></tr>
+    <tr><td><b>Subagentes</b> · <code>/agents</code></td><td>Otros Claude, a la vez, cada uno con su contexto</td><td>Cuando lo pides o Claude delega</td><td><a href="#lab-l10">L10</a></td></tr>
   </table></div>
 </section>
 
@@ -1808,8 +1807,8 @@ git diff | claude -p "escribe el mensaje de commit"</code></pre></div>
     <tr><td><b>Comando</b></td><td>Un prompt guardado</td><td><code>.claude/commands/</code></td><td>Cuando escribes <code>/nombre</code></td><td><a href="#lab-l6">L6</a></td></tr>
     <tr><td><b>Skill</b></td><td>Un procedimiento con pasos</td><td><code>.claude/skills/</code></td><td>Si la petición encaja, o <code>/nombre</code></td><td><a href="#lab-l6">L6</a></td></tr>
     <tr><td><b>Hook</b></td><td>Tu script en un evento</td><td><code>settings.json</code> + script</td><td>Siempre, antes o después de una acción</td><td><a href="#lab-l7">L7</a></td></tr>
-    <tr><td><b>MCP</b></td><td>Herramientas externas</td><td><code>.mcp.json</code></td><td>Cuando la tarea las necesita</td><td><a href="#lab-l8">L8</a></td></tr>
-    <tr><td><b>Plugin</b></td><td>Varias piezas en un paquete</td><td><code>~/.claude/plugins/</code> (se instala en la terminal)</td><td>Según lo que traiga</td><td><a href="#lab-l9">L9</a></td></tr>
+    <tr><td><b>Plugin</b></td><td>Varias piezas en un paquete</td><td><code>~/.claude/plugins/</code> (se instala en la terminal)</td><td>Según lo que traiga</td><td><a href="#lab-l8">L8</a></td></tr>
+    <tr><td><b>MCP</b></td><td>Herramientas externas</td><td><code>.mcp.json</code></td><td>Cuando la tarea las necesita</td><td><a href="#lab-l9">L9</a></td></tr>
   </table></div>
 </section>
 <section class="slide unit-cover" id="lab-l1" data-title="Primeros pasos" data-unit="L1">
@@ -2448,10 +2447,132 @@ $ python tareas.py</code></pre></div>
   </details>
 </section>
 
-<section class="slide unit-cover" id="lab-l8" data-title="MCP" data-unit="L8">
+<section class="slide unit-cover" id="lab-l8" data-title="Plugins" data-unit="L8">
   <div class="num">L8</div>
   <div>
     <span class="kicker">Laboratorio 8</span>
+    <h2>Plugins</h2>
+    <p class="lead">Varias piezas instaladas de una vez: código mínimo y diseño.</p>
+    <ul><li>Plugin ponytail: auditoría</li><li>Plugin frontend-design: diseño con criterio propio</li><li>Plugin impeccable: criticar, auditar y pulir</li></ul>
+  </div>
+</section>
+
+<section class="slide ex" id="e-ponytail" data-title="Plugin ponytail: auditoría" data-level="2">
+  <span class="kicker">Plugins</span>
+  <h2>Plugin ponytail: auditoría en modo <i>full</i></h2>
+  <details class="pre"><summary>ℹ️ ¿Qué es el plugin ponytail? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> Un <b>plugin</b> agrupa comandos, skills y hooks que se instalan juntos desde un marketplace. <b>Ponytail</b>, de la comunidad, hace que Claude busque la solución más pequeña que lo resuelve todo (niveles lite, full y ultra) y trae <code>/ponytail-audit</code>, una auditoría por prioridades.</p><p><b>Qué vas a hacer.</b> Instalarlo, activar el nivel full, auditar el proyecto y arreglar el hallazgo más importante.</p><table class="ficha"><tr><th>Cómo se crea</th><td>Se instala en la <b>terminal</b>, no en el chat: <code>claude plugin marketplace add USUARIO/REPO</code> y <code>claude plugin install NOMBRE@MARKETPLACE</code>.</td></tr><tr><th>Cómo se activa</th><td>Sus comandos los lanzas <b>tú</b> (<code>/ponytail-audit</code>); sus skills, Claude <b>según la tarea</b>.</td></tr><tr><th>Dónde se guarda</th><td>Se instala en tu usuario (<code>~/.claude/plugins/</code>). <code>/plugins</code> lo lista en el panel.</td></tr><tr><th>Ten en cuenta</th><td>Un plugin trae código: instala solo los de confianza.</td></tr></table></details>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación.</b> Quieres una auditoría honesta del proyecto, ordenada por importancia, y arreglos mínimos.</p>
+      <ol class="goal">
+        <li>En la <b>terminal</b>, añade el marketplace: <code>claude plugin marketplace add DietrichGebert/ponytail</code>.</li>
+        <li>En la terminal, instala: <code>claude plugin install ponytail@ponytail</code>.</li>
+        <li>En el panel de Claude, activa el nivel: <code>/ponytail full</code>.</li>
+        <li>Lanza <code>/ponytail-audit</code> y lee el informe.</li>
+        <li>Pide «arregla 1».</li>
+      </ol>
+      <div class="cmds"><span>Terminal</span><code>claude plugin</code><span>Panel</span><code>/ponytail full</code><code>/ponytail-audit</code></div>
+    </div>
+    <div class="stack">
+      <div class="callout warn"><b>Los plugins se instalan en la terminal</b> (<code>claude plugin …</code>), no en el chat. Quedan en <code>~/.claude/plugins/</code> y el panel ya los ve.</div>
+      <div class="callout"><b>Un plugin instala varias piezas a la vez:</b> comandos, skills, hooks. Fíjate en el final de cada respuesta: lo que no hizo y el riesgo que queda.</div>
+    </div>
+  </div>
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code># en la terminal
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin install ponytail@ponytail
+# en el panel de Claude
+> /ponytail full
+│ PONYTAIL MODE ACTIVE — level: full
+> /ponytail-audit
+│ Qué hace el repo: …
+│ DEBE ARREGLARSE  1. completar() marca la tarea equivocada
+│ DEBERÍA ARREGLARSE  2. … 3. …
+> arregla 1
+│ ● Update tareas.py · ● Bash python -m pytest
+│ Sin hacer: validar números fuera de rango… Riesgo: …</code></pre></div>
+  </details>
+</section>
+
+<section class="slide ex" id="e-frontend" data-title="Plugin frontend-design" data-level="2">
+  <span class="kicker">Plugins</span>
+  <h2>Plugin frontend-design: diseño con criterio propio</h2>
+  <details class="pre"><summary>ℹ️ ¿Qué es frontend-design? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> Un plugin <b>oficial</b> de Anthropic que trae <b>una sola skill</b> y ningún comando. Cuando pides una interfaz, Claude la carga y elige una dirección visual propia del tema (paleta, tipografía, una idea fuerte) en vez del aspecto genérico de una web hecha con IA.</p><p><b>Qué vas a hacer.</b> Pedir un rediseño sin el plugin, deshacerlo, instalarlo y repetir la misma petición.</p><table class="ficha"><tr><th>Cómo se crea</th><td>En la <b>terminal</b>: <code>claude plugin install frontend-design@claude-plugins-official</code>. El marketplace oficial ya viene añadido.</td></tr><tr><th>Cómo se activa</th><td><b>Sola</b>, según la tarea: al pedir que cree o rediseñe una interfaz. No tiene comandos.</td></tr><tr><th>Dónde se guarda</th><td>En tu usuario (<code>~/.claude/plugins/</code>): vale para todos tus proyectos.</td></tr><tr><th>Ten en cuenta</th><td>Aporta criterio estético; no audita la accesibilidad a fondo. Para eso, impeccable (siguiente ejercicio).</td></tr></table></details>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación.</b> La página de inscripción del taller funciona, pero solo es Arial y un botón azul. Quieres que tenga personalidad.</p>
+      <ol class="goal">
+        <li>Pide «rediseña la página de inscripción» y mira <code>css/estilo.css</code>.</li>
+        <li>Deshazlo con ⟲ Rewind.</li>
+        <li>En la <b>terminal</b>: <code>claude plugin install frontend-design@claude-plugins-official</code>.</li>
+        <li>Repite la petición: fíjate en <b>● Skill frontend-design</b>, que nadie ha llamado.</li>
+      </ol>
+      <div class="cmds"><span>Terminal</span><code>claude plugin install</code><span>Panel</span><code>rediseña…</code><code>⟲</code></div>
+    </div>
+    <div class="stack">
+      <div class="callout warn"><b>El aspecto «hecho con IA»:</b> degradado morado, fuente Inter y tarjetas redondeadas con sombra. Sin indicaciones, Claude tiende a eso.</div>
+      <div class="callout"><b>Una skill sin comando:</b> Claude la elige por su descripción, como la que creaste en L6. Con <code>/plugins</code> ves qué tienes instalado.</div>
+    </div>
+  </div>
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code>> rediseña la página de inscripción
+│ ● Update css/estilo.css   degradado morado, Inter, esquinas redondeadas
+# ⟲ Rewind code to here, y en la terminal:
+claude plugin install frontend-design@claude-plugins-official
+> rediseña la página de inscripción
+│ ● Skill frontend-design   ← se ha activado sola
+│ Plan: hoja de montaje de un kit de robótica · paleta placa, cobre y papel
+│ ● Update css/estilo.css   [Accept]</code></pre></div>
+  </details>
+</section>
+
+<section class="slide ex" id="e-impeccable" data-title="Plugin impeccable" data-level="2">
+  <span class="kicker">Plugins</span>
+  <h2>Plugin impeccable: criticar, auditar y pulir</h2>
+  <details class="pre"><summary>ℹ️ ¿Qué es impeccable? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> Un plugin de la comunidad (Paul Bakaus) con <b>una skill y 24 comandos</b> que se lanzan como <code>/impeccable comando archivo</code>: evaluar (<code>critique</code>, <code>audit</code>), refinar (<code>polish</code>, <code>quieter</code>…), mejorar (<code>animate</code>, <code>typeset</code>…) y arreglar (<code>clarify</code>, <code>adapt</code>…). También trae un hook que revisa el diseño tras cada edición.</p><p><b>Qué vas a hacer.</b> Instalarlo, pedir una crítica y una auditoría de la página rediseñada, pulirla y comprobar que la auditoría sale limpia.</p><table class="ficha"><tr><th>Cómo se crea</th><td>En la <b>terminal</b>: <code>claude plugin marketplace add pbakaus/impeccable</code> y <code>claude plugin install impeccable@impeccable</code>.</td></tr><tr><th>Cómo se activa</th><td><b>Tú</b>: <code>/impeccable comando</code>. Claude también puede elegir su skill, y el hook se enciende con <code>/impeccable hooks on</code>.</td></tr><tr><th>Dónde se guarda</th><td>En tu usuario (<code>~/.claude/plugins/</code>). En el proyecto puede crear <code>PRODUCT.md</code> y <code>DESIGN.md</code> (<code>/impeccable init</code> y <code>document</code>).</td></tr><tr><th>Ten en cuenta</th><td><code>critique</code> y <code>audit</code> no cambian nada; <code>polish</code> y los demás sí: revisa el diff.</td></tr></table></details>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación.</b> La página ya tiene un diseño propio (ejercicio anterior), pero no sabes si es usable y accesible.</p>
+      <ol class="goal">
+        <li>En la <b>terminal</b>, añade el marketplace e instala impeccable.</li>
+        <li>Escribe <code>/impeccable</code> y mira sus comandos.</li>
+        <li><code>/impeccable critique index.html</code>: la opinión de un diseñador.</li>
+        <li><code>/impeccable audit index.html</code>: las comprobaciones técnicas.</li>
+        <li><code>/impeccable polish index.html</code>, acepta y repite el audit.</li>
+      </ol>
+      <div class="cmds"><span>Terminal</span><code>claude plugin</code><span>Panel</span><code>/impeccable critique</code><code>audit</code><code>polish</code></div>
+    </div>
+    <div class="tw"><table>
+      <tr><th></th><th>frontend-design</th><th>impeccable</th></tr>
+      <tr><td><b>Trae</b></td><td>1 skill</td><td>1 skill, 24 comandos y un hook</td></tr>
+      <tr><td><b>Se activa</b></td><td>Sola, al pedir una interfaz</td><td><code>/impeccable comando</code></td></tr>
+      <tr><td><b>Sirve para</b></td><td>Crear con dirección propia</td><td>Evaluar y corregir lo que ya existe</td></tr>
+      <tr><td><b>Origen</b></td><td>Oficial: solo <code>install</code></td><td>Comunidad: <code>marketplace add</code> + <code>install</code></td></tr>
+    </table></div>
+  </div>
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code># en la terminal
+claude plugin marketplace add pbakaus/impeccable
+claude plugin install impeccable@impeccable
+# en el panel de Claude
+> /impeccable
+│ Crear · Evaluar · Refinar · Mejorar · Arreglar · Iterar
+> /impeccable critique index.html
+│ Accesibilidad 1/4 · Identidad visual 4/4 · No he cambiado nada
+> /impeccable audit index.html
+│ ✗ sin &lt;label&gt; · ✗ sin foco visible · ✗ contraste del botón 3,9:1 · ✗ type="text"
+> /impeccable polish index.html
+│ ● Update index.html · ● Update css/estilo.css   [Accept]
+> /impeccable audit index.html
+│ Sin problemas.</code></pre></div>
+  </details>
+</section>
+
+<section class="slide unit-cover" id="lab-l9" data-title="MCP" data-unit="L9">
+  <div class="num">L9</div>
+  <div>
+    <span class="kicker">Laboratorio 9</span>
     <h2>MCP</h2>
     <p class="lead">Herramientas nuevas: navegador, documentación y Blender.</p>
     <ul><li>MCP: un navegador para Claude</li><li>MCP de documentación</li><li>MCP de Blender: personaje 3D</li></ul>
@@ -2552,51 +2673,48 @@ $ python tareas.py</code></pre></div>
   </details>
 </section>
 
-<section class="slide unit-cover" id="lab-l9" data-title="Plugins" data-unit="L9">
-  <div class="num">L9</div>
+<section class="slide unit-cover" id="lab-l10" data-title="Subagentes" data-unit="L10">
+  <div class="num">L10</div>
   <div>
-    <span class="kicker">Laboratorio 9</span>
-    <h2>Plugins</h2>
-    <p class="lead">Varias piezas instaladas de una vez.</p>
-    <ul><li>Plugin ponytail: auditoría</li></ul>
+    <span class="kicker">Laboratorio 10</span>
+    <h2>Subagentes</h2>
+    <p class="lead">Varios Claude a la vez, cada uno con su tarea.</p>
+    <ul><li>Subagentes en paralelo</li></ul>
   </div>
 </section>
 
-<section class="slide ex" id="e-ponytail" data-title="Plugin ponytail: auditoría" data-level="2">
-  <span class="kicker">Plugins</span>
-  <h2>Plugin ponytail: auditoría en modo <i>full</i></h2>
-  <details class="pre"><summary>ℹ️ ¿Qué es el plugin ponytail? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> Un <b>plugin</b> agrupa comandos, skills y hooks que se instalan juntos desde un marketplace. <b>Ponytail</b>, de la comunidad, hace que Claude busque la solución más pequeña que lo resuelve todo (niveles lite, full y ultra) y trae <code>/ponytail-audit</code>, una auditoría por prioridades.</p><p><b>Qué vas a hacer.</b> Instalarlo, activar el nivel full, auditar el proyecto y arreglar el hallazgo más importante.</p><table class="ficha"><tr><th>Cómo se crea</th><td>Se instala en la <b>terminal</b>, no en el chat: <code>claude plugin marketplace add USUARIO/REPO</code> y <code>claude plugin install NOMBRE@MARKETPLACE</code>.</td></tr><tr><th>Cómo se activa</th><td>Sus comandos los lanzas <b>tú</b> (<code>/ponytail-audit</code>); sus skills, Claude <b>según la tarea</b>.</td></tr><tr><th>Dónde se guarda</th><td>Se instala en tu usuario (<code>~/.claude/plugins/</code>). <code>/plugins</code> lo lista en el panel.</td></tr><tr><th>Ten en cuenta</th><td>Un plugin trae código: instala solo los de confianza.</td></tr></table></details>
+<section class="slide ex" id="e-agentes" data-title="Subagentes en paralelo" data-level="2">
+  <span class="kicker">Subagentes</span>
+  <h2>Subagentes: varias tareas independientes a la vez</h2>
+  <details class="pre"><summary>ℹ️ ¿Qué es un subagente? <small>· cómo se crea, se activa y dónde se guarda</small></summary><p><b>Qué es.</b> Un <b>subagente</b> es otro Claude que el principal lanza para una subtarea. Trabaja en <b>su propio contexto</b> y al terminar devuelve solo un resumen. Claude puede lanzar varios <b>a la vez</b>: es como tener varios Claude Code trabajando en paralelo, cada uno en su tarea.</p><p><b>Qué vas a hacer.</b> Revisar tres archivos con tres subagentes a la vez, ver que tu contexto apenas crece y hacer dos cambios independientes en paralelo.</p><table class="ficha"><tr><th>Cómo se crea</th><td>Pídelo en el chat: «usa tres subagentes en paralelo para…». Los tuyos, con <code>/agents</code>.</td></tr><tr><th>Cómo se activa</th><td>Cuando lo pides, o <b>según la tarea</b>: Claude decide si delega.</td></tr><tr><th>Dónde se guarda</th><td>Los integrados (Explore, Plan…) vienen con Claude Code; los tuyos, en <code>.claude/agents/</code> o <code>~/.claude/agents/</code>.</td></tr><tr><th>Ten en cuenta</th><td>Cada subagente gasta sus propios tokens: es más rápido, no más barato. Sus ediciones y comandos piden permiso igual.</td></tr></table></details>
   <div class="cols wide-l">
     <div class="prose">
-      <p class="sit"><b>Situación.</b> Quieres una auditoría honesta del proyecto, ordenada por importancia, y arreglos mínimos.</p>
+      <p class="sit"><b>Situación.</b> Quieres revisar tres archivos sin llenar tu conversación y después hacer dos arreglos que no dependen uno del otro.</p>
       <ol class="goal">
-        <li>En la <b>terminal</b>, añade el marketplace: <code>claude plugin marketplace add DietrichGebert/ponytail</code>.</li>
-        <li>En la terminal, instala: <code>claude plugin install ponytail@ponytail</code>.</li>
-        <li>En el panel de Claude, activa el nivel: <code>/ponytail full</code>.</li>
-        <li>Lanza <code>/ponytail-audit</code> y lee el informe.</li>
-        <li>Pide «arregla 1».</li>
+        <li>Mira el contexto con <code>/context</code>.</li>
+        <li>Pide «usa tres subagentes en paralelo para revisar tareas.py, test_tareas.py y README.md».</li>
+        <li>Vuelve a mirar <code>/context</code>: solo han llegado los resúmenes.</li>
+        <li>Pide «en paralelo, un subagente para cada tarea: arregla el bug de completar y añade un ejemplo de uso al README». Acepta sus cambios.</li>
       </ol>
-      <div class="cmds"><span>Terminal</span><code>claude plugin</code><span>Panel</span><code>/ponytail full</code><code>/ponytail-audit</code></div>
+      <div class="cmds"><span>Interfaz</span><code>/context</code><code>usa N subagentes…</code><code>/agents</code></div>
     </div>
     <div class="stack">
-      <div class="callout warn"><b>Los plugins se instalan en la terminal</b> (<code>claude plugin …</code>), no en el chat. Quedan en <code>~/.claude/plugins/</code> y el panel ya los ve.</div>
-      <div class="callout"><b>Un plugin instala varias piezas a la vez:</b> comandos, skills, hooks. Fíjate en el final de cada respuesta: lo que no hizo y el riesgo que queda.</div>
+      <div class="callout warn"><b>Solo tareas independientes:</b> que no toquen los mismos archivos ni necesiten el resultado de otra. Si dos tocan <code>tareas.py</code>, una detrás de otra.</div>
+      <div class="callout"><b>También a mano:</b> abre varias pestañas de Claude Code, una por tarea. Si editan a la vez, dale a cada una su carpeta con <code>git worktree</code> para que no se pisen.</div>
     </div>
   </div>
   <details class="sol"><summary>Solución</summary>
-<div class="codewrap"><pre class="sh"><code># en la terminal
-claude plugin marketplace add DietrichGebert/ponytail
-claude plugin install ponytail@ponytail
-# en el panel de Claude
-> /ponytail full
-│ PONYTAIL MODE ACTIVE — level: full
-> /ponytail-audit
-│ Qué hace el repo: …
-│ DEBE ARREGLARSE  1. completar() marca la tarea equivocada
-│ DEBERÍA ARREGLARSE  2. … 3. …
-> arregla 1
-│ ● Update tareas.py · ● Bash python -m pytest
-│ Sin hacer: validar números fuera de rango… Riesgo: …</code></pre></div>
+<div class="codewrap"><pre class="sh"><code>> /context
+│ 8% used
+> usa tres subagentes en paralelo para revisar tareas.py, test_tareas.py y README.md
+│ ● Agent(revisar tareas.py)       ⎿ completar() marca la tarea siguiente
+│ ● Agent(revisar test_tareas.py)  ⎿ test_completar falla
+│ ● Agent(revisar README.md)       ⎿ no tiene un ejemplo de uso
+> /context
+│ 15% used · subagentes: 3 resúmenes
+> en paralelo, un subagente para cada tarea: arregla el bug de completar y añade un ejemplo de uso al README
+│ ● Agent(arreglar completar())  ● Update tareas.py [Accept]  ● Bash python -m pytest [Allow]
+│ ● Agent(ejemplo en el README)  ● Update README.md [Accept]</code></pre></div>
   </details>
 </section>
 
@@ -2623,8 +2741,8 @@ const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 /* ── tema ── */
 $('#themeBtn').addEventListener('click',()=>{
-  const r=document.documentElement, dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-  r.dataset.theme=dark?'light':'dark';
+  const r=document.documentElement; r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';
+  try{ localStorage.setItem('tema',r.dataset.theme); }catch(e){}
 });
 
 /* ── numeración de ejercicios, niveles e índice ── */
@@ -2802,7 +2920,7 @@ const GL=[
 ['Configuración','Permisos allow / ask / deny','Reglas para que una herramienta no pregunte, pregunte siempre o esté prohibida.','"deny": ["Read(./.env)"]'],
 ['Configuración','Skill','Carpeta con un SKILL.md (instrucciones y, si hace falta, scripts). Claude solo lee su descripción y la carga entera cuando la necesita.','.claude/skills/subir/SKILL.md'],
 ['Configuración','Hook','Comando que Claude Code ejecuta siempre en un evento (PreToolUse puede bloquear, PostToolUse, Stop…). Se configura en settings.json, no en CLAUDE.md.','«Crea un hook que impida leer .env».'],
-['Configuración','Subagente','Agente auxiliar con su propio contexto al que Claude delega subtareas.','«Usa un subagente para buscar dónde se valida el correo».'],
+['Configuración','Subagente','Agente auxiliar con su propio contexto al que Claude delega subtareas. Varios pueden trabajar a la vez.','«Usa un subagente para buscar dónde se valida el correo».'],
 ['Configuración','MCP','Model Context Protocol: estándar para conectar herramientas externas (navegador, documentación, bases de datos). Se declaran en .mcp.json.','/mcp muestra los servidores.'],
 ['Configuración','Plugin','Paquete que instala de una vez comandos, skills, subagentes, hooks y servidores MCP. Se instala en la terminal, no en el chat.','claude plugin install NOMBRE@MARKETPLACE'],
 ['Configuración','Marketplace','Catálogo de plugins. El oficial, claude-plugins-official, viene añadido; los de la comunidad se añaden en la terminal.','claude plugin marketplace add DietrichGebert/ponytail'],
