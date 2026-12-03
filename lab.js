@@ -162,9 +162,11 @@ const W=(E,s,c)=>E.out.push({s:s+'\n',c});
 function pytest(E){ const tf=E.fs['test_tareas.py']||'', src=E.fs['tareas.py']||'';
   const tests=[...tf.matchAll(/def (test_\w+)/g)].map(m=>m[1]);
   if(/colorama/.test(src)) return {ok:false,txt:"ImportError while importing test module 'test_tareas.py'.\nE   ModuleNotFoundError: No module named 'colorama'\n1 error in 0.08s"};
+  // shortcut: los tests que no son del guion no se ejecutan y siempre pasan; ampliar si un ejercicio pide escribir tests
   const pass=t=>t==='test_completar'||t==='test_completar_varios'?FIX.test(src):t==='test_eliminar'?/def eliminar/.test(src):t==='test_prioridad'||t==='test_agregar'?(/prioridad/.test(tf)===/prioridad/.test(src)):true;
-  const res=tests.map(t=>[t,pass(t)]), f=res.filter(r=>!r[1]);
+  const res=tests.map(t=>[t,pass(t)]), f=res.filter(r=>!r[1]), nuevos=tests.filter(t=>!/^test_(agregar|completar|completar_varios|eliminar|prioridad)$/.test(t));
   let txt=`============================= test session starts ==============================\ncollected ${tests.length} items\n\ntest_tareas.py ${res.map(r=>r[1]?'.':'F').join('')}\n`;
+  if(nuevos.length) txt+=`(Simulador) ${nuevos.join(', ')} no se ejecuta de verdad: aquí siempre pasa.\n`;
   if(f.length) txt+=`\n=================================== FAILURES ===================================\n`+f.map(([t])=>`___________________________ ${t} ___________________________\n`+(t==='test_completar'?`>       assert t[0]["hecha"] is True\nE       assert False is True\n`:`E       AssertionError\n`)).join('')+`=========================== short test summary info ============================\n`+f.map(([t])=>`FAILED test_tareas.py::${t}`).join('\n')+`\n========================= ${f.length} failed, ${res.length-f.length} passed in 0.03s =========================`;
   else txt+=`\n============================== ${res.length} passed in 0.02s ===============================`;
   return {ok:!f.length,txt}; }
@@ -202,7 +204,7 @@ function sh(E,line,stdin){
   default: return `${c}: command not found (escribe help)`; } }
 
 function git(E,a){ const G=E.git, s=a[0];
-  if(s==='status'){ const ch=changes(E); if(a.includes('-s')||a.includes('--short')) return ch.map(([k,st])=>`${st==='??'?'??':st} ${k}`).join('\n');
+  if(s==='status'){ const ch=changes(E); if(a.includes('-s')||a.includes('--short')) return ch.map(([k,st])=>`${st} ${k}`).join('\n');
     return `On branch ${G.branch}\n`+(ch.length?`Changes not staged for commit:\n${ch.filter(x=>x[1]!=='??').map(([k,st])=>`\t${st===' D'?'deleted:':'modified:'}   ${k}`).join('\n')}${ch.some(x=>x[1]==='??')?`\nUntracked files:\n${ch.filter(x=>x[1]==='??').map(([k])=>'\t'+k).join('\n')}`:''}`:'nothing to commit, working tree clean'); }
   if(s==='diff'){ const t=head(E).tree; return changes(E).filter(x=>x[1]===' M').map(([k])=>{ const o=t[k].split('\n'), n=E.fs[k].split('\n');
     return `diff --git a/${k} b/${k}\n`+o.filter(l=>!n.includes(l)).map(l=>'-'+l).concat(n.filter(l=>!o.includes(l)).map(l=>'+'+l)).join('\n'); }).join('\n'); }
@@ -215,7 +217,8 @@ function git(E,a){ const G=E.git, s=a[0];
   if(s==='switch'||s==='checkout'){ const nb=a.includes('-c')||a.includes('-b'), name=a[a.length-1];
     if(nb){ if(G.branches[name]) return `fatal: a branch named '${name}' already exists`; G.branches[name]=G.branches[G.branch].slice(); G.branch=name; E.f.add('branch'); return `Switched to a new branch '${name}'`; }
     if(!G.branches[name]) return `fatal: invalid reference: ${name}`; if(changes(E).some(x=>x[1]!=='??')) return 'error: tienes cambios sin confirmar (en el laboratorio, haz commit antes de cambiar de rama)';
-    G.branch=name; const t=head(E).tree; for(const k of Object.keys(E.fs)) if(!IGN(k)&&!(k in t)) delete E.fs[k]; Object.assign(E.fs,clone(t)); return `Switched to branch '${name}'`; }
+    // como git: solo se quitan los archivos confirmados en la rama de antes; los no confirmados se quedan
+    const old=head(E).tree; G.branch=name; const t=head(E).tree; for(const k in old) if(!(k in t)) delete E.fs[k]; Object.assign(E.fs,clone(t)); return `Switched to branch '${name}'`; }
   if(s==='branch'){ if(a[1]&&!a[1].startsWith('-')){ G.branches[a[1]]=G.branches[G.branch].slice(); return ''; } return Object.keys(G.branches).map(b=>(b===G.branch?'* ':'  ')+b).join('\n'); }
   if(s==='init') return 'Reinitialized existing Git repository in '+ROOT+'/.git/';
   return `git ${s||''}: no disponible en el laboratorio (status, diff, log, add, commit, switch, branch)`; }
@@ -296,7 +299,7 @@ function cont(E){ const T=E.task; if(!T) return;
       if(!s.ok){ W(E,`● Bash ${s.cmd}`,'t'); if(/pytest/.test(s.cmd)&&settingsAllow(E,s.cmd)) E.f.add('autoAllowed'); if(auto&&!READONLY.test(s.cmd)) E.f.add('autoRan'); } s.ok=false;
       E.byClaude=true; let o; try{ o=s.run?s.run(E):sh(E,s.cmd); } finally{ E.byClaude=false; }
       W(E,'  ⎿ '+String(o??'').split('\n').join('\n    '),'m'); addCtx(E,4); if(s.after) s.after(E,o); T.i++; continue; }
-    if(s.tool==='MCP'){ if(!s.ok&&E.pm!==3){ W(E,`● ${s.name}`,'t'); E.pend={kind:'mcp',title:`¿Usar la herramienta ${s.name.split(' (')[0]}?`}; return; }
+    if(s.tool==='MCP'){ if(!s.ok&&E.pm!==3&&!E.allowMcp){ W(E,`● ${s.name}`,'t'); E.pend={kind:'mcp',title:`¿Usar la herramienta ${s.name.split(' (')[0]}?`}; return; }
       if(!s.ok) W(E,`● ${s.name}`,'t'); s.ok=false; W(E,'  ⎿ '+s.result,'m'); E.f.add('mcpUsed'); addCtx(E,6); if(s.after) s.after(E); T.i++; continue; }
     T.i++; }
   E.task=null; }
@@ -306,7 +309,7 @@ function answer(E,txt){ const P=E.pend, T=E.task, s=T&&T.steps[T.i]; const k=txt
   if(P.kind==='plan'){ if(k==='3'){ E.f.add('planRejected'); W(E,'⎿ Sigo en modo Plan. Dime qué cambiar del plan.','m'); E.task=null; return; }
     E.f.add('planApproved'); E.pm=k==='1'?1:0; W(E,`⎿ Plan aprobado · modo ${MODES[E.pm]}`,'ok'); cont(E); return; }
   if(k==='3'){ E.f.add('denied'); W(E,'⎿ Rechazado. Dile a Claude qué quieres distinto.','e'); E.task=null; return; }
-  E.f.add('permYes'); if(k==='2'){ E.f.add('perm2'); if(P.kind==='edit'){ E.allowEdits=true; E.pm=1; } if(P.kind==='bash'){ const r=`Bash(${P.pre}:*)`; E.fs['.claude/settings.local.json']=addPerm(E.fs['.claude/settings.local.json'],'allow',[r]); E.f.add('permSaved'); W(E,`  ⎿ Regla guardada en .claude/settings.local.json: ${r}`,'ok'); } }
+  E.f.add('permYes'); if(k==='2'){ E.f.add('perm2'); if(P.kind==='edit'){ E.allowEdits=true; E.pm=1; } if(P.kind==='mcp') E.allowMcp=true; if(P.kind==='bash'){ const r=`Bash(${P.pre}:*)`; E.fs['.claude/settings.local.json']=addPerm(E.fs['.claude/settings.local.json'],'allow',[r]); E.f.add('permSaved'); W(E,`  ⎿ Regla guardada en .claude/settings.local.json: ${r}`,'ok'); } }
   s.ok=true; cont(E); }
 function diff(E,a,b){ const o=a.split('\n'), n=b.split('\n'); const del=o.filter(l=>!n.includes(l)), add=n.filter(l=>!o.includes(l));
   del.slice(0,8).forEach(l=>W(E,'  - '+l,'del')); add.slice(0,12).forEach(l=>W(E,'  + '+l,'add')); if(add.length>12) W(E,`  … ${add.length-12} líneas más`,'m'); }
@@ -584,9 +587,10 @@ function termRun(E,line){ E.hist.push(line); const o=sh(E,line.trim()); E.out.le
 function ccSend(E,text,sel){ let t=text; if(sel&&!new RegExp('@'+sel.file.replace(/[.]/g,'\\.')).test(t)){ t+=` @${sel.file}#${sel.a}-${sel.b}`; E.f.add('selection'); }
   E.hist.push(text); const item={u:text,snap:E.snaps.length}; E.chat.push(item); prompt(E,t); const h=take(E); if(h) E.chat.push({a:h}); if(E.newConv) newConv(E); }
 function ccAnswer(E,k,label){ E.chat.push({a:`<span class="ac">→ ${esc(label)}</span>`}); prompt(E,k); const h=take(E); if(h) E.chat.push({a:h}); }
-function newConv(E){ if(E.chat.length) E.sessions.unshift({title:(E.chat.find(c=>c.u)||{u:'Conversación'}).u.slice(0,48),chat:E.chat,ctx:E.ctx});
+const stash=E=>{ if(E.chat.length) E.sessions.unshift({title:(E.chat.find(c=>c.u)||{u:'Conversación'}).u.slice(0,48),chat:E.chat,ctx:E.ctx}); }; // guarda la conversación abierta en el historial
+function newConv(E){ stash(E);
   E.chat=[]; E.ctx=8+(E.fs['CLAUDE.md']?2:0); E.task=null; E.pend=null; E.newConv=false; E.f.add('newConv'); E.f.add('clear'); E.f.delete('autoAllowed'); welcome(E); }
-function resume(E,i){ const x=E.sessions.splice(i,1)[0]; if(!x) return; if(E.chat.length) E.sessions.unshift({title:(E.chat.find(c=>c.u)||{u:'Conversación'}).u.slice(0,48),chat:E.chat,ctx:E.ctx}); E.chat=x.chat; E.ctx=x.ctx; E.task=null; E.pend=null; E.f.add('resume'); }
+function resume(E,i){ const x=E.sessions.splice(i,1)[0]; if(!x) return; stash(E); E.chat=x.chat; E.ctx=x.ctx; E.task=null; E.pend=null; E.f.add('resume'); }
 function welcome(E){ E.chat.push({a:`<span class="ac">✻ Claude Code</span> <span class="m">· ${E.model} · ~/tareas${E.fs['CLAUDE.md']?' · CLAUDE.md cargado':''}</span>`}); }
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
@@ -769,6 +773,9 @@ function selfTest(){ const E=makeEnv('e-permiso'); termRun(E,'python -m pytest')
   // rewind solo deshace ediciones de Claude: el commit y el borrado de __pycache__ se quedan
   X=makeEnv('e-deshacer'); go(X,'arregla el bug'); go(X,'haz commit'); go(X,'borra la carpeta __pycache__'); rewindTo(X,0);
   console.assert(/Corrige/.test(git(X,['log']))&&!Object.keys(X.fs).some(k=>k.startsWith('__pycache__'))&&!FIX.test(X.fs['tareas.py']),'lab: rewind no deshace commits ni comandos');
+  X=makeEnv('e-comando'); X.fs['nota.md']='x\n'; termRun(X,'git switch -c otra'); termRun(X,'git switch main'); console.assert(X.fs['nota.md']==='x\n','lab: git switch no borra archivos sin confirmar');
+  X=makeEnv('e-mencion'); X.fs['test_tareas.py']+='\ndef test_mio():\n    assert False\n'; console.assert(/test_mio no se ejecuta/.test(termRun(X,'python -m pytest')),'lab: pytest avisa de los tests que no ejecuta');
+  X=makeEnv('e-mcp3'); go(X,'añade el MCP de blender'); ccSend(X,b3); ccAnswer(X,'2','Always allow'); console.assert(!X.pend&&X.fs['assets/robot.glb']!=null,'lab: Always allow en MCP no vuelve a preguntar');
   X=makeEnv('e-rewind2'); go(X,'añade una función eliminar con su test'); go(X,'añade prioridad a las tareas'); go(X,'/rewind'); done(X,'e-rewind2');
   X=makeEnv('e-clear'); go(X,'/context'); go(X,'/clear'); go(X,'añade una función eliminar con su test'); go(X,'/resume'); go(X,'/resume 1'); done(X,'e-clear');
   X=makeEnv('e-ponytail'); go(X,'/plugin install ponytail'); console.assert(!X.plugins.size&&X.f.has('pluginInChat'),'lab: en el chat no se instalan plugins');

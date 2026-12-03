@@ -2672,14 +2672,15 @@ $$('.codewrap').forEach(w=>{ const b=document.createElement('button'); b.type='b
     const txt=raw.split('\n').filter(l=>!/^│/.test(l)).map(l=>l.replace(/^> /,'')).join('\n').trim();
     try{ await navigator.clipboard.writeText(txt); b.textContent='Copiado ✓'; }catch(e){ b.textContent='Selecciona y copia'; } setTimeout(()=>b.textContent='Copiar',1600); });
   w.prepend(b); });
+/* flechas entre pestañas; stopPropagation evita que el modo presentación cambie de diapositiva */
+const arrowTabs=(btns,i,sel)=>e=>{ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); const n=btns[(i+d+btns.length)%btns.length]; sel(n); n.focus(); };
 $$('[data-tabgroup]').forEach((g,gi)=>{ const btns=[...g.querySelectorAll('button')]; const panes=[...g.parentElement.querySelectorAll(':scope > [data-pane]')];
   const sel=b=>{ btns.forEach(x=>{ const on=x===b; x.setAttribute('aria-selected',on); x.tabIndex=on?0:-1; }); panes.forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab); };
   btns.forEach((b,i)=>{ const p=panes.find(q=>q.dataset.pane===b.dataset.tab); b.setAttribute('role','tab'); b.id=`tab${gi}-${i}`;
     if(p){ p.id=`pane${gi}-${i}`; p.setAttribute('role','tabpanel'); p.setAttribute('aria-labelledby',b.id); b.setAttribute('aria-controls',p.id); }
     b.tabIndex=b.getAttribute('aria-selected')==='true'?0:-1;
     b.addEventListener('click',()=>sel(b));
-    /* flechas entre pestañas; stopPropagation evita que el modo presentación cambie de diapositiva */
-    b.addEventListener('keydown',e=>{ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); const n=btns[(i+d+btns.length)%btns.length]; sel(n); n.focus(); }); }); });
+    b.addEventListener('keydown',arrowTabs(btns,i,sel)); }); });
 
 /* índice desplegable en pantallas estrechas */
 (function(){ const b=$('#tocBtn'), t=$('#toc'); if(!b) return;
@@ -2812,7 +2813,7 @@ let glCat='Todos'; const cats=['Todos',...new Set(GL.map(g=>g[0]))];
 $('#glTabs').innerHTML=cats.map(c=>`<button type="button" role="tab" aria-controls="glList" aria-selected="${c==='Todos'}" tabindex="${c==='Todos'?0:-1}" data-c="${c}">${c}</button>`).join('');
 const glBtns=$$('#glTabs button'), glSel=b=>{ glCat=b.dataset.c; glBtns.forEach(x=>{ x.setAttribute('aria-selected',x===b); x.tabIndex=x===b?0:-1; }); glDraw(); };
 glBtns.forEach((b,i)=>{ b.addEventListener('click',()=>glSel(b));
-  b.addEventListener('keydown',e=>{ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d) return; e.preventDefault(); e.stopPropagation(); const n=glBtns[(i+d+glBtns.length)%glBtns.length]; glSel(n); n.focus(); }); });
+  b.addEventListener('keydown',arrowTabs(glBtns,i,glSel)); });
 function glDraw(){ const q=$('#glQ').value.trim().toLowerCase(); const L=GL.filter(([c,t,d,x])=>(glCat==='Todos'||c===glCat)&&(!q||(t+' '+d+' '+(x||'')).toLowerCase().includes(q)));
   $('#glList').innerHTML=L.map(([c,t,d,x])=>`<div class="card"><small>${c}</small><b>${esc(t)}</b><p style="margin:.2em 0 0">${esc(d)}</p>${x?`<p class="try"><b>Pruébalo:</b> ${esc(x)}</p>`:''}</div>`).join('')||'<p>No hay términos con esa búsqueda.</p>'; }
 $('#glQ').addEventListener('input',glDraw); glDraw();
