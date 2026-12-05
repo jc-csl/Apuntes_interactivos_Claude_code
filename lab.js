@@ -751,7 +751,8 @@ const envs={}; let cur=-1, E=null, hpos=0, file=null, dirty=false, menu=null, op
 document.body.insertAdjacentHTML('beforeend',`
 <div id="lab" class="lab" hidden role="dialog" aria-modal="true" aria-labelledby="labTitle">
  <div class="lab-top">
-  <button class="btn small" id="labIdxBtn" type="button" aria-pressed="true" aria-controls="labIdx" title="Mostrar u ocultar el índice de ejercicios">☰ <span class="hide-s">Índice</span></button>
+  <span class="lab-brand">🧪 Laboratorio</span>
+  <button class="btn small" id="labIdxBtn" type="button" aria-pressed="true" aria-controls="labIdx" title="Mostrar u ocultar el índice de ejercicios">☰ <span class="hide-s">Ejercicios</span></button>
   <button class="btn small" id="labPrev" type="button" aria-label="Ejercicio anterior">←</button>
   <div class="lab-title" id="labTitle"></div>
   <button class="btn small" id="labNext" type="button" aria-label="Ejercicio siguiente">→</button>
@@ -759,7 +760,7 @@ document.body.insertAdjacentHTML('beforeend',`
   <button class="btn small" id="labReset" type="button" title="Vuelve al punto de partida">↺ <span class="hide-s">Reiniciar</span></button>
   <button class="btn small" id="labCheck" type="button" title="Corrige sin enseñar la solución">✔ Comprobar</button>
   <button class="btn small primary" id="labSol" type="button">Solución</button>
-  <button class="btn small" id="labClose" type="button" aria-label="Cerrar el laboratorio">✕</button>
+  <button class="btn small" id="labClose" type="button" aria-label="Salir a los apuntes" title="Salir a los apuntes (Esc)">✕ <span class="hide-s">Salir a los apuntes</span></button>
  </div>
  <div class="lab-body">
   <nav class="lab-idx" id="labIdx" aria-label="Índice de ejercicios"></nav>
@@ -788,7 +789,7 @@ ib.addEventListener('click',()=>setIdx($('#lab').classList.contains('noidx')));
 function buildIdx(){ if(IDX.childElementCount) return; let h='', g='';
   $$('main > section').forEach(s=>{ if(s.dataset.unit) g=`<h4>${esc(s.dataset.unit)} · ${esc((s.dataset.title||'').replace(/^Unidad \d+ · /,''))}</h4>`;
     else if(s.classList.contains('ex')){ h+=g; g=''; const i=EX.indexOf(s); h+=`<button type="button" data-i="${i}"><b>${s.dataset.n||i+1}</b><span>${esc((s.dataset.title||'').replace(/^Ej \d+ · /,''))}</span></button>`; } });
-  IDX.innerHTML=h; }
+  IDX.innerHTML='<p class="lab-idx-h">Índice de ejercicios</p>'+h; }
 IDX.addEventListener('click',e=>{ const b=e.target.closest('button[data-i]'); if(!b) return; if(dirty) save(); E.file=file; open(+b.dataset.i); });
 const In=$('#labIn'), Out=$('#labOut'), Term=$('#labTerm'), Ed=$('#vsEd');
 EX.forEach((s,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn lab-open'; b.innerHTML='🧪 Practicar en el laboratorio'; b.addEventListener('click',()=>open(i)); s.insertBefore(b,s.querySelector('details.sol')); });
