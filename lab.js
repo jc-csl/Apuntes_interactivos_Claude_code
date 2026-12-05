@@ -305,6 +305,7 @@ const MODES=['Manual','Edit automatically','Plan','Auto'], EFF=['low','medium','
 function addCtx(E,n){ E.ctx=Math.min(99,E.ctx+n); }
 function prompt(E,txt){ txt=txt.trim(); if(!txt) return;
   if(E.pend){ answer(E,txt); return; }
+  if(E.grill&&!/^[\/!]/.test(txt)) return grillStep(E,txt);
   if(txt.startsWith('!')){ E.f.add('bang'); const o=sh(E,txt.slice(1).trim()); if(o) W(E,o,'m'); addCtx(E,2); return; }
   if(txt.startsWith('/')) return slash(E,txt);
   E.lastPrompt=txt; addCtx(E,3+Math.round(txt.length/120)); if(E.model==='Haiku'&&E.effort==='low') E.f.add('cheapAsk');
@@ -385,6 +386,7 @@ function slash(E,txt){ const [cmd,...rest]=txt.split(/\s+/), arg=rest.join(' ');
   case '/usage': case '/cost': E.f.add('usage'); W(E,`⎿ Uso del plan (simulado): 12 % de la sesión actual · modelo ${E.model}, esfuerzo ${E.effort}\n  Opus y el esfuerzo alto gastan el límite más deprisa que Sonnet o Haiku.`,'m'); return;
   }
   const name=cmd.slice(1).replace(/^ponytail:/,''), f=`.claude/commands/${name}.md`;
+  if(/^grill-(me|with-docs)$/.test(name)){ if(!E.plugins.has('mattpocock-skills')){ W(E,`⎿ Unknown command: ${cmd}. Instálalo antes en el terminal: claude plugin install mattpocock-skills@${OFFICIAL}`,'e'); return; } return grillStart(E,arg); }
   if(name==='impeccable'){ if(!E.plugins.has('impeccable')){ W(E,'⎿ Unknown command: /impeccable. Instálalo antes en el terminal: claude plugin install impeccable@impeccable','e'); return; } return impeccable(E,rest); }
   if(/^ponytail(-audit)?$/.test(name)){ if(!E.plugins.has('ponytail')){ W(E,`⎿ Unknown command: ${cmd}. Instálalo antes en el terminal: claude plugin install ponytail@ponytail`,'e'); return; }
     if(name==='ponytail'){ E.ponytail=/^(lite|full|ultra)$/.test(arg)?arg:'full'; E.f.add('ponytail:'+E.ponytail); W(E,`PONYTAIL MODE ACTIVE — level: ${E.ponytail}\n⎿ La solución más pequeña que resuelve todo. Cada respuesta termina con lo que no se hizo y los riesgos.`,'ok'); return; }
@@ -395,14 +397,15 @@ function slash(E,txt){ const [cmd,...rest]=txt.split(/\s+/), arg=rest.join(' ');
   if(E.fs[f]!=null){ E.f.add('cmd:'+name); if(arg) E.f.add('cmdArg'); const body=E.fs[f].replace(/\$ARGUMENTS/g,arg).trim(); W(E,`⎿ /${name} → ${body.split('\n')[0].slice(0,90)}${body.length>90?'…':''}`,'m'); prompt(E,body); return; }
   W(E,`⎿ Unknown command: ${cmd}. Escribe / para ver el menú.`,'e'); }
 const cmdList=E=>Object.keys(E.fs).map(k=>(k.match(/^\.claude\/commands\/([\w-]+)\.md$/)||[])[1]).filter(Boolean);
-const pluginCmds=E=>[...(E.plugins.has('ponytail')?['ponytail','ponytail-audit']:[]),...(E.plugins.has('impeccable')?['impeccable']:[])];
+const pluginCmds=E=>[...(E.plugins.has('ponytail')?['ponytail','ponytail-audit']:[]),...(E.plugins.has('impeccable')?['impeccable']:[]),...(E.plugins.has('mattpocock-skills')?['grill-me','grill-with-docs']:[])];
 /* plugins simulados: ponytail e impeccable (comunidad: antes hay que añadir su marketplace) y frontend-design (oficial: ya viene añadido) */
 const OFFICIAL='claude-plugins-official';
 const PLUGINS={ponytail:{mkt:'ponytail',repo:'DietrichGebert/ponytail',info:'Comandos: /ponytail [lite|full|ultra] · /ponytail-audit\n  También trae skills (review, debt…) que Claude usa cuando encajan.'},
   'frontend-design':{mkt:OFFICIAL,info:'Trae 1 skill y ningún comando: Claude la usa sola cuando le pides una interfaz.'},
+  'mattpocock-skills':{mkt:OFFICIAL,info:'Skills de Matt Pocock: /grill-me · /grill-with-docs · /handoff · /tdd…\n  La más usada: /grill-me te entrevista antes de programar.'},
   impeccable:{mkt:'impeccable',repo:'pbakaus/impeccable',info:'Trae 1 skill con 24 comandos: /impeccable critique · audit · polish · animate…\n  Y un hook que revisa el diseño tras cada edición (se activa con /impeccable hooks on).'}};
 // los comandos que necesita el ejercicio abierto: el de diseño (hay css/) o el de ponytail
-const hint=E=>(webLab(E)?['claude plugin install frontend-design@'+OFFICIAL,'claude plugin marketplace add pbakaus/impeccable','claude plugin install impeccable@impeccable']:['claude plugin marketplace add DietrichGebert/ponytail','claude plugin install ponytail@ponytail']).map(l=>'  '+l).join('\n');
+const hint=E=>(E.lab==='grill'?['claude plugin install mattpocock-skills@'+OFFICIAL]:webLab(E)?['claude plugin install frontend-design@'+OFFICIAL,'claude plugin marketplace add pbakaus/impeccable','claude plugin install impeccable@impeccable']:['claude plugin marketplace add DietrichGebert/ponytail','claude plugin install ponytail@ponytail']).map(l=>'  '+l).join('\n');
 function plugin(E,a){ const sub=a[0];
   if(sub==='marketplace'&&a[1]==='add'){ const repo=a[2]||''; if(!/\//.test(repo)){ W(E,'⎿ Uso: claude plugin marketplace add USUARIO/REPO','e'); return; }
     const n=Object.keys(PLUGINS).find(k=>PLUGINS[k].repo&&new RegExp(PLUGINS[k].mkt,'i').test(repo));
@@ -412,7 +415,27 @@ function plugin(E,a){ const sub=a[0];
     if(!P||(m&&m!==P.mkt)){ W(E,`⎿ Plugin «${a[1]||''}» no encontrado. Prueba:\n`+hint(E),'e'); return; }
     if(P.mkt!==OFFICIAL&&!E.mkts.has(P.mkt)){ W(E,`⎿ Plugin ${n} no encontrado en ningún marketplace. Añádelo antes: claude plugin marketplace add ${P.repo}`,'e'); return; }
     E.plugins.add(n); E.f.add('plugin:'+n); W(E,`⎿ Instalado ${n}@${P.mkt}\n  ${P.info}`,'ok'); return; }
-  W(E,E.plugins.size?`⎿ Plugins instalados: ${[...E.plugins].join(', ')}`:`⎿ Plugins (simulado): ninguno instalado.\n  Se instalan en el terminal:\n${hint(E)}\n  Oficiales: skill-creator, code-review… (unidad 6).`,'m'); }
+  W(E,E.plugins.size?`⎿ Plugins instalados: ${[...E.plugins].join(', ')}`:`⎿ Plugins (simulado): ninguno instalado.\n  Se instalan en el terminal:\n${hint(E)}\n  Oficiales: frontend-design, mattpocock-skills, skill-creator… (unidad 8).`,'m'); }
+/* grill-me (plugin mattpocock-skills): una pregunta cada vez, con respuesta recomendada; al final, el plan en docs/plan.md sin tocar código */
+const GRILL=[['¿La fecha límite es obligatoria?','opcional (None por defecto): las tareas que ya existen no la tienen y los tests actuales siguen pasando.'],
+  ['¿En qué formato se guarda?','texto ISO «AAAA-MM-DD», validado con date.fromisoformat: sin dependencias externas, como pide el proyecto.'],
+  ['¿Cómo se ve en listar()?','«(vence 2026-12-20)» solo si tiene fecha, y «⚠ vencida» si ya pasó.'],
+  ['¿Cómo comprobamos que funciona?','tres tests: sin fecha, con fecha válida y con formato erróneo (ValueError).']];
+const OKRE=/^(s[ií]|ok|vale|de acuerdo|perfecto|adelante|la recomendada|recomendad[ao])\b/i;
+function grillAsk(E){ const g=E.grill, q=GRILL[g.i]; W(E,`${g.i+1}/${GRILL.length} ${q[0]}\n  Recomiendo: ${q[1]}`); W(E,'  ⎿ Escribe «sí» para aceptar la recomendación, o tu propia decisión.','m'); }
+function grillStart(E,arg){ W(E,'● Skill grill-me','t'); W(E,'  ⎿ Cargadas las instrucciones: entrevista, una pregunta cada vez, con respuesta recomendada','m');
+  if(!arg){ W(E,'¿Sobre qué plan o idea te entrevisto? Escríbelo detrás del comando: /grill-me quiero …','m'); return; }
+  E.f.add('grill:start'); W(E,'● Read README.md','t'); W(E,'● Read tareas.py','t'); addCtx(E,3); E.grill={i:0,ans:[],topic:arg}; grillAsk(E); }
+function grillStep(E,txt){ const g=E.grill; txt=txt.trim();
+  if(g.i>=GRILL.length){ E.grill=null;
+    if(!/^(s[ií]|ok|vale|gu[aá]rdalo|adelante)/i.test(txt)){ W(E,'De acuerdo: no lo guardo. El resumen queda en esta conversación.','m'); return; }
+    const plan=`# Plan · ${g.topic}\n\nAcordado con /grill-me.\n\n## Decisiones\n${GRILL.map((q,k)=>`${k+1}. ${q[0]} ${g.ans[k]}`).join('\n')}\n\n## Pasos\n1. agregar() acepta la fecha y valida el formato. Criterio: fecha errónea → ValueError.\n2. listar() muestra la fecha. Criterio: salida de python tareas.py.\n3. Tests de la decisión 4. Criterio: python -m pytest en verde.\n`;
+    E.snaps.push({fs:clone(E.fs),label:'guardar el plan'});
+    E.task={steps:[{tool:'Edit',file:'docs/plan.md',apply:()=>plan,after:E=>E.f.add('grill:plan')},{say:'Plan guardado. Para construirlo: conversación nueva (/clear) e «implementa el paso 1 de docs/plan.md».'}],i:0,it:{}}; cont(E); return; }
+  const own=!OKRE.test(txt); if(own) E.f.add('grill:own');
+  g.ans.push(own?txt:GRILL[g.i][1]); g.i++; addCtx(E,1);
+  if(g.i<GRILL.length) return grillAsk(E);
+  E.f.add('grill:done'); W(E,'Resumen de lo acordado:\n'+GRILL.map((q,k)=>`  ${k+1}. ${q[0]} → ${g.ans[k]}`).join('\n'),'b'); W(E,'¿Lo guardo en docs/plan.md? (sí / no)'); }
 /* impeccable: una skill con subcomandos; el laboratorio simula critique, audit y polish */
 const IMP=[['Crear','shape · init · document · extract'],['Evaluar','critique · audit'],['Refinar','polish · bolder · quieter · distill · harden · onboard'],['Mejorar','animate · colorize · typeset · layout · delight · overdrive'],['Arreglar','clarify · adapt · optimize'],['Iterar','live · generate']];
 function impeccable(E,rest){ const sub=(rest[0]||'').toLowerCase(), tg=rest[1]||'index.html';
@@ -660,9 +683,17 @@ const SPECS={
   checks:[['Sin plugin, Claude ha hecho un diseño genérico',E=>has(E,'designGen'),'Pide: rediseña la página de inscripción'],['Has deshecho ese diseño con Rewind',E=>has(E,'rewind')&&!/Inter/.test(E.fs['css/estilo.css']),'⟲ sobre tu mensaje, o /rewind'],['Has instalado frontend-design desde la terminal',E=>has(E,'plugin:frontend-design'),'En el terminal: claude plugin install frontend-design@claude-plugins-official'],['La skill frontend-design se ha activado sola',E=>has(E,'fdUsed'),'Repite: rediseña la página de inscripción'],['css/estilo.css tiene una paleta propia del tema',E=>/--placa/.test(E.fs['css/estilo.css']||'')]]},
  'e-impeccable':{note:'La página de inscripción ya está rediseñada con frontend-design. Ningún plugin instalado.',setup:E=>{ openPanel(E); E.fs={}; E.git.branches.main[0].tree={}; for(const f in WEB) base(E,f,WEB[f]); base(E,'css/estilo.css',CSS_FD); },
   checks:[['Has añadido el marketplace e instalado impeccable',E=>has(E,'plugin:impeccable'),'En el terminal: claude plugin marketplace add pbakaus/impeccable y claude plugin install impeccable@impeccable'],['Has visto sus comandos con /impeccable',E=>has(E,'imp:menu'),'/impeccable'],['Has pedido una crítica de diseño',E=>has(E,'imp:critique'),'/impeccable critique index.html'],['Has pasado la auditoría técnica',E=>has(E,'imp:audit'),'/impeccable audit index.html'],['Tras /impeccable polish, la auditoría sale limpia',E=>has(E,'imp:auditOk'),'/impeccable polish index.html, acepta y repite el audit']]},
+ 'e-grill':{note:'Panel abierto en modo Manual. Ningún plugin instalado. Quieres añadir una <b>fecha límite</b> a las tareas.',setup:E=>{ openPanel(E); E.lab='grill'; },
+  checks:[['Has instalado el plugin mattpocock-skills',E=>has(E,'plugin:mattpocock-skills'),'En el terminal: claude plugin install mattpocock-skills@claude-plugins-official'],['/grill-me ha empezado la entrevista',E=>has(E,'grill:start'),'En el chat: /grill-me quiero añadir una fecha límite a las tareas'],['Has respondido todas las preguntas',E=>has(E,'grill:done'),'Responde «sí» o tu decisión a cada pregunta'],['Al menos una decisión es tuya, no la recomendada',E=>has(E,'grill:own'),'En alguna pregunta escribe tu propia respuesta'],['El plan está en docs/plan.md y no se ha tocado el código',E=>has(E,'grill:plan')&&!/fecha/.test(E.fs['tareas.py']),'Responde «sí» a guardar y pulsa Accept']]},
  'e-agentes':{note:'Panel abierto en modo Manual. <code>completar()</code> tiene un bug y el README no tiene ejemplo de uso.',setup:openPanel,
   checks:[['Has mirado el contexto antes de empezar',E=>has(E,'ctxBefore'),'/context'],['Tres subagentes han revisado un archivo cada uno',E=>['tareas.py','test_tareas.py','README.md'].every(f=>has(E,'agentRev:'+f)),'Pide: usa tres subagentes en paralelo para revisar tareas.py, test_tareas.py y README.md'],['Has vuelto a mirar el contexto: solo han llegado los resúmenes',E=>has(E,'ctxAfter'),'/context otra vez'],['Dos subagentes han trabajado a la vez: uno en tareas.py y otro en README.md',E=>has(E,'agent:fix')&&has(E,'agent:readme'),'Pide: en paralelo, un subagente para cada tarea: arregla el bug de completar y añade un ejemplo de uso al README'],['Los tests pasan y el README tiene un ejemplo',E=>pytest(E).ok&&/## Ejemplo/.test(E.fs['README.md']||''),'Acepta los cambios de los dos subagentes']]}
 };
+
+/* cajas que enseña cada ejercicio: chat · term (chat + terminal) · files (archivos, editor y chat) · el resto, VS Code completo */
+const UI={
+  ...Object.fromEntries('e-primera e-permiso e-plan e-auto e-modelo e-compact e-clear e-rewind2 e-deny e-hook e-hook2 e-mcp e-mcp2 e-mcp3 e-agentes'.split(' ').map(k=>[k,'chat'])),
+  ...Object.fromEntries('e-deshacer e-reglas2 e-ponytail e-frontend e-impeccable e-grill'.split(' ').map(k=>[k,'term'])),
+  ...Object.fromEntries('e-init e-reglas e-comando e-skill e-skill2 e-permisos'.split(' ').map(k=>[k,'files']))};
 
 /* resumen que aparece al terminar cada laboratorio: qué has trabajado, para qué sirve y cuándo actúa */
 const SUM={
@@ -689,6 +720,7 @@ const SUM={
  'e-mcp':['El servidor MCP de Playwright en .mcp.json.','Darle a Claude herramientas nuevas: un navegador real para abrir y probar webs.','Cuando la tarea necesita esas herramientas; cada uso pide permiso salvo que lo permitas.'],
  'e-mcp2':['El servidor MCP context7 de documentación.','Que Claude consulte la documentación actual en vez de responder de memoria.','Cuando pides algo de una librería; Claude llama a resolve-library-id y get-library-docs.'],
  'e-mcp3':['El servidor MCP de Blender y la integración de un modelo glTF en un visor web.','Que Claude maneje una aplicación externa y lleve el resultado a tu proyecto: modelo, animación y el código que lo carga.','Cuando la tarea necesita Blender: debe estar abierto con su addon, y cada herramienta pide permiso.'],
+ 'e-grill':['El plugin mattpocock-skills y su skill /grill-me.','Decidir tú los detalles antes de que Claude programe: una pregunta cada vez, con su recomendación.','Cuando la lanzas con /grill-me; al final deja el plan escrito en docs/plan.md.'],
  'e-ponytail':['El plugin ponytail: instalar, nivel full y /ponytail-audit.','Un plugin trae comandos y skills hechos; ponytail busca la solución más pequeña y audita por prioridades.','/ponytail-audit cuando tú lo lanzas; el nivel full queda activo en toda la sesión.'],
  'e-frontend':['El plugin oficial frontend-design: una skill sin comandos.','Que Claude diseñe con una dirección propia del tema en vez del aspecto genérico de una web hecha con IA.','Sola, cuando pides crear o rediseñar una interfaz: Claude la elige por su descripción.'],
  'e-impeccable':['El plugin impeccable: una skill con comandos para evaluar (critique, audit) y corregir (polish…).','Revisar una interfaz como lo haría un diseñador y un auditor, y arreglar lo que encuentran.','Cuando escribes /impeccable comando; su hook, si lo activas, tras cada edición de la interfaz.'],
@@ -840,6 +872,7 @@ function open(i){ if($('#lab').hidden) opener=document.activeElement; cur=(i+EX.
   const st=document.createElement('div'); st.className='ex'; st.append(...c.childNodes);
   const res=document.createElement('div'); res.id='labRes'; res.innerHTML=E.res;
   $('#labEx').replaceChildren(st,res); $('#labEx').scrollTop=0;
+  $('.vs-win').dataset.ui=UI[id]||'full';
   $('#labNote').innerHTML=spec.note?'<b>Punto de partida.</b> '+spec.note:'';
   document.body.classList.add('lab-on'); $('#lab').hidden=false; behind(true); history.replaceState(null,'','#lab-'+id);
   draw(); $('.lab-body').scrollTop=0; ($('#ccIn')||$('#vsStatus')).focus({preventScroll:true}); } // en móvil se empieza por el enunciado
@@ -902,6 +935,9 @@ function selfTest(){ const E=makeEnv('e-permiso'); termRun(E,'python -m pytest')
   termRun(X,'claude plugin marketplace add pbakaus/impeccable'); termRun(X,'claude plugin install impeccable@impeccable');
   ['/impeccable','/impeccable critique index.html','/impeccable audit index.html'].forEach(t=>go(X,t)); console.assert(!X.f.has('imp:auditOk')&&/contraste del botón 3,9:1/.test(X.chat.at(-1).a),'lab: el audit encuentra el contraste del botón');
   ['/impeccable polish index.html','/impeccable audit index.html'].forEach(t=>go(X,t)); done(X,'e-impeccable');
+  X=makeEnv('e-grill'); go(X,'/grill-me quiero añadir una fecha límite'); console.assert(!X.f.has('grill:start'),'lab: grill-me necesita el plugin');
+  termRun(X,'claude plugin install mattpocock-skills@claude-plugins-official'); go(X,'/grill-me quiero añadir una fecha límite a las tareas'); ['sí','sí','solo la fecha, sin aviso de vencida','ok','sí'].forEach(t=>go(X,t)); done(X,'e-grill');
+  console.assert(/sin aviso de vencida/.test(X.fs['docs/plan.md']||''),'lab: el plan recoge tus decisiones');
   X=makeEnv('e-agentes'); ['/context','usa tres subagentes en paralelo para revisar tareas.py, test_tareas.py y README.md','/context','en paralelo, un subagente para cada tarea: arregla el bug de completar y añade un ejemplo de uso al README'].forEach(t=>go(X,t)); done(X,'e-agentes'); }
 try{ selfTest(); }catch(e){ console.error('lab selfTest',e); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initUI); else initUI();
