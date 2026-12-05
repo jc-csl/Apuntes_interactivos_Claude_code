@@ -683,11 +683,12 @@ main:focus{outline:none}
       <tr><th>Tarea</th><th>Modelo · esfuerzo</th></tr>
       <tr><td><b>Programar día a día</b></td><td><b>Opus · medium</b></td></tr>
       <tr><td>Planificar, bug difícil, cambio que toca muchos archivos</td><td>Opus · high</td></tr>
+      <tr><td>Tarea muy compleja que Opus no resuelve</td><td><b>Fable 5.2</b> · gasta el doble de tokens</td></tr>
       <tr><td>Con plan Pro, para no agotar el límite</td><td>Sonnet · medium para construir</td></tr>
       <tr><td>Renombrar, formatear</td><td>Haiku · low</td></tr>
       <tr><td>Una pregunta sobre el código</td><td>El que tengas · low</td></tr>
     </table>
-    <p style="margin:.6em .9em;font-size:.92em"><b>Recomendado:</b> Opus · medium. Sube a high solo cuando la respuesta se quede corta.</p></div>
+    <p style="margin:.6em .9em;font-size:.92em"><b>Recomendado:</b> Opus · medium. Sube a high solo cuando la respuesta se quede corta. <b>Mythos</b>: no disponible.</p></div>
   </div>
 </section>
 
@@ -1029,6 +1030,7 @@ python tareas.py                             # terminal
       </div>
       <div class="callout warn"><b>Corto y cierto.</b> Se carga en cada mensaje, y si algo es falso Claude lo creerá siempre. Son indicaciones: lo que <b>no puede fallar</b> va en un hook (<a href="#s10-1">10.1</a>).</div>
     </div>
+    <div class="stack">
     <pre class="txt"><code># Apuntes interactivos de Ansible
 Web estática de apuntes para clase y repaso.
 Contexto: @README.md · Criterios: @docs/requisitos.md
@@ -1046,6 +1048,7 @@ Contexto: @README.md · Criterios: @docs/requisitos.md
 
 ## Nunca
 - Cambiar los criterios para que «pasen».</code></pre>
+    <p style="margin:0;font-size:.9em;color:var(--muted)"><code>ansible-lint</code> = el revisor de Ansible: avisa de errores y malas prácticas en los playbooks.</p></div>
   </div>
 </section>
 
@@ -1080,7 +1083,7 @@ Contexto: @README.md · Criterios: @docs/requisitos.md
 # ya existe: /init propone mejoras
 # añadir una norma
 > añade a CLAUDE.md: los módulos siempre con FQCN
-# abrir y editar a mano
+# ver qué CLAUDE.md se cargan y abrir uno
 > /memory</code></pre></div>
     <div class="tw"><table>
       <tr><th>Tu caso</th><th>Cómo crearlo</th></tr>
@@ -1088,6 +1091,7 @@ Contexto: @README.md · Criterios: @docs/requisitos.md
       <tr><td>Carpeta vacía, proyecto nuevo</td><td><code>/proyecto-nuevo</code> (<a href="#s6-2">6.2</a>)</td></tr>
       <tr><td>Ya tienes una plantilla buena</td><td>Cópiala y pasa <code>/init</code> para completarla</td></tr>
     </table>
+    <p style="margin:.6em .9em;font-size:.92em"><b><code>/memory</code></b>: lista los CLAUDE.md que Claude tiene cargados (el tuyo de usuario y el del proyecto) y abre el que elijas en el editor para cambiarlo a mano.</p>
     <p style="margin:.6em .9em;font-size:.92em">Tras cada decisión importante: «actualiza CLAUDE.md con lo que hemos decidido».</p></div>
   </div>
 </section>
@@ -1223,6 +1227,7 @@ $ python tareas.py</code></pre></div>
     <tr><th>Comando o botón</th><th>Qué hace</th><th>Cuándo</th></tr>
     <tr><td><code>/context</code> · ◔</td><td>Muestra qué ocupa el contexto</td><td>Va lento u olvida cosas</td></tr>
     <tr><td><code>/compact [qué conservar]</code></td><td>Resume y descarta lo viejo</td><td>Misma tarea, charla larga</td></tr>
+    <tr><td><b>Auto-compact</b> (automático)</td><td>Compacta solo cuando el contexto se llena</td><td>Activo por defecto; se apaga en <code>/config</code>. Mejor <code>/compact</code> tú antes: eliges qué conservar</td></tr>
     <tr><td><code>/clear</code> · botón ＋</td><td>Conversación nueva y vacía</td><td>Cambias de tarea</td></tr>
     <tr><td><code>/resume</code> · 🕘</td><td>Retoma una anterior</td><td>Seguir mañana</td></tr>
     <tr><td><code>/btw pregunta</code></td><td>Pregunta al margen, sin guardarla</td><td>Una duda suelta</td></tr>
@@ -1407,15 +1412,22 @@ Responde con ✓/✗ por criterio. No cambies nada.</code></pre>
     <div class="prose">
       <p class="sit"><b>Situación.</b> Antes de entregar, siempre pides lo mismo: “revisa este archivo, dime posibles errores y mejoras, sin cambiar nada”. Quieres un atajo.</p>
       <ol class="goal">
-        <li>En el explorador, crea <code>.claude/commands/revisar.md</code> con el prompt, usando <code>$ARGUMENTS</code> para el archivo. Guarda.</li>
+        <li>Crea <code>.claude/commands/revisar.md</code> con el prompt, usando <code>$ARGUMENTS</code> para el archivo: a mano con <b>＋</b> en el explorador <b>o pidiéndoselo a Claude en el chat</b>.</li>
+        <li>Comprueba en el explorador que el archivo está en <code>.claude/commands/</code>.</li>
         <li>En el panel, lánzalo: <code>/revisar tareas.py</code>.</li>
       </ol>
       <div class="cmds"><span>Interfaz</span><code>＋ Nuevo archivo</code><code>Ctrl+S</code><code>/revisar</code></div>
     </div>
-    <div class="callout"><b>Comandos de equipo.</b> Al estar en el proyecto, tus compañeros tendrán <code>/revisar</code> al hacer <code>git pull</code>. Los personales van en <code>~/.claude/commands/</code>.</div>
+    <div class="stack">
+      <div class="callout ok"><b>Todo desde el chat:</b> «crea un comando /revisar en .claude/commands/revisar.md que revise el archivo que le pase, sin cambiar nada». Claude crea el archivo en esa ruta; tú pulsas Accept.</div>
+      <div class="callout"><b>Comandos de equipo.</b> Al estar en el proyecto, tus compañeros tendrán <code>/revisar</code> al hacer <code>git pull</code>. Los personales van en <code>~/.claude/commands/</code>.</div>
+    </div>
   </div>
   <details class="sol"><summary>Solución</summary>
-<div class="codewrap"><pre class="sh"><code># [clic] ＋ en el explorador → .claude/commands/revisar.md, escribe y guarda:
+<div class="codewrap"><pre class="sh"><code># opción A · pídeselo en el chat
+> crea un comando /revisar en .claude/commands/revisar.md que revise el archivo que le pase, sin cambiar nada
+│ ● Write .claude/commands/revisar.md   [Accept]
+# opción B · [clic] ＋ en el explorador → .claude/commands/revisar.md, escribe y guarda:
 # Revisa @$ARGUMENTS. Enumera posibles errores, casos límite sin probar
 # y mejoras de legibilidad. No modifiques ningún archivo.
 > /revisar tareas.py
@@ -1704,7 +1716,7 @@ argument-hint: "&lt;idea del proyecto&gt;"
         <tr><td><code>.claude/skills/</code> del proyecto</td><td><b>Solo en ese proyecto</b></td></tr>
         <tr><td><code>~/.claude/skills/</code> (usuario)</td><td><b>En todos tus proyectos</b></td></tr>
       </table></div>
-      <div class="card tint"><b>Opción 1 · Copiar la carpeta</b><p>La skill ya hecha, con sus plantillas, está en <a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/tree/main/taller/proyecto-nuevo"><code>taller/proyecto-nuevo</code></a>. Comandos en el <a href="#t-1">taller, paso 1</a>.</p></div>
+      <div class="card tint"><b>Opción 1 · Copiar la carpeta</b><p>La skill ya hecha, con sus plantillas, está en <a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/tree/main/taller/proyecto-nuevo"><code>taller/proyecto-nuevo</code></a>. Los comandos para copiarla están en su <a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/tree/main/taller#readme">README</a>.</p></div>
       <div class="card tint"><b>Opción 2 · Pedirla en el chat</b><p>En cualquier proyecto, pega el texto de la derecha. Claude crea la skill en tu carpeta de usuario.</p></div>
       <div class="callout ok"><b>Compruébala:</b> conversación nueva (＋) y <code>/skills</code>. Úsala: <code>/proyecto-nuevo idea</code>.</div>
     </div>
@@ -1814,7 +1826,7 @@ git commit -m "Documentación y plan del proyecto"</code></pre></div>
         <tr><td><b>Comprueba e itera</b></td><td>✓/✗ y hasta 3 vueltas</td></tr>
       </table></div>
       <div class="callout"><b>¿Ya hay código?</b> Entonces no es un proyecto nuevo: usa <code>/init</code> (<a href="#s3-3">3.3</a>) y después «explícame el proyecto».</div>
-      <div class="callout copper"><b>Plan B en el taller:</b> parte del proyecto ya documentado de <a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/tree/main/taller/ejemplo-ansible"><code>taller/ejemplo-ansible</code></a> (<a href="#t-1">paso 1</a>).</div>
+      <div class="callout copper"><b>Un resultado de ejemplo:</b> <a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/tree/main/taller/ejemplo-ansible"><code>taller/ejemplo-ansible</code></a>, para comparar con el tuyo.</div>
     </div>
   </div>
 </section>
@@ -1825,7 +1837,7 @@ git commit -m "Documentación y plan del proyecto"</code></pre></div>
     <span class="kicker">Unidad 7</span>
     <h2>La terminal: el comando <code>claude</code></h2>
     <p class="lead">El mismo agente en la terminal. Hace falta para instalar plugins.</p>
-    <ul><li>Instalar <code>claude</code></li><li>Comandos básicos</li></ul>
+    <ul><li>Instalar <code>claude</code></li><li>Entrar, hablar y salir</li><li>Más comandos útiles</li></ul>
   </div>
 </section>
 
@@ -1851,23 +1863,53 @@ claude</code></pre></div></div>
   </div>
 </section>
 
-<section class="slide" id="s7-2" data-title="Comandos básicos de claude">
+<section class="slide" id="s7-2" data-title="Entrar, hablar y salir">
   <span class="kicker">7.2</span>
-  <h2>Comandos básicos de <code>claude</code></h2>
+  <h2>Entrar en una sesión, hablar y salir</h2>
+  <div class="cols">
+    <div class="codewrap"><pre class="sh"><code>cd apuntes-ansible          # la carpeta del proyecto
+claude                      # entras en la sesión
+│ ✻ Claude Code
+> ¿qué hace este proyecto?  # conversación, como en el panel
+> /model                    # los mismos comandos slash
+> /context
+> /exit                     # vuelves a la terminal</code></pre></div>
+    <div class="stack">
+      <div class="tw"><table>
+        <tr><th>Escribes</th><th>Qué pasa</th></tr>
+        <tr><td><code>claude</code></td><td>Entras: aparece el símbolo <code>&gt;</code></td></tr>
+        <tr><td>Una frase</td><td>Conversación, igual que en el chat del panel</td></tr>
+        <tr><td><code>/comando</code></td><td>Los mismos comandos slash</td></tr>
+        <tr><td><code>/exit</code> · <kbd>Ctrl</kbd>+<kbd>C</kbd> dos veces</td><td>Sales a la terminal normal</td></tr>
+      </table></div>
+      <div class="callout">Aprobar: flechas y <kbd>Enter</kbd>. Cambiar de modo: <kbd>Shift</kbd>+<kbd>Tab</kbd>.</div>
+      <div class="callout warn"><b>Dentro o fuera:</b> <code>claude plugin …</code> y <code>claude mcp …</code> se escriben <b>fuera</b> de la sesión, en la terminal normal.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s7-3" data-title="Más comandos de claude">
+  <span class="kicker">7.3</span>
+  <h2>Más comandos útiles de <code>claude</code></h2>
   <div class="cols">
     <div class="tw cmd"><table>
       <tr><th>En la terminal</th><th>Para</th></tr>
-      <tr><td><code>claude</code></td><td>Sesión en la carpeta actual</td></tr>
-      <tr><td><code>claude -c</code> · <code>claude -r</code></td><td>Continuar la última · elegir una</td></tr>
-      <tr><td><code>claude -p "…"</code></td><td>Responde y se cierra</td></tr>
-      <tr><td><code>claude plugin install …</code></td><td>Instalar plugins (<a href="#u8">unidad 8</a>)</td></tr>
-      <tr><td><code>claude mcp add …</code></td><td>Conectar un MCP (<a href="#s11-1">11.1</a>)</td></tr>
-      <tr><td><code>claude update</code> · <code>claude doctor</code></td><td>Actualizar · diagnosticar</td></tr>
+      <tr><td><code>claude "pregunta"</code></td><td>Entrar y empezar con esa pregunta</td></tr>
+      <tr><td><code>claude -c</code> · <code>claude -r</code></td><td>Continuar la última · elegir una anterior</td></tr>
+      <tr><td><code>claude -p "…"</code></td><td>Responde y se cierra (sin sesión)</td></tr>
+      <tr><td><code>claude --model sonnet</code></td><td>Entrar con ese modelo</td></tr>
+      <tr><td><code>claude --permission-mode plan</code></td><td>Entrar en modo Plan</td></tr>
+      <tr><td><code>claude plugin install …</code> · <code>uninstall</code></td><td>Plugins (<a href="#u8">unidad 8</a>)</td></tr>
+      <tr><td><code>claude mcp add …</code> · <code>claude mcp list</code></td><td>Conectar · ver los MCP (<a href="#u11">unidad 11</a>)</td></tr>
+      <tr><td><code>claude --version</code> · <code>claude update</code></td><td>Ver la versión · actualizar</td></tr>
+      <tr><td><code>claude doctor</code> · <code>claude --help</code></td><td>Diagnosticar · todas las opciones</td></tr>
     </table></div>
     <div class="stack">
       <div class="codewrap"><pre class="sh"><code># Ejemplo: tareas sueltas que no alargan tu conversación
 claude -p "resume docs/requisitos.md en 5 líneas" > resumen.md
-git diff | claude -p "escribe el mensaje de commit"</code></pre></div>
+git diff | claude -p "escribe el mensaje de commit"
+# seguir mañana donde lo dejaste
+claude -c</code></pre></div>
       <div class="callout warn"><b>Con <code>-p</code> nadie aprueba:</b> solo hace lo permitido de antemano.</div>
     </div>
   </div>
@@ -1896,7 +1938,6 @@ git diff | claude -p "escribe el mensaje de commit"</code></pre></div>
         <li><b>Proyecto</b> (<code>--scope project</code>): solo en esta carpeta. Se apunta en <code>.claude/settings.json</code>, va a Git y lo recibe el equipo</li>
         <li>Los archivos se descargan siempre en <code>~/.claude/plugins/</code></li>
       </ul>
-      <div class="callout warn"><b>Plugins que se pisan:</b> frontend-design e impeccable hacen lo mismo (diseño de interfaces) y los dos se activan al pedir una web. Instala <b>solo uno</b>.</div>
       <div class="callout warn"><b>Si no lo usas, desinstálalo:</b> cada plugin carga su descripción en todas las conversaciones y gasta contexto. Y es código de terceros: instala solo lo que conozcas.</div>
     </div>
     <div class="stack">
@@ -1910,13 +1951,7 @@ claude plugin install NOMBRE@CATALOGO --scope project
 > /plugins
 # ¿ya no lo usas? quítalo
 claude plugin uninstall NOMBRE@CATALOGO</code></pre></div>
-      <div class="tw cmd"><table>
-        <tr><th>Plugin</th><th>Instalar (en la terminal)</th></tr>
-        <tr><td><b>ponytail</b></td><td><code>claude plugin marketplace add DietrichGebert/ponytail</code><br><code>claude plugin install ponytail@ponytail</code></td></tr>
-        <tr><td><b>frontend-design</b></td><td><code>claude plugin install frontend-design@claude-plugins-official</code></td></tr>
-        <tr><td><b>impeccable</b></td><td><code>claude plugin marketplace add pbakaus/impeccable</code><br><code>claude plugin install impeccable@impeccable</code></td></tr>
-        <tr><td><b>grill-me</b></td><td><code>claude plugin install mattpocock-skills@claude-plugins-official</code></td></tr>
-      </table></div>
+      <div class="callout ok"><b>Cada plugin trae su comando de instalación</b> en su diapositiva (8.2 a 8.5).</div>
     </div>
   </div>
 </section>
@@ -1927,6 +1962,10 @@ claude plugin uninstall NOMBRE@CATALOGO</code></pre></div>
   <div class="cols">
     <div class="stack">
       <p class="lead" style="margin:0">Hace que Claude trabaje como un <b>programador senior perezoso</b>: el cambio más pequeño que resuelve todo, sin código «por si acaso». Menos código, menos tokens.</p>
+      <div class="codewrap"><pre class="sh"><code># instalar: en la terminal, fuera de claude
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin install ponytail@ponytail
+# después, en VS Code: conversación nueva (＋)</code></pre></div>
       <div class="tw cmd"><table>
         <tr><th>Comando</th><th>Para</th></tr>
         <tr><td><code>/ponytail lite|full|ultra</code></td><td>Activar con un nivel (full por defecto)</td></tr>
@@ -1957,6 +1996,9 @@ claude plugin uninstall NOMBRE@CATALOGO</code></pre></div>
   <div class="cols">
     <div class="stack">
       <p class="lead" style="margin:0">Una skill que Claude usa <b>sola</b> cuando creas o rediseñas una interfaz: elige una dirección visual, tipografía y color, y evita el aspecto de «plantilla genérica».</p>
+      <div class="codewrap"><pre class="sh"><code># instalar: en la terminal, fuera de claude
+claude plugin install frontend-design@claude-plugins-official
+# después, en VS Code: conversación nueva (＋)</code></pre></div>
       <div class="cols">
         <div class="card bad"><h3>Sin el plugin</h3><p>Degradado morado, Inter, tarjetas iguales: «parece hecho con IA».</p></div>
         <div class="card ok"><h3>Con el plugin</h3><p>Una idea visual propia, coherente en toda la web.</p></div>
@@ -1981,6 +2023,10 @@ claude plugin uninstall NOMBRE@CATALOGO</code></pre></div>
   <div class="cols">
     <div class="stack">
       <p class="lead" style="margin:0">Un revisor de diseño con <b>un comando y muchas acciones</b>: <code>/impeccable acción objetivo</code>.</p>
+      <div class="codewrap"><pre class="sh"><code># instalar: en la terminal, fuera de claude
+claude plugin marketplace add pbakaus/impeccable
+claude plugin install impeccable@impeccable
+# después, en VS Code: conversación nueva (＋)</code></pre></div>
       <div class="tw cmd"><table>
         <tr><th>Para</th><th>Acciones</th></tr>
         <tr><td><b>Evaluar</b></td><td><code>critique</code> (experiencia de uso, con nota) · <code>audit</code> (accesibilidad, rendimiento, móvil)</td></tr>
@@ -2016,7 +2062,10 @@ claude plugin uninstall NOMBRE@CATALOGO</code></pre></div>
         <tr><td><code>/grill-with-docs</code></td><td>Igual, y además escribe un glosario y las decisiones</td></tr>
         <tr><td><code>/handoff</code></td><td>Resume la sesión para seguir en otra</td></tr>
       </table></div>
-      <div class="callout">Viene en el plugin <b>mattpocock-skills</b>, de Matt Pocock (<code>claude plugin install mattpocock-skills@claude-plugins-official</code>).</div>
+      <div class="callout">Viene en el plugin <b>mattpocock-skills</b>, de Matt Pocock.</div>
+      <div class="codewrap"><pre class="sh"><code># instalar: en la terminal, fuera de claude
+claude plugin install mattpocock-skills@claude-plugins-official
+# después, en VS Code: conversación nueva (＋)</code></pre></div>
     </div>
     <div class="stack">
       <div class="codewrap"><pre class="sh"><code># Ejemplo, con Opus y en modo Plan
@@ -2234,14 +2283,17 @@ claude plugin install impeccable@impeccable
       </table></div>
     </div>
     <div class="stack">
-      <pre class="txt"><code>// .claude/settings.json
-{ "permissions": {
-    "allow": ["Bash(ansible-lint:*)"],
-    "deny":  ["Read(./.env)", "Bash(rm:*)"] } }</code></pre>
-      <div class="codewrap"><pre class="sh"><code># Ejemplo
-> añade un permiso para que ansible-lint no pregunte
-  y prohíbe leer .env
+      <div class="codewrap"><pre class="sh"><code># Ejemplo: git status y git diff solo miran,
+# así que pueden ir sin preguntar
+> deja que ejecutes git status y git diff sin
+  preguntarme, y prohíbe leer el archivo .env
+│ ● Edit .claude/settings.json   [Accept]
 > /permissions              # compruébalo</code></pre></div>
+      <pre class="txt"><code>// .claude/settings.json (lo ha creado Claude)
+{ "permissions": {
+    "allow": ["Bash(git status)", "Bash(git diff:*)"],
+    "deny":  ["Read(./.env)"] } }</code></pre>
+      <div class="callout ok"><b>¿Dónde lo ha guardado?</b> Mira <code>.claude/settings.json</code> en el explorador.</div>
     </div>
   </div>
 </section>
@@ -2311,7 +2363,7 @@ claude plugin install impeccable@impeccable
     <span class="kicker">Unidad 10</span>
     <h2>Hooks</h2>
     <p class="lead">Tus scripts, que se ejecutan siempre en un evento.</p>
-    <ul><li>Eventos: antes y después de una acción</li><li>Bloquear o comprobar</li><li>🧪 Practica: <a href="#e-hook">2 ejercicios</a> al final de la unidad</li></ul>
+    <ul><li>Eventos: antes y después de una acción</li><li>Crearlo pidiéndolo en el chat y ver dónde queda</li><li>🧪 Practica: <a href="#e-hook">2 ejercicios</a> al final de la unidad</li></ul>
   </div>
 </section>
 
@@ -2331,15 +2383,42 @@ claude plugin install impeccable@impeccable
       <div class="tw"><table>
         <tr><th>Evento</th><th>Cuándo</th><th>Ejemplo</th></tr>
         <tr><td><code>PreToolUse</code></td><td>Antes de una acción; puede <b>bloquear</b></td><td>Proteger <code>.env</code></td></tr>
-        <tr><td><code>PostToolUse</code></td><td>Después de una acción</td><td><code>ansible-lint</code> tras cada edición</td></tr>
+        <tr><td><code>PostToolUse</code></td><td>Después de una acción</td><td>Ejecutar los tests tras cada edición</td></tr>
         <tr><td><code>SessionStart</code></td><td>Al empezar</td><td>Cargar reglas (así arranca ponytail)</td></tr>
         <tr><td><code>Stop</code></td><td>Al terminar la respuesta</td><td>Una notificación</td></tr>
       </table></div>
-      <div class="codewrap"><pre class="sh"><code># Ejemplo
-> crea un hook que ejecute ansible-lint después
-  de cada edición de ejemplos/
-> /hooks                    # compruébalo</code></pre></div>
-      <div class="callout warn">Se ejecuta con tus permisos: <b>revisa el script</b> antes de aceptarlo.</div>
+      <div class="callout warn">Se ejecuta con tus permisos: <b>revisa el script</b> antes de aceptarlo. Cómo crearlo: <a href="#s10-2">10.2</a>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s10-2" data-title="Crear un hook con texto">
+  <span class="kicker">10.2</span>
+  <h2>Crear un hook pidiéndolo en el chat</h2>
+  <div class="cols">
+    <div class="codewrap"><pre class="sh"><code># 1. Pídelo con texto
+> crea un hook que impida leer o editar el archivo
+  .env. Guarda el script en .claude/hooks/ y la
+  configuración en .claude/settings.json
+│ ● Write .claude/hooks/proteger-env.sh   [Accept]
+│ ● Edit .claude/settings.json            [Accept]
+# 2. Compruébalo
+> /hooks
+│ PreToolUse · Read|Edit|Write → proteger-env.sh
+> lee el archivo .env
+│ ⛔ Bloqueado por el hook: .env está protegido</code></pre></div>
+    <div class="stack">
+      <div class="tree">.claude/
+├── settings.json          <i># CUÁNDO: el evento y qué script</i>
+└── hooks/
+    └── proteger-env.sh    <i># QUÉ: tu script</i></div>
+      <pre class="txt"><code>// .claude/settings.json
+"hooks": { "PreToolUse": [{
+  "matcher": "Read|Edit|Write",
+  "hooks": [{ "type": "command",
+    "command": ".claude/hooks/proteger-env.sh" }] }] }</code></pre>
+      <div class="callout ok"><b>Otro:</b> «crea un hook que ejecute los tests después de cada edición» → <code>PostToolUse</code>.</div>
+      <div class="callout"><b>Dónde:</b> <code>.claude/settings.json</code> (equipo) · <code>settings.local.json</code> (solo tú) · <code>~/.claude/settings.json</code> (todos tus proyectos).</div>
     </div>
   </div>
 </section>
@@ -2410,7 +2489,7 @@ claude plugin install impeccable@impeccable
     <span class="kicker">Unidad 11</span>
     <h2>MCP: conectar aplicaciones</h2>
     <p class="lead">Herramientas externas para Claude: navegador, documentación, Blender…</p>
-    <ul><li>Qué es y cómo se añade</li><li>Ejemplo: tu navegador</li><li>🧪 Practica: <a href="#e-mcp">3 ejercicios</a> al final de la unidad</li></ul>
+    <ul><li>Qué es y cómo se añade</li><li>Añadirlo pidiéndolo en el chat y ver dónde queda</li><li>Ejemplo: tu navegador</li><li>🧪 Practica: <a href="#e-mcp">3 ejercicios</a> al final de la unidad</li></ul>
   </div>
 </section>
 
@@ -2442,8 +2521,40 @@ claude mcp add context7 -- npx -y @upstash/context7-mcp
   </div>
 </section>
 
-<section class="slide" id="s11-2" data-title="Ejemplo: navegador con tu sesión">
+<section class="slide" id="s11-2" data-title="Añadir un MCP con texto">
   <span class="kicker">11.2</span>
+  <h2>Añadir un MCP pidiéndolo en el chat</h2>
+  <div class="cols">
+    <div class="codewrap"><pre class="sh"><code># 1. Pídelo con texto
+> añade a este proyecto el servidor MCP de
+  Playwright para que puedas abrir mi web
+│ ● Bash claude mcp add --scope project playwright
+│        -- npx @playwright/mcp@latest   [Allow]
+│ Guardado en .mcp.json, en la raíz del proyecto
+# 2. Compruébalo: conversación nueva (＋)
+> /mcp
+│ playwright ✔ connected
+# 3. Úsalo
+> abre index.html y comprueba que el menú funciona</code></pre></div>
+    <div class="stack">
+      <div class="tw"><table>
+        <tr><th><code>--scope</code></th><th>Dónde se guarda</th><th>Quién lo tiene</th></tr>
+        <tr><td><code>local</code> (por defecto)</td><td><code>~/.claude.json</code>, para esta carpeta</td><td>Solo tú, solo aquí</td></tr>
+        <tr><td><code>project</code></td><td><code>.mcp.json</code> en el proyecto</td><td>El equipo (va a Git)</td></tr>
+        <tr><td><code>user</code></td><td><code>~/.claude.json</code></td><td>Tú, en todos tus proyectos</td></tr>
+      </table></div>
+      <pre class="txt"><code>// .mcp.json (lo ha creado Claude)
+{ "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"] } } }</code></pre>
+      <div class="callout ok"><b>¿Dónde está?</b> Abre <code>.mcp.json</code> en el explorador. La primera vez, Claude te pide aprobar sus servidores.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s11-3" data-title="Ejemplo: navegador con tu sesión">
+  <span class="kicker">11.3</span>
   <h2>Ejemplo MCP: tu navegador, con la sesión ya iniciada</h2>
   <div class="cols wide-l">
     <div class="codewrap"><pre class="sh"><code># una vez: extensión «Playwright MCP Bridge» en Chrome o Edge
@@ -2624,8 +2735,8 @@ claude mcp add navegador -- npx @playwright/mcp@latest --extension
   <div>
     <span class="kicker">Unidad 13</span>
     <h2>Taller: apuntes interactivos de Ansible</h2>
-    <p class="lead">Un proyecto nuevo de principio a fin, usando todo lo anterior.</p>
-    <ul><li>Qué vamos a construir</li><li>Preparar el equipo</li><li><code>/proyecto-nuevo</code>: entrevista, documentos y plan</li><li>La skill del proyecto <code>/nuevo-tema</code></li><li>Construir, diseñar, revisar y publicar</li></ul>
+    <p class="lead">Un proyecto nuevo de principio a fin, paso a paso desde un equipo recién instalado.</p>
+    <ul><li>Qué vamos a construir</li><li>Preparar: carpeta, skill, <code>claude</code> y plugins</li><li><code>/proyecto-nuevo</code>: entrevista, documentos y plan</li><li>La skill del proyecto <code>/nuevo-tema</code></li><li>Construir, diseñar, revisar y publicar</li></ul>
   </div>
 </section>
 
@@ -2636,14 +2747,11 @@ claude mcp add navegador -- npx @playwright/mcp@latest --extension
     <div class="stack">
       <p style="margin:0">Una web de apuntes de Ansible <b>como esta</b>: 8 temas, cada uno con concepto, ejemplo probado y ejercicio con solución. Modo presentación para clase. HTML, CSS y JavaScript <b>sin librerías</b>.</p>
       <ol class="steps">
-        <li><b>Preparar</b> el equipo (una vez)</li>
-        <li><b>Repositorio</b> en GitHub</li>
-        <li><b><code>/proyecto-nuevo</code></b>: entrevista y documentos</li>
-        <li><b>Revisar</b> README, requisitos y CLAUDE.md</li>
-        <li><b>Plan</b> y primer commit</li>
-        <li>Skill del proyecto <b><code>/nuevo-tema</code></b></li>
-        <li><b>Construir</b> tema a tema</li>
-        <li><b>Diseño</b>, <b>revisión</b> y <b>publicar</b></li>
+        <li><b>Preparar</b>: carpeta, skill <code>/proyecto-nuevo</code>, <code>claude</code> y plugins <small>(pasos 1–5)</small></li>
+        <li><b><code>/proyecto-nuevo</code></b>: entrevista y documentos <small>(6–8)</small></li>
+        <li><b>Plan</b>, primer commit y skill <code>/nuevo-tema</code> <small>(9–10)</small></li>
+        <li><b>Construir</b>, diseñar y revisar <small>(11–13)</small></li>
+        <li><b>Subir</b> a GitHub y publicar <small>(14)</small></li>
       </ol>
     </div>
     <div class="demo-ans" aria-label="Maqueta del resultado: una diapositiva del tema 4">
@@ -2668,66 +2776,160 @@ claude mcp add navegador -- npx @playwright/mcp@latest --extension
   </div>
 </section>
 
-<section class="slide" id="t-1" data-title="Paso 1 · Preparar el equipo">
+<section class="slide" id="t-1" data-title="Paso 1 · Crear la carpeta">
   <span class="kicker">Taller · paso 1</span>
-  <h2>Preparar el equipo: la skill y los plugins (una vez)</h2>
+  <h2>Crear la carpeta del proyecto</h2>
   <div class="cols wide-l">
     <div>
-      <p style="margin:0 0 .4em">Copia la skill <code>proyecto-nuevo</code> a tu carpeta personal <code>~/.claude/skills</code>:</p>
-      <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="win" aria-selected="true">Windows PowerShell</button><button type="button" data-tab="lin" aria-selected="false">Bash (Linux, macOS, Git Bash)</button></div>
-      <div data-pane="win"><div class="codewrap"><pre class="sh"><code>git clone https://github.com/jc-csl/Apuntes_interactivos_Claude_code.git $HOME\apuntes-claude
-New-Item -ItemType Directory -Force $HOME\.claude\skills | Out-Null
-Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\proyecto-nuevo $HOME\.claude\skills\</code></pre></div></div>
-      <div data-pane="lin" hidden><div class="codewrap"><pre class="sh"><code>git clone https://github.com/jc-csl/Apuntes_interactivos_Claude_code.git ~/apuntes-claude
-mkdir -p ~/.claude/skills
-cp -r ~/apuntes-claude/taller/proyecto-nuevo ~/.claude/skills/</code></pre></div></div>
-      <p style="margin:.6em 0 .4em">Y los plugins del taller, en la misma terminal:</p>
-      <div class="codewrap"><pre class="sh"><code>claude plugin install mattpocock-skills@claude-plugins-official
-# diseño: solo uno (aquí impeccable, que crea y revisa)
-claude plugin marketplace add pbakaus/impeccable
-claude plugin install impeccable@impeccable</code></pre></div>
+      <p style="margin:0 0 .4em">Abre una terminal y escribe, línea a línea:</p>
+      <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="win" aria-selected="true">Windows PowerShell</button><button type="button" data-tab="lin" aria-selected="false">Linux / macOS</button></div>
+      <div data-pane="win"><div class="codewrap"><pre class="sh"><code>cd $HOME\Documents              # tu carpeta de proyectos
+mkdir apuntes-ansible
+cd apuntes-ansible
+git init                         # control de versiones
+code .                           # abre VS Code aquí</code></pre></div></div>
+      <div data-pane="lin" hidden><div class="codewrap"><pre class="sh"><code>cd ~
+mkdir apuntes-ansible
+cd apuntes-ansible
+git init
+code .</code></pre></div></div>
     </div>
     <div class="stack">
-      <div class="callout ok"><b>Compruébalo:</b> en VS Code, conversación nueva (＋) y <code>/skills</code>: debe salir <b>proyecto-nuevo</b>.</div>
-      <div class="callout copper"><b>¿Sin terminal?</b> Pídesela a Claude en el chat: pega el texto de la <a href="#s6-3">diapositiva 6.3</a> y la crea en tu carpeta de usuario.</div>
-      <div class="callout"><b>¿Por qué en <code>~/.claude</code>?</b> Es una skill <b>personal</b>: la usarás en todos tus proyectos nuevos, no solo en este.</div>
-      <div class="callout warn"><b>Otro equipo = repetir este paso.</b> Tu carpeta <code>~/.claude</code> no viaja con Git.</div>
+      <div class="callout"><b>«¿Confías en los autores?»</b> Sí: es tu carpeta.</div>
+      <div class="callout ok"><b>Empieza vacía:</b> no se clona nada. La skill del paso 6 escribirá los documentos.</div>
+      <div class="callout copper"><b>¿Tienes un enunciado?</b> Crea la carpeta <code>docs/</code> y ponlo dentro: la skill lo leerá.</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-2" data-title="Paso 2 · Repositorio">
+<section class="slide" id="t-2" data-title="Paso 2 · Skill /proyecto-nuevo">
   <span class="kicker">Taller · paso 2</span>
-  <h2>Crear el repositorio y abrirlo en VS Code</h2>
-  <div class="cols wide-l">
+  <h2>Crear tu skill <code>/proyecto-nuevo</code> desde el chat</h2>
+  <div class="cols wide-r">
     <div class="stack">
       <ol class="steps">
-        <li><a href="https://github.com/new">github.com/new</a> → nombre <code>apuntes-ansible</code> → ✓ <b>Add a README</b> → <i>Create</i></li>
-        <li>Botón verde <b>Code</b> → copia la URL</li>
-        <li>Clona y abre en VS Code:</li>
+        <li>Abre el panel de Claude: <b>✻</b> en la barra de estado o <kbd>Ctrl</kbd>+<kbd>Esc</kbd></li>
+        <li>Pulsa <b>Copiar</b> en el texto de la derecha y pégalo en el chat</li>
+        <li>Acepta los archivos: se crean en <code>~/.claude/skills/proyecto-nuevo/</code></li>
+        <li>Conversación nueva (＋) y <code>/skills</code>: debe salir <b>proyecto-nuevo</b></li>
       </ol>
-      <div class="codewrap"><pre class="sh"><code>cd Documentos                     # tu carpeta de proyectos
-git clone https://github.com/TU-USUARIO/apuntes-ansible.git
-cd apuntes-ansible
-code .                            # abre VS Code aquí</code></pre></div>
+      <div class="callout ok"><b>Skill de usuario:</b> sirve en todos tus proyectos. Se crea una vez en cada equipo.</div>
+    </div>
+    <div class="codewrap light"><pre class="txt"><code>Crea una skill de USUARIO en ~/.claude/skills/proyecto-nuevo/
+(no en este proyecto: la quiero en todos mis proyectos).
+
+name: proyecto-nuevo
+description: Arranca un proyecto nuevo en una carpeta vacía
+o recién clonada: entrevista, README, requisitos, CLAUDE.md
+y plan. Úsala cuando pidan empezar, crear o arrancar un
+proyecto nuevo.
+
+Pasos de la skill:
+1. Mira qué hay: lee todo docs/ (enunciado,
+   especificaciones…) y los archivos que te nombre. Si ya
+   hay README, requisitos o CLAUDE.md, complétalos; no
+   cambies mis especificaciones. Si ya hay código, /init.
+2. Entrevístame: UNA pregunta cada vez, con tu respuesta
+   recomendada, y solo lo que los documentos no digan.
+   Objetivo, para quién, tecnología y límites,
+   funcionalidades, cómo se comprueba y qué queda fuera.
+   Resume lo acordado y espera mi «ok».
+3. Escribe README.md (para personas), docs/requisitos.md
+   (criterios de aceptación que se comprueben con sí o no,
+   y fuera de alcance) y CLAUDE.md (menos de 60 líneas:
+   comandos, estructura, normas, «Cómo trabajamos» y
+   «Nunca»). Enséñamelos antes de guardarlos.
+   - Cómo trabajamos: preguntar y plan antes de un cambio
+     grande; un paso cada vez; consultar la documentación
+     actual; al terminar, comprobaciones y ✓/✗ por criterio;
+     si falla o es mejorable, corregir y volver a comprobar
+     (máximo 3 vueltas); cómo lo pruebo en 3 pasos y
+     mensaje de commit.
+   - Nunca: cambiar tests o criterios para que pasen;
+     git push sin mi visto bueno.
+4. Plan en docs/plan.md, en pasos pequeños y comprobables.
+   Espera mi «ok».
+5. Comprueba cada documento contra lo acordado: ✓/✗ por
+   punto. ¿Criterios con sí o no? ¿CLAUDE.md corto?
+6. Itera: si algo falla o se puede mejorar, corrígelo y
+   vuelve a comprobar (máximo 3 vueltas). Si no se
+   consigue, para y explica qué lo impide.
+7. Entrega: archivos creados, qué has comprobado, primer
+   paso y mensaje de commit.
+
+Guarda también en su carpeta plantillas/ una plantilla de
+README.md, requisitos.md y CLAUDE.md con esas secciones.</code></pre></div>
+  </div>
+</section>
+
+<section class="slide" id="t-3" data-title="Paso 3 · Instalar claude">
+  <span class="kicker">Taller · paso 3</span>
+  <h2>Instalar <code>claude</code> en la terminal</h2>
+  <div class="cols wide-l">
+    <div>
+      <p style="margin:0 0 .4em">Los plugins se instalan con el comando <code>claude</code>. En la terminal de VS Code (<kbd>Ctrl</kbd>+<kbd>ñ</kbd>):</p>
+      <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="win" aria-selected="true">Windows PowerShell</button><button type="button" data-tab="lin" aria-selected="false">Linux / macOS</button></div>
+      <div data-pane="win"><div class="codewrap"><pre class="sh"><code>irm https://claude.ai/install.ps1 | iex   # instalador oficial
+# cierra la terminal y abre otra (＋)
+claude --version                           # ¿instalado?
+claude                                     # 1.ª vez: inicia sesión
+> /exit                                    # sal de la sesión</code></pre></div></div>
+      <div data-pane="lin" hidden><div class="codewrap"><pre class="sh"><code>curl -fsSL https://claude.ai/install.sh | bash
+# cierra la terminal y abre otra (＋)
+claude --version
+claude                                     # 1.ª vez: inicia sesión
+> /exit</code></pre></div></div>
     </div>
     <div class="stack">
-      <div class="callout"><b>«¿Confías en los autores?»</b> Sí: es tu proyecto.</div>
-      <div class="callout ok"><b>Plan B (caso B):</b> copia el ejemplo ya documentado y salta al <a href="#t-4">paso 4</a>.</div>
-      <div class="codewrap"><pre class="sh"><code>cp -r ~/apuntes-claude/taller/ejemplo-ansible/. .   # Bash</code></pre></div>
-      <div class="codewrap"><pre class="sh"><code>Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\ejemplo-ansible\* .
-Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\ejemplo-ansible\.claude .</code></pre></div>
+      <div class="callout warn"><b>La extensión de VS Code no instala <code>claude</code>.</b> Se instala aparte, con la misma cuenta.</div>
+      <div class="callout"><b>Windows:</b> necesita <i>Git for Windows</i>.</div>
+      <div class="callout ok"><b>Dentro y fuera:</b> <code>claude</code> entra en una sesión; <code>/exit</code> vuelve a la terminal, donde se instalan los plugins.</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-3" data-title="Paso 3 · /proyecto-nuevo">
-  <span class="kicker">Taller · paso 3</span>
-  <h2><code>/proyecto-nuevo</code>: entrevista, documentos y comprobación</h2>
+<section class="slide" id="t-4" data-title="Paso 4 · Plugin ponytail">
+  <span class="kicker">Taller · paso 4</span>
+  <h2>Instalar el plugin ponytail</h2>
+  <div class="cols">
+    <div class="codewrap"><pre class="sh"><code># en la terminal, fuera de claude
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin install ponytail@ponytail
+# en VS Code: conversación nueva (＋)
+> /plugins                  # debe salir en la lista</code></pre></div>
+    <div class="stack">
+      <div class="card tint"><b>Qué hace</b><p>Claude busca el código más simple que funciona: menos código, menos tokens. Lo usarás al construir (paso 11) y al revisar (paso 13).</p></div>
+      <div class="callout ok"><b>Actívalo:</b> <code>/ponytail full</code>. Desactívalo: <code>/ponytail off</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="t-5" data-title="Paso 5 · Plugin impeccable">
+  <span class="kicker">Taller · paso 5</span>
+  <h2>Instalar el plugin impeccable</h2>
+  <div class="cols">
+    <div class="codewrap"><pre class="sh"><code># en la terminal, fuera de claude
+claude plugin marketplace add pbakaus/impeccable
+claude plugin install impeccable@impeccable
+# en VS Code: conversación nueva (＋)
+> /plugins                  # debe salir en la lista</code></pre></div>
+    <div class="stack">
+      <div class="card tint"><b>Qué hace</b><p>Diseño: crea una dirección visual (<code>shape</code>) y la revisa y pule (<code>critique</code>, <code>audit</code>, <code>polish</code>). Lo usarás en el paso 12.</p></div>
+      <div class="callout warn"><b>Solo un plugin de diseño:</b> no instales también frontend-design; se pisan.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="t-6" data-title="Paso 6 · /proyecto-nuevo">
+  <span class="kicker">Taller · paso 6</span>
+  <h2>La orden: <code>/proyecto-nuevo</code> y la entrevista</h2>
   <div class="cols wide-l">
-    <div class="codewrap"><pre class="sh"><code># [clic] modelo → Opus · modo → Manual
-> /proyecto-nuevo apuntes interactivos de Ansible para ASIR
-│ ● Read README.md  (solo el título: lo completaré)
+    <div class="codewrap"><pre class="sh"><code># modelo → Opus · medium · modo → Manual
+> /proyecto-nuevo apuntes interactivos de Ansible para
+  ASIR: 8 temas, cada uno con concepto, ejemplo probado
+  y ejercicio con solución. Web en HTML, CSS y JS sin
+  librerías, con modo presentación para clase.
+│ Carpeta vacía: empiezo por la entrevista.
 │ 1/7 ¿Para quién? Recomiendo: alumnado que ya usa
 │ Linux y SSH pero no Ansible.
 > sí
@@ -2746,13 +2948,12 @@ Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\ejemplo-ansible\.claude .<
     <div class="stack">
       <div class="card tint"><b>Responde pensando en el resultado</b><ul class="dots" style="margin-top:.4em"><li>¿Qué temas? ¿En qué orden?</li><li>¿Qué tiene cada tema?</li><li>¿Cómo sabré que está bien hecho?</li><li>¿Qué <b>no</b> entra?</li></ul></div>
       <div class="callout ok"><b>Opus y Manual:</b> la entrevista vale mucho y es barata; y en Manual ves cada documento antes de guardarlo.</div>
-      <div class="callout">¿Quieres una entrevista más a fondo? <code>/grill-me</code> antes (<a href="#s8-5">8.5</a>).</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-4" data-title="Paso 4 · README y requisitos">
-  <span class="kicker">Taller · paso 4</span>
+<section class="slide" id="t-7" data-title="Paso 7 · README y requisitos">
+  <span class="kicker">Taller · paso 7</span>
   <h2>Revisar el README y los requisitos</h2>
   <div class="cols">
     <div class="stack">
@@ -2765,13 +2966,14 @@ Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\ejemplo-ansible\.claude .<
       <pre class="txt"><code>✗ «Los ejemplos deben ser correctos»
 ✓ «Todo YAML está en ejemplos/ y pasa
    ansible-lint sin errores»</code></pre>
+      <p style="margin:0;font-size:.9em;color:var(--muted)"><code>ansible-lint</code> = el revisor de Ansible: avisa de errores y malas prácticas en los playbooks.</p>
     </div>
   </div>
   <div class="callout copper"><b>Compara</b> con el ejemplo de <code>taller/ejemplo-ansible</code>. ¿Falta algo? «Añade a los requisitos un criterio para…».</div>
 </section>
 
-<section class="slide" id="t-5" data-title="Paso 5 · CLAUDE.md">
-  <span class="kicker">Taller · paso 5</span>
+<section class="slide" id="t-8" data-title="Paso 8 · CLAUDE.md">
+  <span class="kicker">Taller · paso 8</span>
   <h2>Revisar el CLAUDE.md: corto, cierto y útil</h2>
   <div class="cols wide-r">
     <div class="stack">
@@ -2815,8 +3017,8 @@ Contexto: @README.md · Criterios: @docs/requisitos.md
   </div>
 </section>
 
-<section class="slide" id="t-6" data-title="Paso 6 · Plan y primer commit">
-  <span class="kicker">Taller · paso 6</span>
+<section class="slide" id="t-9" data-title="Paso 9 · Plan y primer commit">
+  <span class="kicker">Taller · paso 9</span>
   <h2>El plan y el primer commit</h2>
   <div class="cols wide-l">
     <div class="codewrap"><pre class="sh"><code>│ ● Write docs/plan.md
@@ -2837,8 +3039,8 @@ Contexto: @README.md · Criterios: @docs/requisitos.md
   </div>
 </section>
 
-<section class="slide" id="t-7" data-title="Paso 7 · Skill /nuevo-tema">
-  <span class="kicker">Taller · paso 7</span>
+<section class="slide" id="t-10" data-title="Paso 10 · Skill /nuevo-tema">
+  <span class="kicker">Taller · paso 10</span>
   <h2>La skill del proyecto: <code>/nuevo-tema</code></h2>
   <div class="cols">
     <div class="stack">
@@ -2873,8 +3075,8 @@ argument-hint: "&lt;tema&gt;"
   </div>
 </section>
 
-<section class="slide" id="t-8" data-title="Paso 8 · Construir">
-  <span class="kicker">Taller · paso 8</span>
+<section class="slide" id="t-11" data-title="Paso 11 · Construir">
+  <span class="kicker">Taller · paso 11</span>
   <h2>Construir tema a tema</h2>
   <div class="flow">
     <div class="cop"><span class="ico">1</span><b>Pide un paso</b><small>uno solo</small></div>
@@ -2884,6 +3086,7 @@ argument-hint: "&lt;tema&gt;"
   </div>
   <div class="cols wide-l" style="margin-top:16px">
     <div class="codewrap"><pre class="sh"><code># modelo → Opus · medium (Pro: Sonnet) · modo → Edit automatically
+> /ponytail full            # el código más simple
 > paso 1 del plan
 > paso 2 del plan
 > /nuevo-tema 1 qué es ansible
@@ -2899,8 +3102,8 @@ argument-hint: "&lt;tema&gt;"
   </div>
 </section>
 
-<section class="slide" id="t-9" data-title="Paso 9 · Diseño">
-  <span class="kicker">Taller · paso 9</span>
+<section class="slide" id="t-12" data-title="Paso 12 · Diseño">
+  <span class="kicker">Taller · paso 12</span>
   <h2>Diseño con impeccable: crear, revisar y pulir</h2>
   <div class="cols">
     <div class="codewrap"><pre class="sh"><code>> /impeccable shape los apuntes: un manual técnico
@@ -2921,22 +3124,44 @@ argument-hint: "&lt;tema&gt;"
   </div>
 </section>
 
-<section class="slide" id="t-10" data-title="Paso 10 · Revisar y publicar">
-  <span class="kicker">Taller · paso 10</span>
-  <h2>Revisar, guardar y publicar</h2>
-  <div class="flow">
-    <div class="ind"><b>Revisar</b><small><code>/code-review</code></small></div>
-    <div class="cop"><b>Requisitos</b><small>uno a uno ✓</small></div>
-    <div class="ok"><b>Commit + push</b><small>a GitHub</small></div>
-    <div class="warn"><b>Publicar</b><small>GitHub Pages</small></div>
-  </div>
-  <div class="cols wide-l" style="margin-top:16px">
-    <div class="codewrap"><pre class="sh"><code>> /code-review --fix
+<section class="slide" id="t-13" data-title="Paso 13 · Revisar">
+  <span class="kicker">Taller · paso 13</span>
+  <h2>Revisar antes de publicar</h2>
+  <div class="cols wide-l">
+    <div class="codewrap"><pre class="sh"><code>> /ponytail-review          # ¿sobra algo?
+> /code-review --fix         # errores y arreglos
 > comprueba docs/requisitos.md criterio por criterio
+│ ✓ 1 … ✓ 8 · ✗ 9: falta probar con el teclado
+> arregla el 9 y vuelve a comprobar
 > actualiza CLAUDE.md con lo que hemos decidido
-> haz commit y súbelo a GitHub
-│ ● Bash git push             [Allow]</code></pre></div>
-    <div class="callout ok"><b>GitHub Pages:</b> <i>Settings → Pages → main / (root)</i>. En un minuto: <code>TU-USUARIO.github.io/<wbr>apuntes-ansible</code></div>
+> haz commit: «Apuntes completos»</code></pre></div>
+    <div class="stack">
+      <div class="callout"><b>Comprueba tú</b> lo que Claude no ve: el proyector, el móvil y que se entiende.</div>
+      <div class="callout ok"><b>Todo en verde:</b> pasa al último paso.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="t-14" data-title="Paso 14 · Subir y publicar">
+  <span class="kicker">Taller · paso 14</span>
+  <h2>Subir a GitHub y publicar la web</h2>
+  <div class="cols wide-l">
+    <div class="stack">
+      <ol class="steps">
+        <li><a href="https://github.com/new">github.com/new</a> → nombre <code>apuntes-ansible</code> → <b>sin</b> README → <i>Create repository</i></li>
+        <li>Copia la URL del repositorio y, en la terminal:</li>
+      </ol>
+      <div class="codewrap"><pre class="sh"><code>git remote add origin https://github.com/TU-USUARIO/apuntes-ansible.git
+git branch -M main
+git push -u origin main</code></pre></div>
+      <ol class="steps" start="3">
+        <li>En GitHub: <i>Settings → Pages → Branch: main / (root) → Save</i></li>
+      </ol>
+    </div>
+    <div class="stack">
+      <div class="callout ok"><b>En un minuto:</b> <code>TU-USUARIO.github.io/<wbr>apuntes-ansible</code></div>
+      <div class="callout"><b>Después, cada cambio:</b> «haz commit y súbelo a GitHub» (Claude te pide permiso para el <code>git push</code>).</div>
+    </div>
   </div>
 </section>
 
@@ -3166,8 +3391,9 @@ const GL=[
 ['Conceptos','Token','Unidad de texto que procesa el modelo (≈ ¾ de palabra). Mide el contexto, el coste y el límite de uso.','/context y /usage.'],
 ['Conceptos','Ventana de contexto','Todo lo que el modelo “tiene delante” en la conversación. Se vuelve a procesar en cada mensaje.','/context muestra qué la ocupa.'],
 ['Conceptos','Alucinación','Respuesta segura pero falsa (una función, opción o dato que no existe). Por eso se revisa y se prueba.','Pregunta por una opción de una librería y compruébala en su documentación.'],
-['Conceptos','Opus / Sonnet / Haiku','Las tres familias de modelos: potente / equilibrado / rápido y barato. Versiones actuales: 5.5. Por encima están Fable 5.2 y Mythos 5.2 (solo organizaciones verificadas).','/model opus · /model sonnet'],
+['Conceptos','Opus / Sonnet / Haiku','Las tres familias de modelos: potente / equilibrado / rápido y barato. Versiones actuales: 5.5. Por encima está Fable 5.2: gasta el doble de tokens, solo para tareas muy complejas. Mythos no está disponible.','/model opus · /model sonnet'],
 ['Conceptos','Esfuerzo (effort)','Cuánto razona el modelo antes de responder: low, medium, high, xhigh, max. Más esfuerzo, más tokens.','/effort medium'],
+['Conceptos','ansible-lint','El revisor de Ansible: lee los playbooks y avisa de errores y malas prácticas. En el taller, todo YAML debe pasarlo sin errores.','ansible-lint ejemplos/'],
 ['Conceptos','Criterio de aceptación','Frase comprobable que dice cuándo una funcionalidad está terminada. Guía a Claude y te sirve para revisar.','«Todo YAML pasa ansible-lint sin errores» (requisitos del taller).'],
 ['Entorno','Visual Studio Code','Editor de código donde se instala la extensión de Claude Code.','Ctrl+Shift+X → «Claude Code for VS Code».'],
 ['Entorno','Git','Sistema que guarda el historial de cambios del proyecto en commits.','Pide a Claude «enséñame los últimos 5 commits».'],

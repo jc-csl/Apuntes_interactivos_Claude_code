@@ -485,6 +485,10 @@ function rewindTo(E,idx){ if(idx==null){ idx=E.snaps.length-1; while(idx>0&&!E.s
 /* ── peticiones que entiende el guion (orden = prioridad) ── */
 const R=f=>({tool:'Read',file:f,ro:true});
 const INTENTS=[
+ {id:'mkcmd', re:/^(?!.*\bhooks?\b)(crea|haz|genera|escribe)\b.*(\bcomando\s+(propio|personalizado|llamado|\/)|\.claude\/commands)/i,
+  steps:(E,t)=>{ const n=(t.match(/commands\/([\w-]+)\.md/i)||t.match(/comando\s+(?:llamado\s+)?\/?([\w-]+)/i)||[])[1]||'revisar', path=`.claude/commands/${n}.md`;
+    return [{tool:'Edit',file:path,apply:()=>'Revisa @$ARGUMENTS. Enumera posibles errores, casos límite sin probar\ny mejoras de legibilidad. No modifiques ningún archivo.\n'},{say:`Comando creado en ${path}. Úsalo con /${n} y el archivo detrás: /${n} tareas.py`}]; },
+  plan:()=>['Crear .claude/commands/<nombre>.md con el prompt y $ARGUMENTS.']},
  {id:'agents', re:/subagente|en paralelo/i,
   steps:(E,t)=>{ const ALL=['tareas.py','test_tareas.py','README.md'], st=[];
     if(/revis/i.test(t)){ const fs=ALL.filter(f=>new RegExp('(^|[^\\w])'+f.replace('.','\\.'),'i').test(t)); // (^|[^\w]): tareas.py no cuenta dentro de test_tareas.py
@@ -649,8 +653,8 @@ const SPECS={
   checks:[['Claude ha añadido colorama y has visto el error',E=>has(E,'colorsAdded')],['Has vuelto atrás con Rewind',E=>has(E,'rewind'),'Pasa el ratón por tu mensaje → ⟲'],['tareas.py ya no usa colorama',E=>!/colorama/.test(E.fs['tareas.py'])],['Has comprobado que el programa vuelve a funcionar',E=>has(E,'runOk')&&has(E,'rewind'),'En el terminal: python tareas.py']]},
  'e-compact':{note:'Llevas horas en esta conversación: el indicador de contexto marca un <b>91 %</b>.',setup:E=>{ openPanel(E); E.ctx=91; E.chat=[{u:'arregla el bug de completar'},{a:'<span class="m">… (muchos mensajes, lecturas de archivos y salidas de tests) …</span>'}]; },
   checks:[['Has mirado el detalle con /context',E=>has(E,'context')],['Has compactado indicando qué conservar',E=>has(E,'compactArg'),'Ej.: /compact conserva solo lo relativo al bug de completar'],['Has abierto una nueva conversación',E=>has(E,'newConv'),'Botón ＋ arriba del panel.'],['Has consultado el historial de conversaciones',E=>has(E,'history'),'Botón 🕘 arriba del panel.']]},
- 'e-comando':{note:'Aún no hay carpeta <code>.claude/</code>. Crea archivos con <b>＋</b> en el explorador.',setup:openPanel,
-  checks:[['Existe .claude/commands/revisar.md',E=>E.fs['.claude/commands/revisar.md']!=null,'＋ en el explorador → .claude/commands/revisar.md'],['El comando usa $ARGUMENTS',E=>/\$ARGUMENTS/.test(E.fs['.claude/commands/revisar.md']||''),'¿Has guardado con Ctrl+S?'],['Has lanzado /revisar con un archivo',E=>has(E,'cmd:revisar')&&has(E,'cmdArg')],['Claude ha hecho la revisión sin modificar nada',E=>has(E,'reviewed')&&E.fs['tareas.py']===BASE['tareas.py'],'El texto del comando debe pedir una revisión (p. ej. “Revisa @$ARGUMENTS…”).']]},
+ 'e-comando':{note:'Aún no hay carpeta <code>.claude/</code>. Crea el archivo con <b>＋</b> en el explorador o pídeselo a Claude en el chat.',setup:openPanel,
+  checks:[['Existe .claude/commands/revisar.md',E=>E.fs['.claude/commands/revisar.md']!=null,'＋ en el explorador → .claude/commands/revisar.md, o pídeselo en el chat'],['El comando usa $ARGUMENTS',E=>/\$ARGUMENTS/.test(E.fs['.claude/commands/revisar.md']||''),'¿Has guardado con Ctrl+S?'],['Has lanzado /revisar con un archivo',E=>has(E,'cmd:revisar')&&has(E,'cmdArg')],['Claude ha hecho la revisión sin modificar nada',E=>has(E,'reviewed')&&E.fs['tareas.py']===BASE['tareas.py'],'El texto del comando debe pedir una revisión (p. ej. “Revisa @$ARGUMENTS…”).']]},
  'e-skill':{note:'Panel abierto. No hay skills en el proyecto.',setup:openPanel,
   checks:[['Existe .claude/skills/<nombre>/SKILL.md con name y description',E=>skills(E).some(k=>k.name&&k.desc),'Pide en el chat: crea una skill llamada informe-tests que… (o escríbela tú con ＋).'],['La descripción dice cuándo usarla (informe de tests)',E=>skills(E).some(k=>/informe/i.test(k.desc))],['Has abierto el SKILL.md en el editor',E=>[...E.f].some(x=>/^open:\.claude\/skills\//.test(x))],['Has empezado una conversación nueva',E=>has(E,'newConv')],['Claude ha elegido la skill por sí solo',E=>has(E,'skillUsed'),'En la conversación nueva pide: hazme el informe de los tests'],['Existe informe-tests.md',E=>E.fs['informe-tests.md']!=null]]},
  'e-modelo':{note:'Panel abierto con Sonnet y esfuerzo medium.',setup:openPanel,
@@ -937,6 +941,7 @@ function selfTest(){ const E=makeEnv('e-permiso'); termRun(E,'python -m pytest')
   // rewind solo deshace ediciones de Claude: el commit y el borrado de __pycache__ se quedan
   X=makeEnv('e-deshacer'); go(X,'arregla el bug'); go(X,'haz commit'); go(X,'borra la carpeta __pycache__'); rewindTo(X,0);
   console.assert(/Corrige/.test(git(X,['log']))&&!Object.keys(X.fs).some(k=>k.startsWith('__pycache__'))&&!FIX.test(X.fs['tareas.py']),'lab: rewind no deshace commits ni comandos');
+  X=makeEnv('e-comando'); go(X,'crea un comando /revisar en .claude/commands/revisar.md que revise el archivo que le pase, sin cambiar nada'); go(X,'/revisar tareas.py'); done(X,'e-comando');
   X=makeEnv('e-comando'); X.fs['nota.md']='x\n'; termRun(X,'git switch -c otra'); termRun(X,'git switch main'); console.assert(X.fs['nota.md']==='x\n','lab: git switch no borra archivos sin confirmar');
   X=makeEnv('e-mencion'); X.fs['test_tareas.py']+='\ndef test_mio():\n    assert False\n'; console.assert(/test_mio no se ejecuta/.test(termRun(X,'python -m pytest')),'lab: pytest avisa de los tests que no ejecuta');
   X=makeEnv('e-mcp3'); go(X,'añade el MCP de blender'); ccSend(X,b3); ccAnswer(X,'2','Always allow'); console.assert(!X.pend&&X.fs['assets/robot.glb']!=null,'lab: Always allow en MCP no vuelve a preguntar');
