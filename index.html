@@ -1826,7 +1826,7 @@ git commit -m "Documentación y plan del proyecto"</code></pre></div>
         <tr><td><b>Comprueba e itera</b></td><td>✓/✗ y hasta 3 vueltas</td></tr>
       </table></div>
       <div class="callout"><b>¿Ya hay código?</b> Entonces no es un proyecto nuevo: usa <code>/init</code> (<a href="#s3-3">3.3</a>) y después «explícame el proyecto».</div>
-      <div class="callout copper"><b>Un resultado de ejemplo:</b> <a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/tree/main/taller/ejemplo-ansible"><code>taller/ejemplo-ansible</code></a>, para comparar con el tuyo.</div>
+      <div class="callout copper"><b>Un README y unos requisitos de ejemplo:</b> <a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/tree/main/taller/ejemplo-ansible"><code>taller/ejemplo-ansible</code></a> (los usa el taller).</div>
     </div>
   </div>
 </section>
@@ -2736,7 +2736,7 @@ claude mcp add navegador -- npx @playwright/mcp@latest --extension
     <span class="kicker">Unidad 13</span>
     <h2>Taller: apuntes interactivos de Ansible</h2>
     <p class="lead">Un proyecto nuevo de principio a fin, paso a paso desde un equipo recién instalado.</p>
-    <ul><li>Qué vamos a construir</li><li>Preparar: carpeta, skill, <code>claude</code> y plugins</li><li><code>/proyecto-nuevo</code>: entrevista, documentos y plan</li><li>La skill del proyecto <code>/nuevo-tema</code></li><li>Construir, diseñar, revisar y publicar</li></ul>
+    <ul><li>Preparar: carpeta, skill, <code>claude</code> y plugins</li><li>Copiar el README y los requisitos</li><li><code>/proyecto-nuevo</code>: CLAUDE.md y plan</li><li>Construir, comprobar y auditar</li><li>Subir y publicar</li></ul>
   </div>
 </section>
 
@@ -2745,21 +2745,22 @@ claude mcp add navegador -- npx @playwright/mcp@latest --extension
   <h2>Qué vamos a construir</h2>
   <div class="cols wide-r">
     <div class="stack">
-      <p style="margin:0">Una web de apuntes de Ansible <b>como esta</b>: 8 temas, cada uno con concepto, ejemplo probado y ejercicio con solución. Modo presentación para clase. HTML, CSS y JavaScript <b>sin librerías</b>.</p>
+      <p style="margin:0">Una web de apuntes de Ansible con el <b>estilo de los apuntes de Git</b>: 7 temas, de instalarlo en WSL a los playbooks, contra servidores <b>Linux</b>. HTML, CSS y JavaScript <b>sin librerías</b>.</p>
       <ol class="steps">
-        <li><b>Preparar</b>: carpeta, skill <code>/proyecto-nuevo</code>, <code>claude</code> y plugins <small>(pasos 1–5)</small></li>
-        <li><b><code>/proyecto-nuevo</code></b>: entrevista y documentos <small>(6–8)</small></li>
-        <li><b>Plan</b>, primer commit y skill <code>/nuevo-tema</code> <small>(9–10)</small></li>
-        <li><b>Construir</b>, diseñar y revisar <small>(11–13)</small></li>
-        <li><b>Subir</b> a GitHub y publicar <small>(14)</small></li>
+        <li><b>Preparar</b>: carpeta, skill, <code>claude</code> y plugins <small>(1–5)</small></li>
+        <li><b>Copiar</b> el README y los requisitos <small>(6)</small></li>
+        <li><b><code>/proyecto-nuevo</code></b>: CLAUDE.md y plan <small>(7)</small></li>
+        <li><b>Construir</b> <small>(8)</small></li>
+        <li><b>Comprobar</b> y <b>auditar</b> <small>(9–10)</small></li>
+        <li><b>Subir</b> y publicar <small>(11)</small></li>
       </ol>
     </div>
-    <div class="demo-ans" aria-label="Maqueta del resultado: una diapositiva del tema 4">
+    <div class="demo-ans" aria-label="Maqueta del resultado: una diapositiva del tema 6">
       <div class="da-top"><b>Ansible · Apuntes</b><span>▶ Presentar</span></div>
       <div class="da-body">
-        <div class="da-side"><i>1 Qué es</i><i>2 Inventario</i><i>3 Ad hoc</i><i class="on">4 Playbooks</i><i>5 Variables</i><i>6 Handlers</i></div>
+        <div class="da-side"><i>1 Qué es</i><i>2 Instalar en WSL</i><i>3 SSH</i><i>4 Inventario</i><i>5 Comandos</i><i class="on">6 Playbooks</i></div>
         <div class="da-slide">
-          <small>TEMA 4 · EJEMPLO</small>
+          <small>TEMA 6 · EJEMPLO</small>
           <b>Tu primer playbook</b>
           <pre>- name: Servidores web
   hosts: web
@@ -2796,8 +2797,7 @@ code .</code></pre></div></div>
     </div>
     <div class="stack">
       <div class="callout"><b>«¿Confías en los autores?»</b> Sí: es tu carpeta.</div>
-      <div class="callout ok"><b>Empieza vacía:</b> no se clona nada. La skill del paso 6 escribirá los documentos.</div>
-      <div class="callout copper"><b>¿Tienes un enunciado?</b> Crea la carpeta <code>docs/</code> y ponlo dentro: la skill lo leerá.</div>
+      <div class="callout ok"><b>Empieza vacía:</b> no se clona nada.</div>
     </div>
   </div>
 </section>
@@ -2883,7 +2883,6 @@ claude                                     # 1.ª vez: inicia sesión
     <div class="stack">
       <div class="callout warn"><b>La extensión de VS Code no instala <code>claude</code>.</b> Se instala aparte, con la misma cuenta.</div>
       <div class="callout"><b>Windows:</b> necesita <i>Git for Windows</i>.</div>
-      <div class="callout ok"><b>Dentro y fuera:</b> <code>claude</code> entra en una sesión; <code>/exit</code> vuelve a la terminal, donde se instalan los plugins.</div>
     </div>
   </div>
 </section>
@@ -2898,7 +2897,7 @@ claude plugin install ponytail@ponytail
 # en VS Code: conversación nueva (＋)
 > /plugins                  # debe salir en la lista</code></pre></div>
     <div class="stack">
-      <div class="card tint"><b>Qué hace</b><p>Claude busca el código más simple que funciona: menos código, menos tokens. Lo usarás al construir (paso 11) y al revisar (paso 13).</p></div>
+      <div class="card tint"><b>Qué hace</b><p>Claude busca el código más simple que funciona: menos código, menos tokens. Lo usarás al construir (paso 8) y al auditar (paso 10).</p></div>
       <div class="callout ok"><b>Actívalo:</b> <code>/ponytail full</code>. Desactívalo: <code>/ponytail off</code>.</div>
     </div>
   </div>
@@ -2914,170 +2913,63 @@ claude plugin install impeccable@impeccable
 # en VS Code: conversación nueva (＋)
 > /plugins                  # debe salir en la lista</code></pre></div>
     <div class="stack">
-      <div class="card tint"><b>Qué hace</b><p>Diseño: crea una dirección visual (<code>shape</code>) y la revisa y pule (<code>critique</code>, <code>audit</code>, <code>polish</code>). Lo usarás en el paso 12.</p></div>
+      <div class="card tint"><b>Qué hace</b><p>Revisa el diseño: <code>audit</code> busca fallos de accesibilidad, contraste y móvil; <code>polish</code> los corrige. Lo usarás en el paso 10.</p></div>
       <div class="callout warn"><b>Solo un plugin de diseño:</b> no instales también frontend-design; se pisan.</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-6" data-title="Paso 6 · /proyecto-nuevo">
+<section class="slide" id="t-6" data-title="Paso 6 · Copiar README y requisitos">
   <span class="kicker">Taller · paso 6</span>
-  <h2>La orden: <code>/proyecto-nuevo</code> y la entrevista</h2>
+  <h2>Copiar el README y los requisitos</h2>
+  <div class="cols wide-l">
+    <div>
+      <p style="margin:0 0 .4em">Antes de <code>/proyecto-nuevo</code>, en la terminal de VS Code, dentro de la carpeta:</p>
+      <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="win" aria-selected="true">Windows PowerShell</button><button type="button" data-tab="lin" aria-selected="false">Linux / macOS</button></div>
+      <div data-pane="win"><div class="codewrap"><pre class="sh"><code>$u="https://raw.githubusercontent.com/jc-csl/Apuntes_interactivos_Claude_code/main/taller/ejemplo-ansible"
+mkdir docs
+curl.exe -o README.md "$u/README.md"
+curl.exe -o docs/requisitos.md "$u/docs/requisitos.md"</code></pre></div></div>
+      <div data-pane="lin" hidden><div class="codewrap"><pre class="sh"><code>u=https://raw.githubusercontent.com/jc-csl/Apuntes_interactivos_Claude_code/main/taller/ejemplo-ansible
+mkdir -p docs
+curl -o README.md $u/README.md
+curl -o docs/requisitos.md $u/docs/requisitos.md</code></pre></div></div>
+    </div>
+    <div class="stack">
+      <div class="card ind"><b><a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/blob/main/taller/ejemplo-ansible/README.md">README.md</a></b><p>Para personas: qué es, los 7 temas y cómo se usa.</p></div>
+      <div class="card cop"><b><a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/blob/main/taller/ejemplo-ansible/docs/requisitos.md">docs/requisitos.md</a></b><p>El encargo: WSL, entorno virtual, SSH, <code>ansible.cfg</code> e inventario, comandos, playbooks. Solo servidores Linux. Estilo de los apuntes de Git. Criterios sí/no.</p></div>
+      <div class="callout ok"><b>Léelos:</b> es lo que vas a pedir. ¿Cambiarías algo? Edítalo ahora.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="t-7" data-title="Paso 7 · /proyecto-nuevo">
+  <span class="kicker">Taller · paso 7</span>
+  <h2><code>/proyecto-nuevo</code>: CLAUDE.md y plan</h2>
   <div class="cols wide-l">
     <div class="codewrap"><pre class="sh"><code># modelo → Opus · medium · modo → Manual
-> /proyecto-nuevo apuntes interactivos de Ansible para
-  ASIR: 8 temas, cada uno con concepto, ejemplo probado
-  y ejercicio con solución. Web en HTML, CSS y JS sin
-  librerías, con modo presentación para clase.
-│ Carpeta vacía: empiezo por la entrevista.
-│ 1/7 ¿Para quién? Recomiendo: alumnado que ya usa
-│ Linux y SSH pero no Ansible.
+> /proyecto-nuevo apuntes de Ansible. Lee @README.md
+  y @docs/requisitos.md: ya está casi todo decidido.
+│ He leído README y requisitos: 7 temas, WSL y venv,
+│ solo servidores Linux, estilo de los apuntes de Git.
+│ 1/2 ¿Publicamos en GitHub Pages? Recomiendo: sí.
 > sí
-│ 2/7 ¿Tecnología? Recomiendo HTML, CSS y JS sin
-│ librerías: se abre sin conexión y se publica en Pages.
-> sí, y con modo presentación para clase
 │ …
-│ Resumen: 8 temas, formato de 5 partes… ¿ok?
-> ok
-│ ● Write README.md            [Accept] [Reject]
-│ ● Write docs/requisitos.md   [Accept] [Reject]
 │ ● Write CLAUDE.md            [Accept] [Reject]
-│ Compruebo: ✓ 8 temas · ✓ criterios sí/no
-│ ✗ falta «fuera de alcance» en requisitos
-│ Vuelta 1/3: añadido → ✓ todo correcto</code></pre></div>
+│ ● Write docs/plan.md         [Accept] [Reject]
+│ Compruebo: ✓ CLAUDE.md corto · ✓ el plan cubre
+│ los 7 temas y los 10 criterios
+> haz commit: «Documentación y plan»</code></pre></div>
     <div class="stack">
-      <div class="card tint"><b>Responde pensando en el resultado</b><ul class="dots" style="margin-top:.4em"><li>¿Qué temas? ¿En qué orden?</li><li>¿Qué tiene cada tema?</li><li>¿Cómo sabré que está bien hecho?</li><li>¿Qué <b>no</b> entra?</li></ul></div>
-      <div class="callout ok"><b>Opus y Manual:</b> la entrevista vale mucho y es barata; y en Manual ves cada documento antes de guardarlo.</div>
+      <div class="card tint"><b>La skill se adapta</b><ul class="dots" style="margin-top:.4em"><li>Lee tus documentos</li><li>Pregunta solo lo que falta</li><li>Escribe CLAUDE.md con tu forma de trabajar</li><li>Escribe el plan en <code>docs/plan.md</code></li><li>Comprueba e itera</li></ul></div>
+      <div class="callout ok"><b>Antes del «ok» al plan:</b> pasos pequeños, uno por tema.</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-7" data-title="Paso 7 · README y requisitos">
-  <span class="kicker">Taller · paso 7</span>
-  <h2>Revisar el README y los requisitos</h2>
-  <div class="cols">
-    <div class="stack">
-      <div class="card ind"><h3><a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/blob/main/taller/ejemplo-ansible/README.md">README.md</a> · para personas</h3>
-        <ul class="check" style="margin:.3em 0 0"><li>Una frase: qué es</li><li>Para quién y qué sabe ya</li><li>Tabla de temas: «al terminar sabrás…»</li><li>Cómo usarlo y cómo se prueba</li><li>Estructura de carpetas</li><li>Créditos y uso de IA</li></ul></div>
-    </div>
-    <div class="stack">
-      <div class="card cop"><h3><a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/blob/main/taller/ejemplo-ansible/docs/requisitos.md">docs/requisitos.md</a> · el encargo</h3>
-        <ul class="check" style="margin:.3em 0 0"><li>Temas con su contenido mínimo</li><li><b>Formato de cada tema</b> (5 partes)</li><li>Funcionalidades F1…F6</li><li><b>Criterios comprobables</b> con un sí o un no</li><li>Fuera de alcance</li></ul></div>
-      <pre class="txt"><code>✗ «Los ejemplos deben ser correctos»
-✓ «Todo YAML está en ejemplos/ y pasa
-   ansible-lint sin errores»</code></pre>
-      <p style="margin:0;font-size:.9em;color:var(--muted)"><code>ansible-lint</code> = el revisor de Ansible: avisa de errores y malas prácticas en los playbooks.</p>
-    </div>
-  </div>
-  <div class="callout copper"><b>Compara</b> con el ejemplo de <code>taller/ejemplo-ansible</code>. ¿Falta algo? «Añade a los requisitos un criterio para…».</div>
-</section>
-
-<section class="slide" id="t-8" data-title="Paso 8 · CLAUDE.md">
+<section class="slide" id="t-8" data-title="Paso 8 · Construir">
   <span class="kicker">Taller · paso 8</span>
-  <h2>Revisar el CLAUDE.md: corto, cierto y útil</h2>
-  <div class="cols wide-r">
-    <div class="stack">
-      <div class="tw"><table>
-        <tr><th>Sección</th><th>Por qué está</th></tr>
-        <tr><td>Primera línea + <code>@imports</code></td><td>Contexto sin repetir el README</td></tr>
-        <tr><td><b>Comandos</b></td><td>Cómo se comprueba: Claude lo ejecuta solo</td></tr>
-        <tr><td><b>Estructura</b></td><td>Dónde va cada cosa</td></tr>
-        <tr><td><b>Normas</b></td><td>Lo que no se deduce del código</td></tr>
-        <tr><td><b>Cómo trabajamos</b></td><td>El buen prompt, escrito una vez</td></tr>
-        <tr><td><b>Nunca</b></td><td>Los límites, sin excepciones</td></tr>
-      </table></div>
-      <div class="callout warn"><b>Si algo no es cierto, bórralo.</b> Claude lo creerá en cada conversación.</div>
-    </div>
-    <pre class="txt"><code># Apuntes interactivos de Ansible
-Web estática de apuntes para clase y repaso.
-Contexto: @README.md · Criterios: @docs/requisitos.md
-
-## Comandos
-- Comprobar: ansible-playbook --syntax-check … y
-  ansible-lint ejemplos/
-
-## Normas
-- HTML, CSS y JS sin librerías ni CDN.
-- Cada tema sigue el formato de requisitos; para
-  crear uno, usa la skill nuevo-tema.
-- El YAML se copia de ejemplos/. Módulos con FQCN.
-
-## Cómo trabajamos
-- Cambio grande: pregunta (UNA cada vez) y plan
-  en docs/plan.md. Espera mi «ok».
-- Un paso cada vez. No inventes parámetros.
-- Al terminar: comprobaciones y ✓/✗ por criterio.
-- Si falla o es mejorable: corrige y vuelve a
-  comprobar (máximo 3 vueltas).
-- Entrega: cómo lo veo en 3 pasos y commit.
-
-## Nunca
-- Cambiar criterios o ejemplos para que «pasen».
-- git push sin mi visto bueno.</code></pre>
-  </div>
-</section>
-
-<section class="slide" id="t-9" data-title="Paso 9 · Plan y primer commit">
-  <span class="kicker">Taller · paso 9</span>
-  <h2>El plan y el primer commit</h2>
-  <div class="cols wide-l">
-    <div class="codewrap"><pre class="sh"><code>│ ● Write docs/plan.md
-│ 1. Esqueleto: index.html, estilos, índice lateral
-│ 2. Modo presentación y soluciones desplegables
-│ 3. Tema 1 completo (modelo para los demás)
-│ 4. Temas 2 a 8, uno por paso
-│ 5. Diseño y revisión final
-│ ¿Ok?
-> divide el paso 4: un tema por paso
-> ok
-> haz commit: «Documentación inicial y plan»
-│ ● Bash git add … && git commit …   [Allow]</code></pre></div>
-    <div class="stack">
-      <div class="card tint"><b>Revisa el plan</b><ul class="check" style="margin:.3em 0 0"><li>¿Pasos pequeños?</li><li>¿Cada uno se puede comprobar?</li><li>¿Respeta «sin librerías»?</li><li>¿Cubre todos los requisitos?</li></ul></div>
-      <div class="callout ok"><b>Ahora la documentación está en Git:</b> cualquier conversación nueva parte de ella.</div>
-    </div>
-  </div>
-</section>
-
-<section class="slide" id="t-10" data-title="Paso 10 · Skill /nuevo-tema">
-  <span class="kicker">Taller · paso 10</span>
-  <h2>La skill del proyecto: <code>/nuevo-tema</code></h2>
-  <div class="cols">
-    <div class="stack">
-      <p class="lead" style="margin:0">Cada tema se hace igual: es un <b>procedimiento que se repite</b>. Una skill <b>del proyecto</b> (va a Git, la usa todo el equipo).</p>
-      <div class="codewrap"><pre class="sh"><code>> crea una skill de proyecto nuevo-tema que añada
-  un tema siguiendo el formato de docs/requisitos.md:
-  primero el ejemplo en ejemplos/ y comprobado,
-  después el HTML, el índice y el README.
-│ ● Write .claude/skills/nuevo-tema/SKILL.md
-> /skills                  # compruébalo</code></pre></div>
-      <div class="callout"><b>Personal o del proyecto:</b> <code>/proyecto-nuevo</code> sirve para cualquier proyecto (<code>~/.claude</code>); <code>/nuevo-tema</code>, solo para este (<code>.claude/</code>).</div>
-    </div>
-    <pre class="txt"><code>.claude/skills/nuevo-tema/SKILL.md
----
-name: nuevo-tema
-description: Crea un tema nuevo de los apuntes de
-  Ansible (concepto, ejemplo probado y ejercicio con
-  solución). Úsala cuando pidan añadir, crear o
-  redactar un tema, una lección o un apartado.
-argument-hint: "&lt;tema&gt;"
----
-# Nuevo tema: $ARGUMENTS
-1. Lee docs/requisitos.md y un tema hecho.
-2. Si no está en la tabla de temas, pregunta.
-3. Ejemplo en ejemplos/NN-tema.yml: syntax-check
-   y ansible-lint. Si falla, corrígelo antes.
-4. Las 5 partes del formato en index.html.
-5. Índice lateral y tabla del README.
-6. ✓/✗ por criterio; si falla o es mejorable,
-   corrige y vuelve a comprobar (máx. 3 vueltas).
-7. Archivos tocados y mensaje de commit.</code></pre>
-  </div>
-</section>
-
-<section class="slide" id="t-11" data-title="Paso 11 · Construir">
-  <span class="kicker">Taller · paso 11</span>
-  <h2>Construir tema a tema</h2>
+  <h2>Construir paso a paso</h2>
   <div class="flow">
     <div class="cop"><span class="ico">1</span><b>Pide un paso</b><small>uno solo</small></div>
     <div class="ind"><span class="ico">2</span><b>Revisa el diff</b><small>Accept / Reject</small></div>
@@ -3085,65 +2977,64 @@ argument-hint: "&lt;tema&gt;"
     <div class="warn"><span class="ico">4</span><b>Commit</b><small>y <code>/clear</code> ↺</small></div>
   </div>
   <div class="cols wide-l" style="margin-top:16px">
-    <div class="codewrap"><pre class="sh"><code># modelo → Opus · medium (Pro: Sonnet) · modo → Edit automatically
-> /ponytail full            # el código más simple
-> paso 1 del plan
-> paso 2 del plan
-> /nuevo-tema 1 qué es ansible
+    <div class="codewrap"><pre class="sh"><code># modelo → Opus · medium · modo → Edit automatically
+> /ponytail full
+> paso 1 del plan             # esqueleto con el estilo
+> haz commit
 > /clear
-> /nuevo-tema 2 inventario
+> paso 2 del plan             # tema 1
 # un fallo visual: pega una captura con Ctrl+V
 > en el móvil el YAML se sale de la pantalla [captura]</code></pre></div>
     <div class="stack">
-      <div class="callout ok"><b>Un tema, una conversación:</b> <code>/clear</code> entre temas. CLAUDE.md y la skill ya le dan todo el contexto.</div>
+      <div class="callout ok"><b>Un paso, una conversación:</b> <code>/clear</code> entre pasos. CLAUDE.md y el plan le dan el contexto.</div>
       <div class="callout"><b>¿Salió mal?</b> ⟲ Rewind, o «vuelve index.html al último commit».</div>
-      <div class="callout copper"><b>Esfuerzo:</b> medium para construir; high si un tema se atasca.</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-12" data-title="Paso 12 · Diseño">
-  <span class="kicker">Taller · paso 12</span>
-  <h2>Diseño con impeccable: crear, revisar y pulir</h2>
-  <div class="cols">
-    <div class="codewrap"><pre class="sh"><code>> /impeccable shape los apuntes: un manual técnico
-  impreso. Contraste AA, sin librerías, que se lea
-  en un proyector.
-│ Dirección: «manual técnico»…
-│ ● Edit css/estilos.css           [Accept]
-> /impeccable critique index.html
+<section class="slide" id="t-9" data-title="Paso 9 · Comprobar">
+  <span class="kicker">Taller · paso 9</span>
+  <h2>Comprobar los apuntes</h2>
+  <div class="cols wide-l">
+    <div class="codewrap"><pre class="sh"><code>> comprueba docs/requisitos.md criterio por criterio
+│ ✓ 1 … ✓ 9 · ✗ 10: los bloques de código no usan
+│ el azul marino de los apuntes de Git
+> arregla el 10 y vuelve a comprobar
+│ ✓ 10 criterios de 10</code></pre></div>
+    <div class="stack">
+      <div class="card tint"><b>Comprueba tú</b><ul class="check" style="margin-top:.4em"><li>Proyector 1920×1080 y móvil de 360 px (<kbd>F12</kbd>)</li><li>Solo con el teclado</li><li>Un comando de cada tema, en tu WSL</li><li><code>ansible-lint ejemplos/</code> sin errores</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="t-10" data-title="Paso 10 · Auditar y mejorar">
+  <span class="kicker">Taller · paso 10</span>
+  <h2>Auditar y mejorar: ponytail e impeccable</h2>
+  <div class="cols wide-l">
+    <div class="codewrap"><pre class="sh"><code>> /ponytail-audit
+│ 1. js/apuntes.js: dos funciones de copiar casi iguales
+│ 2. css: 80 líneas sin uso
+> arregla el 1 y el 2
 > /impeccable audit index.html
-│ ✗ foco poco visible en «Copiar»
+│ ✗ contraste del botón «Copiar» 3,9:1 (mín. 4,5)
+│ ✗ sin foco visible en las soluciones
 > /impeccable polish index.html
 > /impeccable audit index.html
-│ ✓ sin problemas</code></pre></div>
+│ ✓ sin problemas
+> haz commit: «Auditoría y mejoras»</code></pre></div>
     <div class="stack">
-      <div class="callout"><b>Comprueba tú</b> los criterios 6, 7 y 8: proyector a 1920×1080, móvil de 360 px y solo teclado.</div>
-      <div class="callout ok">Más en <a href="#s8-4">8.4</a>. ¿Prefieres frontend-design (<a href="#s8-3">8.3</a>)? Úsalo en lugar de impeccable, nunca los dos.</div>
+      <div class="tw"><table>
+        <tr><th>Auditoría</th><th>Mira</th></tr>
+        <tr><td><code>/ponytail-audit</code></td><td>El código: lo que sobra, fallos y riesgos</td></tr>
+        <tr><td><code>/impeccable audit</code></td><td>El diseño: accesibilidad, contraste y móvil</td></tr>
+      </table></div>
+      <div class="callout ok"><b>Decide tú:</b> arregla lo importante, no todo lo que salga.</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-13" data-title="Paso 13 · Revisar">
-  <span class="kicker">Taller · paso 13</span>
-  <h2>Revisar antes de publicar</h2>
-  <div class="cols wide-l">
-    <div class="codewrap"><pre class="sh"><code>> /ponytail-review          # ¿sobra algo?
-> /code-review --fix         # errores y arreglos
-> comprueba docs/requisitos.md criterio por criterio
-│ ✓ 1 … ✓ 8 · ✗ 9: falta probar con el teclado
-> arregla el 9 y vuelve a comprobar
-> actualiza CLAUDE.md con lo que hemos decidido
-> haz commit: «Apuntes completos»</code></pre></div>
-    <div class="stack">
-      <div class="callout"><b>Comprueba tú</b> lo que Claude no ve: el proyector, el móvil y que se entiende.</div>
-      <div class="callout ok"><b>Todo en verde:</b> pasa al último paso.</div>
-    </div>
-  </div>
-</section>
-
-<section class="slide" id="t-14" data-title="Paso 14 · Subir y publicar">
-  <span class="kicker">Taller · paso 14</span>
+<section class="slide" id="t-11" data-title="Paso 11 · Subir y publicar">
+  <span class="kicker">Taller · paso 11</span>
   <h2>Subir a GitHub y publicar la web</h2>
   <div class="cols wide-l">
     <div class="stack">

@@ -1,23 +1,35 @@
 # Taller: un proyecto nuevo con Claude Code
 
-Material de la [unidad 13](https://jc-csl.github.io/Apuntes_interactivos_Claude_code/#u13): crear desde cero unos **apuntes interactivos de Ansible**.
+Material de la [unidad 13](https://jc-csl.github.io/Apuntes_interactivos_Claude_code/#u13): crear unos **apuntes interactivos de Ansible** desde una carpeta vacía.
 
 | Carpeta | Qué es | Qué haces con ella |
 |---|---|---|
-| [proyecto-nuevo/](proyecto-nuevo/) | Skill **personal** `/proyecto-nuevo`: te entrevista y escribe README, requisitos, CLAUDE.md y plan. Trae sus plantillas. | La copias **una vez** a `~/.claude/skills/` y vale para todos tus proyectos. |
-| [ejemplo-ansible/](ejemplo-ansible/) | El proyecto Ansible ya documentado: el resultado que buscamos, con la skill del proyecto `/nuevo-tema`. | Compara con lo que genera Claude. Si vas justo de tiempo, copia sus archivos. |
+| [proyecto-nuevo/](proyecto-nuevo/) | Skill **personal** `/proyecto-nuevo`, con sus plantillas. Lee tus documentos, pregunta lo que falta y escribe CLAUDE.md y el plan. | En el taller se crea pegando un texto en el chat (paso 2). También puedes copiar esta carpeta a `~/.claude/skills/`. |
+| [ejemplo-ansible/](ejemplo-ansible/) | `README.md` y `docs/requisitos.md` de los apuntes de Ansible. | Los copias en tu carpeta en el paso 6, antes de `/proyecto-nuevo`. |
 
-## Instalar la skill (una vez por equipo)
+## Copiar el README y los requisitos (paso 6)
+
+Desde la carpeta de tu proyecto.
 
 **PowerShell (Windows)**
 
 ```powershell
-git clone https://github.com/jc-csl/Apuntes_interactivos_Claude_code.git $HOME\apuntes-claude
-New-Item -ItemType Directory -Force $HOME\.claude\skills | Out-Null
-Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\proyecto-nuevo $HOME\.claude\skills\
+$u="https://raw.githubusercontent.com/jc-csl/Apuntes_interactivos_Claude_code/main/taller/ejemplo-ansible"
+mkdir docs
+curl.exe -o README.md "$u/README.md"
+curl.exe -o docs/requisitos.md "$u/docs/requisitos.md"
 ```
 
-**Bash (Linux, macOS, Git Bash, Codespaces)**
+**Bash (Linux, macOS, WSL)**
+
+```bash
+u=https://raw.githubusercontent.com/jc-csl/Apuntes_interactivos_Claude_code/main/taller/ejemplo-ansible
+mkdir -p docs
+curl -o README.md $u/README.md
+curl -o docs/requisitos.md $u/docs/requisitos.md
+```
+
+## Otra forma de instalar la skill: copiar la carpeta
 
 ```bash
 git clone https://github.com/jc-csl/Apuntes_interactivos_Claude_code.git ~/apuntes-claude
@@ -26,15 +38,3 @@ cp -r ~/apuntes-claude/taller/proyecto-nuevo ~/.claude/skills/
 ```
 
 Comprueba en una conversación nueva de Claude Code: `/skills` debe listar **proyecto-nuevo**.
-
-## Plan B: copiar el ejemplo ya hecho
-
-Desde la carpeta de tu proyecto:
-
-```bash
-cp -r ~/apuntes-claude/taller/ejemplo-ansible/. .                  # Bash
-```
-
-```powershell
-Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\ejemplo-ansible\* . ; Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\ejemplo-ansible\.claude .   # PowerShell
-```

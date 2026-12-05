@@ -35,7 +35,7 @@ Apuntes_interactivos_Claude_code/
 ├── lab.js                  simulador: respuestas de guion, cajas por ejercicio (UI) y comprobaciones (SPECS)
 ├── taller/
 │   ├── proyecto-nuevo/     skill personal /proyecto-nuevo con sus plantillas (se copia a ~/.claude/skills)
-│   └── ejemplo-ansible/    el proyecto del taller ya documentado: README, requisitos, CLAUDE.md y /nuevo-tema
+│   └── ejemplo-ansible/    README y docs/requisitos.md que se copian en el paso 6 del taller
 ├── img/                    logotipo y semáforo de uso de IA
 └── .claude/skills/subir/   skill del repositorio: commit y push
 ```

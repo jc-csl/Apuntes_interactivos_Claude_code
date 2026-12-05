@@ -1,65 +1,60 @@
 # Apuntes interactivos de Ansible
 
-Apuntes en formato presentación para aprender **Ansible desde cero**. Cada tema explica un concepto, muestra un ejemplo que funciona y propone un ejercicio con su solución.
-
-**Versión online:** https://TU-USUARIO.github.io/apuntes-ansible/
+Apuntes web para aprender Ansible desde cero: instalarlo en WSL, conectarse a servidores Linux y automatizarlos con playbooks.
 
 ## Para quién
 
-Alumnado de ciclos de informática (ASIR, SMR) que ya maneja la terminal de Linux y SSH, pero no ha usado Ansible.
+Alumnado de ASIR o SMR que ya usa la terminal de Linux y SSH, pero no ha usado Ansible.
 
 ## Temas
 
 | # | Tema | Al terminar sabrás… |
 |---|---|---|
-| 1 | Qué es Ansible | Qué problema resuelve y qué son el nodo de control y los nodos gestionados |
-| 2 | Inventario | Declarar servidores y grupos en `inventario.ini` |
-| 3 | Comandos *ad hoc* | Lanzar una orden en muchos servidores con `ansible` |
-| 4 | Playbooks | Escribir y ejecutar tu primer playbook |
-| 5 | Variables y *facts* | Reutilizar valores y leer datos de cada servidor |
-| 6 | *Handlers* y plantillas | Reiniciar un servicio solo si cambia su configuración |
-| 7 | Roles | Organizar un proyecto en piezas reutilizables |
-| 8 | Ansible Vault | Guardar contraseñas cifradas |
+| 1 | Qué es Ansible | Qué son el nodo de control y los nodos gestionados, y por qué no necesita agente |
+| 2 | Instalación en WSL | Instalar Ubuntu en WSL, crear un entorno virtual de Python e instalar Ansible con pip |
+| 3 | Conexión SSH | Crear una clave, copiarla a los servidores y comprobar el acceso con sudo |
+| 4 | Archivos básicos | Escribir `ansible.cfg` y un inventario con grupos |
+| 5 | La línea de comandos | Usar `ansible`, `ansible-inventory` y `ansible-doc` con comandos ad hoc |
+| 6 | Playbooks | Escribir y ejecutar un playbook, y probarlo con `--check` y `--diff` |
+| 7 | Variables y handlers | Reutilizar valores y reiniciar un servicio solo cuando algo cambia |
 
-## Cómo usar los apuntes
+## Cómo usarlos
 
-1. Abre `index.html` en el navegador. No necesita servidor ni conexión.
-2. <kbd>P</kbd> modo presentación · <kbd>←</kbd> <kbd>→</kbd> avanzar · <kbd>S</kbd> ver la solución · <kbd>Esc</kbd> salir.
-3. Practica cada ejercicio en tu laboratorio: un nodo de control Linux con `ansible-core` y dos máquinas accesibles por SSH.
+- Abre `index.html` en el navegador: no necesita servidor ni conexión.
+- Versión publicada: `https://TU-USUARIO.github.io/apuntes-ansible/`
+- Modo presentación: <kbd>P</kbd> entrar · <kbd>←</kbd> <kbd>→</kbd> avanzar · <kbd>Esc</kbd> salir.
+
+## Entorno para practicar
+
+- **Nodo de control:** Windows con WSL 2 y Ubuntu, o cualquier Linux.
+- **Ansible:** en un entorno virtual de Python (`~/ansible-venv`), instalado con `pip`.
+- **Nodos gestionados:** dos servidores Linux (máquinas virtuales Ubuntu o Debian) con SSH. Windows no se usa como servidor gestionado.
 
 ## Estructura
 
 ```text
 apuntes-ansible/
-├── index.html          todas las diapositivas
+├── index.html          los apuntes
 ├── css/estilos.css
-├── js/apuntes.js       índice, presentación, soluciones y copiar código
-├── ejemplos/           playbooks e inventarios de los temas (probados)
-├── docs/
-│   ├── requisitos.md   alcance, formato de cada tema y criterios de aceptación
-│   └── plan.md         plan de trabajo (lo escribe /proyecto-nuevo)
-├── CLAUDE.md           instrucciones para Claude Code
-└── .claude/skills/nuevo-tema/SKILL.md   skill /nuevo-tema
+├── js/apuntes.js       índice, modo presentación, copiar y soluciones
+├── ejemplos/           ansible.cfg, inventario y playbooks de cada tema
+└── docs/
+    ├── requisitos.md   alcance, formato, estilo y criterios de aceptación
+    └── plan.md         lo escribe /proyecto-nuevo
 ```
 
-## Comprobar los ejemplos
+## Cómo se comprueba
 
-Todos los ejemplos del texto salen de `ejemplos/` y deben pasar:
+En WSL, con el entorno virtual activado:
 
 ```bash
-ansible-playbook --syntax-check -i ejemplos/inventario.ini ejemplos/*.yml
+source ~/ansible-venv/bin/activate
+ansible-playbook --syntax-check ejemplos/*.yml
 ansible-lint ejemplos/
 ```
 
-## Añadir un tema
-
-Con Claude Code: `/nuevo-tema handlers`. La skill sigue el formato de [docs/requisitos.md](docs/requisitos.md), escribe y comprueba el ejemplo y añade el tema al índice y a esta tabla.
-
-## Documentación
-
-- [docs/requisitos.md](docs/requisitos.md): qué debe tener la web y cómo se comprueba.
-- [CLAUDE.md](CLAUDE.md): cómo trabaja Claude Code en este proyecto.
+`ansible-lint` es el revisor de Ansible: avisa de errores y malas prácticas en los playbooks.
 
 ## Créditos
 
-Autor: TU NOMBRE · curso 2026-27. **Declaración de uso de IA:** redactado con ayuda de Claude Code; ejemplos ejecutados y contenido revisado por el autor.
+Autor: TU NOMBRE · Uso de IA: redactado y programado con Claude Code; revisado por el autor.
