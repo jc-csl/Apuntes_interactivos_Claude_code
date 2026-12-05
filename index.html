@@ -307,7 +307,16 @@ body.lab-on{overflow:hidden}
 .lab-top{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
 .lab-title{font:600 1rem var(--f-display);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lab-top .sp{flex:1}
-.lab-body{flex:1;display:grid;grid-template-columns:minmax(260px,.62fr) minmax(0,2fr);min-height:0}
+.lab-body{flex:1;display:grid;grid-template-columns:230px minmax(260px,.62fr) minmax(0,2fr);min-height:0}
+.lab.noidx .lab-body{grid-template-columns:minmax(260px,.62fr) minmax(0,2fr)}
+.lab.noidx .lab-idx{display:none}
+.lab-idx{overflow:auto;padding:8px 8px 30px;border-right:1px solid var(--line);background:var(--surface);font-size:.84rem}
+.lab-idx h4{margin:1em .5em .3em;font:700 .8em var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.lab-idx button{display:flex;gap:.5em;width:100%;text-align:left;background:none;border:0;padding:.3em .5em;border-radius:6px;color:var(--ink);font:inherit;line-height:1.3;cursor:pointer}
+.lab-idx button b{color:var(--muted);min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.lab-idx button:hover{background:var(--surface-2)}
+.lab-idx button[aria-current]{background:var(--accent);color:var(--on-accent)}
+.lab-idx button[aria-current] b{color:inherit}
 .lab-ex{overflow:auto;padding:20px 24px 40px;border-right:1px solid var(--line)}
 .lab-ex .cols,.lab-ex .cols.wide-l,.lab-ex .cols.wide-r{grid-template-columns:1fr}
 .lab-ex h2{font-size:1.45rem}
@@ -406,6 +415,7 @@ main:focus{outline:none}
 @media (max-width:980px){
   .lab-body{display:block;overflow:auto}
   .lab-ex{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
+  .lab-idx{max-height:35vh;border-right:0;border-bottom:1px solid var(--line)}
   .vs-win{grid-template-columns:minmax(0,1fr)}
   .vs-exp{border-right:0;border-bottom:1px solid #1d4566}
   .vs-exp ul{display:flex;flex-wrap:wrap;max-height:84px}
@@ -476,7 +486,7 @@ main:focus{outline:none}
   <h2>Hoja de ruta</h2>
   <div class="units">
     <a href="#u0"><b>0</b><span>Del chat al agente</span><small>Qué cambia, dónde se usa, planes y límites</small></a>
-    <a href="#u1"><b>1</b><span>Instalar y configurar</span><small>La extensión, el panel, modelo, esfuerzo, modos y flujo de trabajo</small></a>
+    <a href="#u1"><b>1</b><span>Instalar y configurar</span><small>La extensión, el panel, modelo, esfuerzo y modos</small></a>
     <a href="#u2"><b>2</b><span>Tu primer proyecto</span><small>Crear la carpeta, pedir bien, revisar y deshacer</small></a>
     <a href="#u3"><b>3</b><span>CLAUDE.md</span><small>La memoria del proyecto</small></a>
     <a href="#u4"><b>4</b><span>Comandos slash</span><small>Los que ahorran tokens, consultan y ordenan</small></a>
@@ -590,7 +600,7 @@ main:focus{outline:none}
     <span class="kicker">Unidad 1</span>
     <h2>Instalar y configurar</h2>
     <p class="lead">Instala la extensión y decide cómo trabaja Claude: qué modelo, cuánto piensa y cuánto hace sin preguntar.</p>
-    <ul><li>Las piezas del entorno</li><li>Instalar e iniciar sesión</li><li>El panel de Claude</li><li>Modelo y esfuerzo</li><li>Los cuatro modos</li><li>¿Local o Codespaces?</li><li>Flujo de trabajo recomendado</li><li>🧪 Practica: <a href="#e-primera">5 ejercicios</a> al final de la unidad</li></ul>
+    <ul><li>Las piezas del entorno</li><li>Instalar e iniciar sesión</li><li>El panel de Claude</li><li>Modelo y esfuerzo</li><li>Los cuatro modos</li><li>¿Local o Codespaces?</li><li>🧪 Practica: <a href="#e-primera">5 ejercicios</a> al final de la unidad</li></ul>
   </div>
 </section>
 
@@ -708,22 +718,6 @@ main:focus{outline:none}
       <tr><td><b>Ideal para</b></td><td>Tu equipo de siempre</td><td>Aulas y equipos compartidos</td></tr>
     </table></div>
     <div class="callout warn"><b>En los dos, la copia buena está en GitHub.</b> Un codespace sin uso se borra: haz push a menudo.</div>
-  </div>
-</section>
-
-<section class="slide" id="s1-7" data-title="Flujo recomendado">
-  <span class="kicker">1.7</span>
-  <h2>Flujo de trabajo recomendado</h2>
-  <p class="lead">El mapa de lo que viene: cada paso se explica en las unidades siguientes.</p>
-  <div class="cols4">
-    <div class="card"><span class="big">1</span><b>Documentar</b><p><code>/proyecto-nuevo</code> o <code>/init</code>. Requisitos con criterios comprobables.</p></div>
-    <div class="card"><span class="big">2</span><b>Planificar</b><p>Opus en modo Plan o <code>/grill-me</code>. Plan en <code>docs/plan.md</code>.</p></div>
-    <div class="card"><span class="big">3</span><b>Construir</b><p>Un paso, una petición. Revisa el diff, prueba y commit.</p></div>
-    <div class="card"><span class="big">4</span><b>Cerrar</b><p><code>/code-review</code>, requisitos ✓, push, CLAUDE.md al día, <code>/clear</code>.</p></div>
-  </div>
-  <div class="cols" style="margin-top:14px">
-    <div class="callout ok"><b>Haz.</b> Tareas pequeñas · una conversación por tarea · commits frecuentes · CLAUDE.md corto · mira <code>/context</code> y <code>/usage</code> · pide explicaciones.</div>
-    <div class="callout bad"><b>Evita.</b> Aceptar diffs sin leer · conversaciones eternas · pegar secretos · plugins «por si acaso» · entregar código que no sabes explicar.</div>
   </div>
 </section>
 
@@ -1826,18 +1820,24 @@ git diff | claude -p "escribe el mensaje de commit"</code></pre></div>
       <ul class="dots">
         <li><b>Plugin</b> = paquete con skills, comandos, subagentes, hooks o MCP</li>
         <li><b>Marketplace</b> = catálogo de plugins. El oficial, <code>claude-plugins-official</code>, ya viene añadido</li>
-        <li>Se instala <b>en la terminal</b>, no en el chat, y queda en <code>~/.claude/plugins/</code></li>
+        <li>Se instala <b>en la terminal</b>, no en el chat</li>
+        <li><b>Usuario</b> (por defecto): vale en todos tus proyectos. Se apunta en <code>~/.claude/settings.json</code></li>
+        <li><b>Proyecto</b> (<code>--scope project</code>): solo en esta carpeta. Se apunta en <code>.claude/settings.json</code>, va a Git y lo recibe el equipo</li>
+        <li>Los archivos se descargan siempre en <code>~/.claude/plugins/</code></li>
       </ul>
-      <div class="callout warn"><b>Es código de terceros:</b> instala solo lo que conozcas y desactiva lo que no uses (ocupa contexto).</div>
+      <div class="callout warn"><b>Plugins que se pisan:</b> frontend-design e impeccable hacen lo mismo (diseño de interfaces) y los dos se activan al pedir una web. Instala <b>solo uno</b>.</div>
+      <div class="callout warn"><b>Si no lo usas, desinstálalo:</b> cada plugin carga su descripción en todas las conversaciones y gasta contexto. Y es código de terceros: instala solo lo que conozcas.</div>
     </div>
     <div class="stack">
       <div class="codewrap"><pre class="sh"><code># 1. Solo si es de la comunidad: añade su catálogo
 claude plugin marketplace add DUEÑO/REPO
-# 2. Instala: nombre@catálogo
+# 2. Instala: nombre@catálogo (para tu usuario)
 claude plugin install NOMBRE@CATALOGO
+#    …o solo para este proyecto
+claude plugin install NOMBRE@CATALOGO --scope project
 # 3. En VS Code: conversación nueva (＋) y compruébalo
 > /plugins
-# quitarlo
+# ¿ya no lo usas? quítalo
 claude plugin uninstall NOMBRE@CATALOGO</code></pre></div>
       <div class="tw cmd"><table>
         <tr><th>Plugin</th><th>Instalar (en la terminal)</th></tr>
@@ -1899,9 +1899,9 @@ claude plugin uninstall NOMBRE@CATALOGO</code></pre></div>
 │ ● Skill frontend-design
 │ Dirección: «manual técnico»: tipografía de
 │ imprenta, numeración de capítulo, azul tinta…
-│ ● Edit css/estilos.css      [Accept] [Reject]
-# después, revisa con impeccable (7.4)</code></pre></div>
+│ ● Edit css/estilos.css      [Accept] [Reject]</code></pre></div>
   </div>
+  <div class="callout warn" style="margin-top:14px"><b>Elige uno:</b> frontend-design <b>o</b> impeccable (<a href="#s8-4">8.4</a>), no los dos. Si tienes impeccable, desinstálalo antes: <code>claude plugin uninstall impeccable@impeccable</code>.</div>
 </section>
 
 <section class="slide" id="s8-4" data-title="Plugin impeccable">
@@ -1928,7 +1928,7 @@ claude plugin uninstall NOMBRE@CATALOGO</code></pre></div>
 > /impeccable polish index.html
 > /impeccable audit index.html
 │ ✓ sin problemas</code></pre></div>
-      <div class="callout ok"><b>Con frontend-design:</b> uno crea la dirección visual; impeccable la revisa y la pule.</div>
+      <div class="callout warn"><b>No lo combines con frontend-design</b> (<a href="#s8-3">8.3</a>): los dos se activan al diseñar y se contradicen. impeccable ya crea (<code>shape</code>) y revisa. Si tienes frontend-design: <code>claude plugin uninstall frontend-design@claude-plugins-official</code>.</div>
     </div>
   </div>
 </section>
@@ -1972,7 +1972,8 @@ claude plugin uninstall NOMBRE@CATALOGO</code></pre></div>
         <li><b>Catálogo oficial:</b> <code>/plugins</code> o <a href="https://claude.com/marketplace">claude.com/marketplace</a></li>
         <li><b>Comunidad:</b> <a href="https://skills.sh">skills.sh</a> · el README del repositorio</li>
         <li><b>Pregúntale:</b> «recomiéndame 3 plugins para este proyecto; no instales nada»</li>
-        <li><b>Antes de instalar:</b> quién lo mantiene, qué trae y cuánto contexto ocupa</li>
+        <li><b>Antes de instalar:</b> quién lo mantiene, qué trae, cuánto contexto ocupa y si <b>choca</b> con uno que ya tienes</li>
+        <li><b>Después:</b> ¿no lo usas? <code>claude plugin uninstall</code>. ¿Solo para un proyecto? <code>--scope project</code></li>
       </ol>
     </div>
     <div class="tw"><table>
@@ -2078,6 +2079,7 @@ claude plugin install frontend-design@claude-plugins-official
       <tr><td><b>Se activa</b></td><td>Sola, al pedir una interfaz</td><td><code>/impeccable comando</code></td></tr>
       <tr><td><b>Sirve para</b></td><td>Crear con dirección propia</td><td>Evaluar y corregir lo que ya existe</td></tr>
       <tr><td><b>Origen</b></td><td>Oficial: solo <code>install</code></td><td>Comunidad: <code>marketplace add</code> + <code>install</code></td></tr>
+      <tr><td><b>¿Juntos?</b></td><td colspan="2">No: se pisan. Instala uno y desinstala el otro</td></tr>
     </table></div>
   </div>
   <details class="sol"><summary>Solución</summary>
@@ -2610,7 +2612,7 @@ mkdir -p ~/.claude/skills
 cp -r ~/apuntes-claude/taller/proyecto-nuevo ~/.claude/skills/</code></pre></div></div>
       <p style="margin:.6em 0 .4em">Y los plugins del taller, en la misma terminal:</p>
       <div class="codewrap"><pre class="sh"><code>claude plugin install mattpocock-skills@claude-plugins-official
-claude plugin install frontend-design@claude-plugins-official
+# diseño: solo uno (aquí impeccable, que crea y revisa)
 claude plugin marketplace add pbakaus/impeccable
 claude plugin install impeccable@impeccable</code></pre></div>
     </div>
@@ -2822,12 +2824,12 @@ argument-hint: "&lt;tema&gt;"
 
 <section class="slide" id="t-9" data-title="Paso 9 · Diseño">
   <span class="kicker">Taller · paso 9</span>
-  <h2>Diseño: frontend-design crea, impeccable revisa</h2>
+  <h2>Diseño con impeccable: crear, revisar y pulir</h2>
   <div class="cols">
-    <div class="codewrap"><pre class="sh"><code>> Rediseña los apuntes con una dirección visual
-  propia: un manual técnico impreso. Contraste AA,
-  sin librerías, que se lea en un proyector.
-│ ● Skill frontend-design
+    <div class="codewrap"><pre class="sh"><code>> /impeccable shape los apuntes: un manual técnico
+  impreso. Contraste AA, sin librerías, que se lea
+  en un proyector.
+│ Dirección: «manual técnico»…
 │ ● Edit css/estilos.css           [Accept]
 > /impeccable critique index.html
 > /impeccable audit index.html
@@ -2837,7 +2839,7 @@ argument-hint: "&lt;tema&gt;"
 │ ✓ sin problemas</code></pre></div>
     <div class="stack">
       <div class="callout"><b>Comprueba tú</b> los criterios 6, 7 y 8: proyector a 1920×1080, móvil de 360 px y solo teclado.</div>
-      <div class="callout ok">Más sobre los dos plugins: <a href="#s8-3">8.3</a> y <a href="#s8-4">8.4</a>.</div>
+      <div class="callout ok">Más en <a href="#s8-4">8.4</a>. ¿Prefieres frontend-design (<a href="#s8-3">8.3</a>)? Úsalo en lugar de impeccable, nunca los dos.</div>
     </div>
   </div>
 </section>

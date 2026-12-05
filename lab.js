@@ -405,7 +405,7 @@ const PLUGINS={ponytail:{mkt:'ponytail',repo:'DietrichGebert/ponytail',info:'Com
   'mattpocock-skills':{mkt:OFFICIAL,info:'Skills de Matt Pocock: /grill-me · /grill-with-docs · /handoff · /tdd…\n  La más usada: /grill-me te entrevista antes de programar.'},
   impeccable:{mkt:'impeccable',repo:'pbakaus/impeccable',info:'Trae 1 skill con 24 comandos: /impeccable critique · audit · polish · animate…\n  Y un hook que revisa el diseño tras cada edición (se activa con /impeccable hooks on).'}};
 // los comandos que necesita el ejercicio abierto: el de diseño (hay css/) o el de ponytail
-const hint=E=>(E.lab==='grill'?['claude plugin install mattpocock-skills@'+OFFICIAL]:webLab(E)?['claude plugin install frontend-design@'+OFFICIAL,'claude plugin marketplace add pbakaus/impeccable','claude plugin install impeccable@impeccable']:['claude plugin marketplace add DietrichGebert/ponytail','claude plugin install ponytail@ponytail']).map(l=>'  '+l).join('\n');
+const hint=E=>(E.lab==='grill'?['claude plugin install mattpocock-skills@'+OFFICIAL]:E.lab==='frontend'?['claude plugin install frontend-design@'+OFFICIAL]:webLab(E)?['claude plugin marketplace add pbakaus/impeccable','claude plugin install impeccable@impeccable']:['claude plugin marketplace add DietrichGebert/ponytail','claude plugin install ponytail@ponytail']).map(l=>'  '+l).join('\n');
 function plugin(E,a){ const sub=a[0];
   if(sub==='marketplace'&&a[1]==='add'){ const repo=a[2]||''; if(!/\//.test(repo)){ W(E,'⎿ Uso: claude plugin marketplace add USUARIO/REPO','e'); return; }
     const n=Object.keys(PLUGINS).find(k=>PLUGINS[k].repo&&new RegExp(PLUGINS[k].mkt,'i').test(repo));
@@ -679,7 +679,7 @@ const SPECS={
   checks:[['Sin MCP, Claude no puede controlar Blender',E=>has(E,'blenderMissing'),'Pide: haz en Blender un robot low-poly con un ciclo de caminar y expórtalo a assets/robot.glb'],['.mcp.json declara el servidor blender',E=>mcpServers(E).list.some(n=>/blender/i.test(n)),'Pide: añade el MCP de blender'],['Has comprobado el servidor con /mcp',E=>has(E,'mcpView')],['Claude ha creado y exportado assets/robot.glb desde Blender',E=>E.fs['assets/robot.glb']!=null,'Repite la petición del paso 1 y aprueba cada herramienta'],['js/visor.js carga el robot y su animación',E=>{ const v=E.fs['js/visor.js']||''; return /GLTFLoader/.test(v)&&/robot\.glb/.test(v)&&/AnimationMixer/.test(v); },'Pide: carga assets/robot.glb en el visor con su animación']]},
  'e-ponytail':{note:'Panel abierto. Ningún plugin instalado. <code>completar()</code> tiene un bug. Los plugins se instalan en el <b>terminal</b>, no en el chat.',setup:openPanel,
   checks:[['Has añadido el marketplace de ponytail',E=>has(E,'mkt'),'En el terminal: claude plugin marketplace add DietrichGebert/ponytail'],['Has instalado el plugin',E=>has(E,'plugin:ponytail'),'En el terminal: claude plugin install ponytail@ponytail'],['Has activado el nivel full',E=>has(E,'ponytail:full'),'/ponytail full'],['Has lanzado la auditoría',E=>has(E,'audited'),'/ponytail-audit'],['Has arreglado el hallazgo 1 y Claude ha comprobado los tests',E=>FIX.test(E.fs['tareas.py'])&&has(E,'claudeTested'),'Pide: arregla 1']]},
- 'e-frontend':{note:'Proyecto <code>inscripcion-evento</code>: una página de inscripción sin diseñar (Arial y un botón azul). Ningún plugin instalado.',setup:E=>{ openPanel(E); E.fs={}; E.git.branches.main[0].tree={}; for(const f in WEB) base(E,f,WEB[f]); },
+ 'e-frontend':{note:'Proyecto <code>inscripcion-evento</code>: una página de inscripción sin diseñar (Arial y un botón azul). Ningún plugin instalado.',setup:E=>{ openPanel(E); E.lab='frontend'; E.fs={}; E.git.branches.main[0].tree={}; for(const f in WEB) base(E,f,WEB[f]); },
   checks:[['Sin plugin, Claude ha hecho un diseño genérico',E=>has(E,'designGen'),'Pide: rediseña la página de inscripción'],['Has deshecho ese diseño con Rewind',E=>has(E,'rewind')&&!/Inter/.test(E.fs['css/estilo.css']),'⟲ sobre tu mensaje, o /rewind'],['Has instalado frontend-design desde la terminal',E=>has(E,'plugin:frontend-design'),'En el terminal: claude plugin install frontend-design@claude-plugins-official'],['La skill frontend-design se ha activado sola',E=>has(E,'fdUsed'),'Repite: rediseña la página de inscripción'],['css/estilo.css tiene una paleta propia del tema',E=>/--placa/.test(E.fs['css/estilo.css']||'')]]},
  'e-impeccable':{note:'La página de inscripción ya está rediseñada con frontend-design. Ningún plugin instalado.',setup:E=>{ openPanel(E); E.fs={}; E.git.branches.main[0].tree={}; for(const f in WEB) base(E,f,WEB[f]); base(E,'css/estilo.css',CSS_FD); },
   checks:[['Has añadido el marketplace e instalado impeccable',E=>has(E,'plugin:impeccable'),'En el terminal: claude plugin marketplace add pbakaus/impeccable y claude plugin install impeccable@impeccable'],['Has visto sus comandos con /impeccable',E=>has(E,'imp:menu'),'/impeccable'],['Has pedido una crítica de diseño',E=>has(E,'imp:critique'),'/impeccable critique index.html'],['Has pasado la auditoría técnica',E=>has(E,'imp:audit'),'/impeccable audit index.html'],['Tras /impeccable polish, la auditoría sale limpia',E=>has(E,'imp:auditOk'),'/impeccable polish index.html, acepta y repite el audit']]},
@@ -751,6 +751,7 @@ const envs={}; let cur=-1, E=null, hpos=0, file=null, dirty=false, menu=null, op
 document.body.insertAdjacentHTML('beforeend',`
 <div id="lab" class="lab" hidden role="dialog" aria-modal="true" aria-labelledby="labTitle">
  <div class="lab-top">
+  <button class="btn small" id="labIdxBtn" type="button" aria-pressed="true" aria-controls="labIdx" title="Mostrar u ocultar el índice de ejercicios">☰ <span class="hide-s">Índice</span></button>
   <button class="btn small" id="labPrev" type="button" aria-label="Ejercicio anterior">←</button>
   <div class="lab-title" id="labTitle"></div>
   <button class="btn small" id="labNext" type="button" aria-label="Ejercicio siguiente">→</button>
@@ -761,6 +762,7 @@ document.body.insertAdjacentHTML('beforeend',`
   <button class="btn small" id="labClose" type="button" aria-label="Cerrar el laboratorio">✕</button>
  </div>
  <div class="lab-body">
+  <nav class="lab-idx" id="labIdx" aria-label="Índice de ejercicios"></nav>
   <div class="lab-ex" id="labEx"></div>
   <div class="vsc">
    <div class="lab-note" id="labNote"></div>
@@ -778,6 +780,16 @@ document.body.insertAdjacentHTML('beforeend',`
   </div>
  </div>
 </div>`);
+/* índice de ejercicios por unidad (visible por defecto; ☰ lo oculta y se recuerda) */
+const IDX=$('#labIdx'), ib=$('#labIdxBtn');
+function setIdx(on){ $('#lab').classList.toggle('noidx',!on); ib.setAttribute('aria-pressed',on); try{ localStorage.setItem('labIdx',on?'1':'0'); }catch(e){} }
+let idxOn=true; try{ idxOn=localStorage.getItem('labIdx')!=='0'; }catch(e){} setIdx(idxOn);
+ib.addEventListener('click',()=>setIdx($('#lab').classList.contains('noidx')));
+function buildIdx(){ if(IDX.childElementCount) return; let h='', g='';
+  $$('main > section').forEach(s=>{ if(s.dataset.unit) g=`<h4>${esc(s.dataset.unit)} · ${esc((s.dataset.title||'').replace(/^Unidad \d+ · /,''))}</h4>`;
+    else if(s.classList.contains('ex')){ h+=g; g=''; const i=EX.indexOf(s); h+=`<button type="button" data-i="${i}"><b>${s.dataset.n||i+1}</b><span>${esc((s.dataset.title||'').replace(/^Ej \d+ · /,''))}</span></button>`; } });
+  IDX.innerHTML=h; }
+IDX.addEventListener('click',e=>{ const b=e.target.closest('button[data-i]'); if(!b) return; if(dirty) save(); E.file=file; open(+b.dataset.i); });
 const In=$('#labIn'), Out=$('#labOut'), Term=$('#labTerm'), Ed=$('#vsEd');
 EX.forEach((s,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn lab-open'; b.innerHTML='🧪 Practicar en el laboratorio'; b.addEventListener('click',()=>open(i)); s.insertBefore(b,s.querySelector('details.sol')); });
 const tb=document.createElement('button'); tb.type='button'; tb.className='btn'; tb.title='Un ejercicio por página con VS Code simulado'; tb.innerHTML='🧪 <span class="hide-s">Laboratorio</span>';
@@ -868,6 +880,7 @@ function open(i){ if($('#lab').hidden) opener=document.activeElement; cur=(i+EX.
   E=envs[id]||(envs[id]=fresh(id)); hpos=E.hist.length; file=E.file||null; dirty=false; Ed.value=file?E.fs[file]:'';
   const lv=LV[s.dataset.level]||LV[1];
   $('#labTitle').innerHTML=`<b>Ejercicio ${s.dataset.n}</b> · ${esc((s.dataset.title||'').replace(/^Ej \d+ · /,''))} <span class="pill ${lv[1]}">${lv[0]}</span>`;
+  buildIdx(); IDX.querySelectorAll('button').forEach(b=>{ if(+b.dataset.i===cur) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
   const c=s.cloneNode(true); c.querySelectorAll('details.sol,.lab-open,.kicker,.copy').forEach(x=>x.remove()); c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
   const st=document.createElement('div'); st.className='ex'; st.append(...c.childNodes);
   const res=document.createElement('div'); res.id='labRes'; res.innerHTML=E.res;
@@ -875,7 +888,7 @@ function open(i){ if($('#lab').hidden) opener=document.activeElement; cur=(i+EX.
   $('.vs-win').dataset.ui=UI[id]||'full';
   $('#labNote').innerHTML=spec.note?'<b>Punto de partida.</b> '+spec.note:'';
   document.body.classList.add('lab-on'); $('#lab').hidden=false; behind(true); history.replaceState(null,'','#lab-'+id);
-  draw(); $('.lab-body').scrollTop=0; ($('#ccIn')||$('#vsStatus')).focus({preventScroll:true}); } // en móvil se empieza por el enunciado
+  draw(); $('.lab-body').scrollTop=0; const ac=IDX.querySelector('[aria-current]'); if(ac) ac.scrollIntoView({block:'nearest'}); ($('#ccIn')||$('#vsStatus')).focus({preventScroll:true}); } // en móvil se empieza por el enunciado
 function close(){ if(cur<0) return; if(dirty) save(); E.file=file; $('#lab').hidden=true; behind(false); document.body.classList.remove('lab-on'); const s=EX[cur]; history.replaceState(null,'','#'+s.id);
   // el foco vuelve a quien abrió el laboratorio (p. ej. 🧪 de la barra); si fue el botón de un ejercicio, al del ejercicio actual
   const back=!opener||opener===document.body||opener.classList.contains('lab-open')?s.querySelector('.lab-open'):opener; if(back) back.focus({preventScroll:true}); s.scrollIntoView({block:'start'}); }

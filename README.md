@@ -10,7 +10,7 @@ Apuntes en formato presentación para programar con un **agente de IA** en VS Co
 
 | Parte | Qué es | Abrir |
 |---|---|---|
-| 📘 Conceptos | 15 unidades, de lo fácil a lo difícil: del chat al agente, entorno (modelo, esfuerzo, modos y flujo de trabajo), primer proyecto, CLAUDE.md, comandos slash y ahorro de tokens, skills (crear /subir), proyecto nuevo con /proyecto-nuevo, la terminal `claude`, plugins (ponytail, frontend-design, impeccable, grill-me), permisos, hooks, MCP, subagentes y referencias. Cada concepto con un ejemplo práctico. | [Web](https://jc-csl.github.io/Apuntes_interactivos_Claude_code/#indice) |
+| 📘 Conceptos | 15 unidades, de lo fácil a lo difícil: del chat al agente, entorno (modelo, esfuerzo y modos), primer proyecto, CLAUDE.md, comandos slash y ahorro de tokens, skills (crear /subir), proyecto nuevo con /proyecto-nuevo, la terminal `claude`, plugins (ponytail, frontend-design, impeccable, grill-me), permisos, hooks, MCP, subagentes y referencias. Cada concepto con un ejemplo práctico. | [Web](https://jc-csl.github.io/Apuntes_interactivos_Claude_code/#indice) |
 | 🛠️ Taller | Unidad 13: unos **apuntes interactivos de Ansible** desde cero, con la skill `/proyecto-nuevo`. Material en [taller/](taller/). | [Web](https://jc-csl.github.io/Apuntes_interactivos_Claude_code/#u13) |
 | 🧪 Ejercicios | 28 con Claude Code simulado, **al final de cada unidad**. Cada uno muestra solo las cajas que usa (chat, terminal o archivos), con **Comprobar**, **Solución** y un resumen. | [Web](https://jc-csl.github.io/Apuntes_interactivos_Claude_code/#e-primera) |
 
