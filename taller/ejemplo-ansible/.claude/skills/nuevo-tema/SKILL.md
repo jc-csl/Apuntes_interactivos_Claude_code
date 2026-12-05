@@ -13,5 +13,5 @@ argument-hint: "<tema>"
    concepto (máximo 3 ideas), ejemplo copiado de `ejemplos/`, ejercicio con solución
    desplegable y errores frecuentes.
 5. **Enlazar.** Añade el tema al índice lateral y a la tabla de temas del README.
-6. **Comprobar.** ✓/✗ por cada criterio de aceptación. Dime cómo verlo en 3 pasos.
+6. **Comprobar e iterar.** ✓/✗ por cada criterio de aceptación. Si algo falla o se puede mejorar, corrige y vuelve a comprobar (máximo 3 vueltas); si no se consigue, para y explica por qué. Dime cómo verlo en 3 pasos.
 7. **Entregar.** Archivos tocados y mensaje de commit propuesto. No hagas commit.

@@ -1615,7 +1615,7 @@ description: Guarda y sube los cambios a GitHub.
     <span class="kicker">Unidad 6</span>
     <h2>Proyecto nuevo con tu forma de trabajar</h2>
     <p class="lead">Una skill de usuario que arranca cualquier proyecto con tu modo de trabajo y los requisitos en <code>docs/</code>.</p>
-    <ul><li>El prompt de «cómo trabajamos»</li><li>La skill <code>/proyecto-nuevo</code></li><li>Crearla: copiar o pedirla en el chat</li><li>Tres casos de arranque</li></ul>
+    <ul><li>El prompt de «cómo trabajamos»</li><li>La skill <code>/proyecto-nuevo</code></li><li>Crearla: copiar o pedirla en el chat</li><li>Paso a paso: carpeta, especificaciones en <code>docs/</code> y la skill</li></ul>
   </div>
 </section>
 
@@ -1638,15 +1638,16 @@ cumple los criterios 1, 2 y 3.
 - No cambies los criterios para que «pasen».
 
 # 4. AL TERMINAR
-✓/✗ por criterio, comprobaciones ejecutadas y cómo
-lo veo yo en 3 pasos.</code></pre></div>
+Comprueba: ✓/✗ por criterio. Si falla o se puede
+mejorar, corrige y vuelve a comprobar (máximo 3
+vueltas). Después, cómo lo veo yo en 3 pasos.</code></pre></div>
     <div class="stack">
       <div class="tw"><table>
         <tr><th>Parte</th><th>Qué fallo evita (<a href="#s0-4">0.4</a>)</th></tr>
         <tr><td><b>1</b> Contexto con <code>@</code></td><td>Alucinar · no tener memoria</td></tr>
         <tr><td><b>2</b> Criterios</td><td>Dar por terminado algo a medias</td></tr>
         <tr><td><b>3</b> Preguntar y plan</td><td>Suponer · olvidar lo acordado</td></tr>
-        <tr><td><b>4</b> ✓/✗</td><td>El atajo del test</td></tr>
+        <tr><td><b>4</b> ✓/✗ e iterar</td><td>El atajo del test · entregar a medias</td></tr>
       </table></div>
       <div class="callout ok"><b>¿La usas a menudo? Hazla skill de usuario.</b> En el chat: «crea una <b>skill de usuario</b> en <code>~/.claude/skills</code> que trabaje así:» y pega la plantilla. Así sirve en <b>todos</b> tus proyectos (<a href="#s6-3">6.3</a>).</div>
       <div class="callout warn"><b>Ojo:</b> una skill dentro de un proyecto (<code>.claude/skills</code>) solo existe en ese proyecto.</div>
@@ -1659,7 +1660,7 @@ lo veo yo en 3 pasos.</code></pre></div>
   <h2>Tu skill personal: <code>/proyecto-nuevo</code></h2>
   <div class="cols">
     <div class="stack">
-      <p class="lead" style="margin:0">Convierte un <b>buen prompt de cómo trabajar</b> en una skill que arranca cualquier proyecto: entrevista, README, requisitos, <b>un buen CLAUDE.md</b> y plan.</p>
+      <p class="lead" style="margin:0">Convierte un <b>buen prompt de cómo trabajar</b> en una skill que arranca cualquier proyecto: entrevista, README, requisitos, <b>un buen CLAUDE.md</b>, plan y, al final, <b>comprobar e iterar</b> hasta 3 veces.</p>
       <div class="tree">~/.claude/skills/proyecto-nuevo/   <i># personal: todos tus proyectos</i>
 ├── <b>SKILL.md</b>              <i># los pasos</i>
 └── plantillas/
@@ -1677,13 +1678,17 @@ description: Arranca un proyecto nuevo en una carpeta
   arrancar un proyecto nuevo.
 argument-hint: "&lt;idea del proyecto&gt;"
 ---
-1. Mira qué hay (si ya hay código: propón /init)
+1. Lee docs/ y lo que te nombre; complétalo,
+   no lo sustituyas (si ya hay código: /init)
 2. Entrevístame: UNA pregunta cada vez, con tu
    respuesta recomendada
 3. Escribe README, docs/requisitos.md y CLAUDE.md
    con las plantillas; enséñamelos antes
 4. Plan en docs/plan.md y espera mi «ok»
-5. Entrega: archivos, primer paso y commit</code></pre>
+5. Comprueba: ✓/✗ contra lo acordado
+6. Itera: si falla o es mejorable, corrige y
+   vuelve a comprobar (máximo 3 vueltas)
+7. Entrega: archivos, primer paso y commit</code></pre>
       <div class="codewrap"><pre class="sh"><code>> /proyecto-nuevo apuntes interactivos de Ansible</code></pre></div>
     </div>
   </div>
@@ -1713,10 +1718,13 @@ y plan. Úsala cuando pidan empezar, crear o arrancar un
 proyecto nuevo.
 
 Pasos de la skill:
-1. Mira qué hay. Si ya hay README, docs/requisitos.md o
-   CLAUDE.md, complétalos. Si ya hay código, propón /init.
+1. Mira qué hay: lee todo docs/ (enunciado,
+   especificaciones…) y los archivos que te nombre. Si ya
+   hay README, requisitos o CLAUDE.md, complétalos; no
+   cambies mis especificaciones. Si ya hay código, /init.
 2. Entrevístame: UNA pregunta cada vez, con tu respuesta
-   recomendada. Objetivo, para quién, tecnología y límites,
+   recomendada, y solo lo que los documentos no digan.
+   Objetivo, para quién, tecnología y límites,
    funcionalidades, cómo se comprueba y qué queda fuera.
    Resume lo acordado y espera mi «ok».
 3. Escribe README.md (para personas), docs/requisitos.md
@@ -1726,28 +1734,89 @@ Pasos de la skill:
    «Nunca»). Enséñamelos antes de guardarlos.
    - Cómo trabajamos: preguntar y plan antes de un cambio
      grande; un paso cada vez; consultar la documentación
-     actual; al terminar, comprobaciones, ✓/✗ por criterio,
-     cómo lo pruebo en 3 pasos y mensaje de commit.
+     actual; al terminar, comprobaciones y ✓/✗ por criterio;
+     si falla o es mejorable, corregir y volver a comprobar
+     (máximo 3 vueltas); cómo lo pruebo en 3 pasos y
+     mensaje de commit.
    - Nunca: cambiar tests o criterios para que pasen;
      git push sin mi visto bueno.
 4. Plan en docs/plan.md, en pasos pequeños y comprobables.
    Espera mi «ok».
-5. Entrega: archivos creados, primer paso y mensaje de commit.
+5. Comprueba cada documento contra lo acordado: ✓/✗ por
+   punto. ¿Criterios con sí o no? ¿CLAUDE.md corto?
+6. Itera: si algo falla o se puede mejorar, corrígelo y
+   vuelve a comprobar (máximo 3 vueltas). Si no se
+   consigue, para y explica qué lo impide.
+7. Entrega: archivos creados, qué has comprobado, primer
+   paso y mensaje de commit.
 
 Guarda también en su carpeta plantillas/ una plantilla de
 README.md, requisitos.md y CLAUDE.md con esas secciones.</code></pre></div>
   </div>
 </section>
 
-<section class="slide" id="s6-4" data-title="Tres casos de arranque">
-  <span class="kicker">6.4</span>
-  <h2>¿Cómo arranco? Tres casos</h2>
-  <div class="cols3">
-    <div class="card cop"><h3>A · Proyecto nuevo, carpeta vacía</h3><p><b>El del taller</b> (<a href="#u13">unidad 13</a>).</p><p><code>/proyecto-nuevo idea</code>: te entrevista y escribe README, requisitos, CLAUDE.md y plan.</p></div>
-    <div class="card ind"><h3>B · Ya tienes la documentación</h3><p>Unas plantillas o los documentos de otro proyecto.</p><p><b>Cópialos</b> a la carpeta y pasa <code>/init</code>: los revisa y completa CLAUDE.md.</p></div>
-    <div class="card ok"><h3>C · Ya hay código</h3><p>Un proyecto empezado o de otra persona.</p><p><code>/init</code>: lee el código y escribe CLAUDE.md. Después, «explícame el proyecto».</p></div>
+<section class="slide" id="s6-4" data-title="Paso a paso: preparar la carpeta">
+  <span class="kicker">6.4 · Paso a paso (1 de 2)</span>
+  <h2>Preparar la carpeta: tú pones lo que ya sabes</h2>
+  <div class="cols">
+    <ol class="steps">
+      <li><b>Crea o clona la carpeta</b> y ábrela en VS Code. Una carpeta por proyecto.</li>
+      <li><b>Copia tus especificaciones en <code>docs/</code>:</b> el enunciado, lo que pide el cliente, un boceto… Arrástralas al explorador de VS Code. Mejor en <code>.md</code>, <code>.txt</code> o <code>.pdf</code> (un Word, guárdalo como PDF).</li>
+      <li><b>¿Tienes README u otros documentos?</b> Déjalos en la carpeta y nómbralos con <code>@</code> al llamar a la skill.</li>
+      <li><b>¿No tienes nada?</b> No pasa nada: la entrevista lo crea todo.</li>
+    </ol>
+    <div class="stack">
+      <div class="codewrap"><pre class="sh"><code># 1. carpeta nueva…
+mkdir apuntes-ansible
+cd apuntes-ansible
+git init
+code .
+# …o un repositorio que ya existe
+git clone https://github.com/USUARIO/apuntes-ansible.git
+code apuntes-ansible
+# 2. crea docs/ y arrastra ahí tus especificaciones
+mkdir docs</code></pre></div>
+      <div class="tree">apuntes-ansible/          <i># así queda antes de la skill</i>
+├── README.md            <i># si ya lo tenías</i>
+└── docs/
+    └── enunciado.pdf    <i># tus especificaciones</i></div>
+    </div>
   </div>
-  <div class="callout copper" style="margin-top:14px"><b>Plan B en el taller:</b> si vas justo de tiempo, usa el caso B con el proyecto ya documentado de <a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/tree/main/taller/ejemplo-ansible"><code>taller/ejemplo-ansible</code></a> (comando en el <a href="#t-1">paso 1</a>).</div>
+</section>
+
+<section class="slide" id="s6-5" data-title="Paso a paso: la skill se adapta">
+  <span class="kicker">6.5 · Paso a paso (2 de 2)</span>
+  <h2><code>/proyecto-nuevo</code> se adapta a lo que hay</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="codewrap"><pre class="sh"><code># 3. en el panel de Claude (Opus · modo Manual)
+> /proyecto-nuevo apuntes de Ansible para ASIR.
+  Especificaciones en @docs/enunciado.pdf.
+  El @README.md ya existe: complétalo.
+│ He leído el enunciado: 8 temas, web sin librerías…
+│ 1/4 ¿Con modo presentación? Recomiendo: sí.
+│ …
+│ ● Write docs/requisitos.md   [Accept] [Reject]
+│ ● Write CLAUDE.md            [Accept] [Reject]
+│ Compruebo: ✓ 7 · ✗ 1 → vuelta 1/3 → ✓
+# 4. revisa, prueba y primer commit
+git add -A
+git commit -m "Documentación y plan del proyecto"</code></pre></div>
+    </div>
+    <div class="stack">
+      <div class="tw"><table>
+        <tr><th>La skill…</th><th>Resultado</th></tr>
+        <tr><td><b>Lee</b> <code>docs/</code> y lo que nombras</td><td>Solo pregunta lo que falta</td></tr>
+        <tr><td><b>Respeta</b> tus documentos</td><td><code>docs/enunciado.pdf</code> intacto; README completado</td></tr>
+        <tr><td><b>Saca</b> los requisitos de tus especificaciones</td><td><code>docs/requisitos.md</code> con criterios sí/no</td></tr>
+        <tr><td><b>Escribe</b> el modo de trabajo</td><td><code>CLAUDE.md</code> con «Cómo trabajamos» y «Nunca»</td></tr>
+        <tr><td><b>Planifica</b></td><td><code>docs/plan.md</code> en pasos pequeños</td></tr>
+        <tr><td><b>Comprueba e itera</b></td><td>✓/✗ y hasta 3 vueltas</td></tr>
+      </table></div>
+      <div class="callout"><b>¿Ya hay código?</b> Entonces no es un proyecto nuevo: usa <code>/init</code> (<a href="#s3-3">3.3</a>) y después «explícame el proyecto».</div>
+      <div class="callout copper"><b>Plan B en el taller:</b> parte del proyecto ya documentado de <a href="https://github.com/jc-csl/Apuntes_interactivos_Claude_code/tree/main/taller/ejemplo-ansible"><code>taller/ejemplo-ansible</code></a> (<a href="#t-1">paso 1</a>).</div>
+    </div>
+  </div>
 </section>
 
 <section class="slide unit-cover" id="u7" data-title="Unidad 7 · La terminal: el comando claude" data-unit="7">
@@ -2654,7 +2723,7 @@ Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\ejemplo-ansible\.claude .<
 
 <section class="slide" id="t-3" data-title="Paso 3 · /proyecto-nuevo">
   <span class="kicker">Taller · paso 3</span>
-  <h2><code>/proyecto-nuevo</code>: entrevista y documentos</h2>
+  <h2><code>/proyecto-nuevo</code>: entrevista, documentos y comprobación</h2>
   <div class="cols wide-l">
     <div class="codewrap"><pre class="sh"><code># [clic] modelo → Opus · modo → Manual
 > /proyecto-nuevo apuntes interactivos de Ansible para ASIR
@@ -2670,7 +2739,10 @@ Copy-Item -Recurse -Force $HOME\apuntes-claude\taller\ejemplo-ansible\.claude .<
 > ok
 │ ● Write README.md            [Accept] [Reject]
 │ ● Write docs/requisitos.md   [Accept] [Reject]
-│ ● Write CLAUDE.md            [Accept] [Reject]</code></pre></div>
+│ ● Write CLAUDE.md            [Accept] [Reject]
+│ Compruebo: ✓ 8 temas · ✓ criterios sí/no
+│ ✗ falta «fuera de alcance» en requisitos
+│ Vuelta 1/3: añadido → ✓ todo correcto</code></pre></div>
     <div class="stack">
       <div class="card tint"><b>Responde pensando en el resultado</b><ul class="dots" style="margin-top:.4em"><li>¿Qué temas? ¿En qué orden?</li><li>¿Qué tiene cada tema?</li><li>¿Cómo sabré que está bien hecho?</li><li>¿Qué <b>no</b> entra?</li></ul></div>
       <div class="callout ok"><b>Opus y Manual:</b> la entrevista vale mucho y es barata; y en Manual ves cada documento antes de guardarlo.</div>
@@ -2732,8 +2804,10 @@ Contexto: @README.md · Criterios: @docs/requisitos.md
 - Cambio grande: pregunta (UNA cada vez) y plan
   en docs/plan.md. Espera mi «ok».
 - Un paso cada vez. No inventes parámetros.
-- Al terminar: comprobaciones, ✓/✗ por criterio,
-  cómo lo veo en 3 pasos y mensaje de commit.
+- Al terminar: comprobaciones y ✓/✗ por criterio.
+- Si falla o es mejorable: corrige y vuelve a
+  comprobar (máximo 3 vueltas).
+- Entrega: cómo lo veo en 3 pasos y commit.
 
 ## Nunca
 - Cambiar criterios o ejemplos para que «pasen».
@@ -2793,7 +2867,8 @@ argument-hint: "&lt;tema&gt;"
    y ansible-lint. Si falla, corrígelo antes.
 4. Las 5 partes del formato en index.html.
 5. Índice lateral y tabla del README.
-6. ✓/✗ por criterio; cómo verlo en 3 pasos.
+6. ✓/✗ por criterio; si falla o es mejorable,
+   corrige y vuelve a comprobar (máx. 3 vueltas).
 7. Archivos tocados y mensaje de commit.</code></pre>
   </div>
 </section>
