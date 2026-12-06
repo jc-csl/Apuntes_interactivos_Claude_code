@@ -2736,7 +2736,7 @@ claude mcp add navegador -- npx @playwright/mcp@latest --extension
     <span class="kicker">Unidad 13</span>
     <h2>Taller: apuntes interactivos de Ansible</h2>
     <p class="lead">Un proyecto nuevo de principio a fin, paso a paso desde un equipo recién instalado.</p>
-    <ul><li>Preparar: carpeta, skill, <code>claude</code> y plugins</li><li>Copiar el README y los requisitos</li><li><code>/proyecto-nuevo</code>: CLAUDE.md y plan</li><li>Construir, comprobar y auditar</li><li>Subir y publicar</li></ul>
+    <ul><li>Preparar: carpeta, skill, <code>claude</code> y plugins</li><li>Copiar el README y los requisitos</li><li><code>/proyecto-nuevo</code>: CLAUDE.md y plan</li><li>Planificar en modo Plan, auditar y aprobar</li><li>Probar y pedir cambios</li><li>Subir y publicar</li></ul>
   </div>
 </section>
 
@@ -2750,9 +2750,10 @@ claude mcp add navegador -- npx @playwright/mcp@latest --extension
         <li><b>Preparar</b>: carpeta, skill, <code>claude</code> y plugins <small>(1–5)</small></li>
         <li><b>Copiar</b> el README y los requisitos <small>(6)</small></li>
         <li><b><code>/proyecto-nuevo</code></b>: CLAUDE.md y plan <small>(7)</small></li>
-        <li><b>Construir</b> <small>(8)</small></li>
-        <li><b>Comprobar</b> y <b>auditar</b> <small>(9–10)</small></li>
-        <li><b>Subir</b> y publicar <small>(11)</small></li>
+        <li><b>Planificar</b> en modo Plan <small>(8)</small></li>
+        <li><b>Auditar</b> con ponytail e impeccable y <b>aprobar</b> <small>(9–10)</small></li>
+        <li><b>Probar</b> el index.html y pedir cambios <small>(11)</small></li>
+        <li><b>Subir</b> y publicar <small>(12)</small></li>
       </ol>
     </div>
     <div class="demo-ans" aria-label="Maqueta del resultado: una diapositiva del tema 6">
@@ -2897,7 +2898,7 @@ claude plugin install ponytail@ponytail
 # en VS Code: conversación nueva (＋)
 > /plugins                  # debe salir en la lista</code></pre></div>
     <div class="stack">
-      <div class="card tint"><b>Qué hace</b><p>Claude busca el código más simple que funciona: menos código, menos tokens. Lo usarás al construir (paso 8) y al auditar (paso 10).</p></div>
+      <div class="card tint"><b>Qué hace</b><p>Claude busca el código más simple que funciona: menos código, menos tokens. Lo usarás para auditar el plan (paso 9).</p></div>
       <div class="callout ok"><b>Actívalo:</b> <code>/ponytail full</code>. Desactívalo: <code>/ponytail off</code>.</div>
     </div>
   </div>
@@ -2967,74 +2968,108 @@ curl -o docs/requisitos.md $u/docs/requisitos.md</code></pre></div></div>
   </div>
 </section>
 
-<section class="slide" id="t-8" data-title="Paso 8 · Construir">
+<section class="slide" id="t-8" data-title="Paso 8 · Planificar">
   <span class="kicker">Taller · paso 8</span>
-  <h2>Construir paso a paso</h2>
+  <h2>Pedir la planificación en modo Plan</h2>
   <div class="flow">
-    <div class="cop"><span class="ico">1</span><b>Pide un paso</b><small>uno solo</small></div>
-    <div class="ind"><span class="ico">2</span><b>Revisa el diff</b><small>Accept / Reject</small></div>
-    <div class="ok"><span class="ico">3</span><b>Prueba</b><small>en el navegador</small></div>
-    <div class="warn"><span class="ico">4</span><b>Commit</b><small>y <code>/clear</code> ↺</small></div>
+    <div class="cop"><span class="ico">1</span><b>Modo Plan</b><small><kbd>Shift</kbd>+<kbd>Tab</kbd></small></div>
+    <div class="ind"><span class="ico">2</span><b>Pega el prompt</b><small>con tus documentos</small></div>
+    <div class="ok"><span class="ico">3</span><b>Lee el plan</b><small>pasos en orden</small></div>
+    <div class="warn"><span class="ico">4</span><b>Aún no apruebes</b><small>se aprueba en el paso 9</small></div>
   </div>
   <div class="cols wide-l" style="margin-top:16px">
-    <div class="codewrap"><pre class="sh"><code># modelo → Opus · medium · modo → Edit automatically
-> /ponytail full
-> paso 1 del plan             # esqueleto con el estilo
-> haz commit
-> /clear
-> paso 2 del plan             # tema 1
-# un fallo visual: pega una captura con Ctrl+V
-> en el móvil el YAML se sale de la pantalla [captura]</code></pre></div>
+    <div class="codewrap"><pre class="sh"><code># modelo → Opus · medium · modo → Plan
+> Planifica la construcción de los apuntes de Ansible.
+  Sigue @CLAUDE.md y @docs/plan.md, y cumple
+  @docs/requisitos.md: 7 temas con sus 5 partes,
+  F1–F6 y el estilo de los apuntes de Git.
+  Ordena los pasos: esqueleto (index.html, css/,
+  js/), un paso por tema y la revisión final.
+  En cada paso: qué archivos crea y cómo se
+  comprueba. Al acabar, comprueba los 10 criterios
+  de aceptación uno a uno; si alguno falla o se
+  puede mejorar, arréglalo y vuelve a comprobar.</code></pre></div>
     <div class="stack">
-      <div class="callout ok"><b>Un paso, una conversación:</b> <code>/clear</code> entre pasos. CLAUDE.md y el plan le dan el contexto.</div>
-      <div class="callout"><b>¿Salió mal?</b> ⟲ Rewind, o «vuelve index.html al último commit».</div>
+      <div class="card tint"><b>En modo Plan</b><ul class="dots" style="margin-top:.4em"><li>Claude solo lee: no toca archivos</li><li>Te da el plan numerado y ordenado</li><li>Sin diffs que revisar uno a uno</li></ul></div>
+      <div class="callout ok"><b>¿Falta o sobra algo?</b> Díselo ahora: corregir un plan es lo más barato.</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-9" data-title="Paso 9 · Comprobar">
+<section class="slide" id="t-9" data-title="Paso 9 · Auditar con ponytail y aprobar">
   <span class="kicker">Taller · paso 9</span>
-  <h2>Comprobar los apuntes</h2>
+  <h2>Auditar el plan con ponytail y aprobarlo</h2>
   <div class="cols wide-l">
-    <div class="codewrap"><pre class="sh"><code>> comprueba docs/requisitos.md criterio por criterio
-│ ✓ 1 … ✓ 9 · ✗ 10: los bloques de código no usan
-│ el azul marino de los apuntes de Git
-> arregla el 10 y vuelve a comprobar
-│ ✓ 10 criterios de 10</code></pre></div>
+    <div class="codewrap"><pre class="sh"><code># seguimos en modo Plan
+> /ponytail full
+> /ponytail-review el plan: ¿qué sobra?
+│ 1. Dos archivos JS → basta con js/apuntes.js
+│ 2. El modo oscuro no necesita otra hoja de estilos
+> aplica el 1 y el 2 al plan
+│ [Approve and edit automatically] [Keep planning]
+# [clic] Approve and edit automatically
+│ ● Write index.html · Write css/estilos.css …
+│ Compruebo: ✓ 9 criterios · ✗ 10: el código no usa
+│ el azul marino → lo arreglo · ✓ 10 de 10
+> haz commit: «Apuntes de Ansible»</code></pre></div>
     <div class="stack">
-      <div class="card tint"><b>Comprueba tú</b><ul class="check" style="margin-top:.4em"><li>Proyector 1920×1080 y móvil de 360 px (<kbd>F12</kbd>)</li><li>Solo con el teclado</li><li>Un comando de cada tema, en tu WSL</li><li><code>ansible-lint ejemplos/</code> sin errores</li></ul></div>
+      <div class="card tint"><b>ponytail</b><p>Busca la solución más simple: menos archivos, menos código, menos tokens.</p></div>
+      <div class="callout ok"><b>Approve and edit automatically:</b> Claude construye todo el plan sin pararse en cada diff.</div>
+      <div class="callout"><b>¿Salió mal?</b> ⟲ Rewind, o «vuelve al último commit».</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-10" data-title="Paso 10 · Auditar y mejorar">
+<section class="slide" id="t-10" data-title="Paso 10 · Auditar con impeccable y aprobar">
   <span class="kicker">Taller · paso 10</span>
-  <h2>Auditar y mejorar: ponytail e impeccable</h2>
+  <h2>Auditar el diseño con impeccable y aprobar</h2>
   <div class="cols wide-l">
-    <div class="codewrap"><pre class="sh"><code>> /ponytail-audit
-│ 1. js/apuntes.js: dos funciones de copiar casi iguales
-│ 2. css: 80 líneas sin uso
-> arregla el 1 y el 2
+    <div class="codewrap"><pre class="sh"><code># modo → Plan
 > /impeccable audit index.html
 │ ✗ contraste del botón «Copiar» 3,9:1 (mín. 4,5)
 │ ✗ sin foco visible en las soluciones
-> /impeccable polish index.html
+│ ✗ en 360 px el YAML se sale de la pantalla
+│ Plan: 1. oscurecer el botón · 2. :focus-visible
+│ 3. overflow-x en los bloques de código
+│ [Approve and edit automatically] [Keep planning]
+# [clic] Approve and edit automatically
 > /impeccable audit index.html
 │ ✓ sin problemas
-> haz commit: «Auditoría y mejoras»</code></pre></div>
+> haz commit: «Auditoría de diseño»</code></pre></div>
     <div class="stack">
       <div class="tw"><table>
         <tr><th>Auditoría</th><th>Mira</th></tr>
-        <tr><td><code>/ponytail-audit</code></td><td>El código: lo que sobra, fallos y riesgos</td></tr>
+        <tr><td><code>/ponytail-review</code></td><td>El plan y el código: lo que sobra</td></tr>
         <tr><td><code>/impeccable audit</code></td><td>El diseño: accesibilidad, contraste y móvil</td></tr>
       </table></div>
-      <div class="callout ok"><b>Decide tú:</b> arregla lo importante, no todo lo que salga.</div>
+      <div class="callout ok"><b>Decide tú:</b> antes de aprobar, quita del plan lo que no quieras.</div>
     </div>
   </div>
 </section>
 
-<section class="slide" id="t-11" data-title="Paso 11 · Subir y publicar">
+<section class="slide" id="t-11" data-title="Paso 11 · Probar y pedir cambios">
   <span class="kicker">Taller · paso 11</span>
+  <h2>Probar el index.html y pedir cambios</h2>
+  <div class="cols wide-l">
+    <div class="stack">
+      <div class="codewrap"><pre class="sh"><code># abre los apuntes en el navegador
+start index.html        # Windows
+xdg-open index.html     # Linux · macOS: open
+# modo → Edit automatically
+> en el tema 5 el ejemplo de ansible-doc no tiene salida
+> el índice lateral tapa el texto en el móvil [captura]
+> haz commit: «Cambios tras probar»</code></pre></div>
+      <div class="callout"><b>Un fallo visual:</b> pega una captura con <kbd>Ctrl</kbd>+<kbd>V</kbd> y di qué esperabas.</div>
+    </div>
+    <div class="stack">
+      <div class="card tint"><b>Prueba tú</b><ul class="check" style="margin-top:.4em"><li>Proyector 1920×1080 y móvil de 360 px (<kbd>F12</kbd>)</li><li><kbd>P</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>Esc</kbd> y solo el teclado</li><li>Copiar, soluciones y tema oscuro</li><li>Un comando de cada tema, en tu WSL</li></ul></div>
+      <div class="callout ok"><b>Cambio grande:</b> vuelve al modo Plan. <b>Pequeño:</b> pídelo sin más.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="t-12" data-title="Paso 12 · Subir y publicar">
+  <span class="kicker">Taller · paso 12</span>
   <h2>Subir a GitHub y publicar la web</h2>
   <div class="cols wide-l">
     <div class="stack">
