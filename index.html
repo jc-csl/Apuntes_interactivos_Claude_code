@@ -2751,7 +2751,7 @@ claude mcp add navegador -- npx @playwright/mcp@latest --extension
         <li><b>Copiar</b> el README y los requisitos <small>(6)</small></li>
         <li><b><code>/proyecto-nuevo</code></b>: CLAUDE.md y plan <small>(7)</small></li>
         <li><b>Planificar</b> en modo Plan <small>(8)</small></li>
-        <li><b>Auditar</b> con ponytail e impeccable y <b>aprobar</b> <small>(9–10)</small></li>
+        <li><b>Auditar</b> con ponytail, <b>aprobar</b> y <b>mejorar el diseño</b> con frontend-design <small>(9–10)</small></li>
         <li><b>Probar</b> el index.html y pedir cambios <small>(11)</small></li>
         <li><b>Subir</b> y publicar <small>(12)</small></li>
       </ol>
@@ -2904,18 +2904,18 @@ claude plugin install ponytail@ponytail
   </div>
 </section>
 
-<section class="slide" id="t-5" data-title="Paso 5 · Plugin impeccable">
+<section class="slide" id="t-5" data-title="Paso 5 · Plugin frontend-design">
   <span class="kicker">Taller · paso 5</span>
-  <h2>Instalar el plugin impeccable</h2>
+  <h2>Instalar el plugin frontend-design</h2>
   <div class="cols">
     <div class="codewrap"><pre class="sh"><code># en la terminal, fuera de claude
-claude plugin marketplace add pbakaus/impeccable
-claude plugin install impeccable@impeccable
+# (marketplace oficial: ya viene añadido)
+claude plugin install frontend-design@claude-plugins-official
 # en VS Code: conversación nueva (＋)
 > /plugins                  # debe salir en la lista</code></pre></div>
     <div class="stack">
-      <div class="card tint"><b>Qué hace</b><p>Revisa el diseño: <code>audit</code> busca fallos de accesibilidad, contraste y móvil; <code>polish</code> los corrige. Lo usarás en el paso 10.</p></div>
-      <div class="callout warn"><b>Solo un plugin de diseño:</b> no instales también frontend-design; se pisan.</div>
+      <div class="card tint"><b>Qué hace</b><p>Claude lo usa <b>solo</b> al crear o rediseñar una interfaz: elige una dirección visual, tipografía y color, y evita el aspecto de «plantilla hecha con IA». Lo usarás en el paso 10.</p></div>
+      <div class="callout warn"><b>Solo un plugin de diseño:</b> si tienes impeccable, desinstálalo: <code>claude plugin uninstall impeccable@impeccable</code>.</div>
     </div>
   </div>
 </section>
@@ -3020,28 +3020,27 @@ curl -o docs/requisitos.md $u/docs/requisitos.md</code></pre></div></div>
   </div>
 </section>
 
-<section class="slide" id="t-10" data-title="Paso 10 · Auditar con impeccable y aprobar">
+<section class="slide" id="t-10" data-title="Paso 10 · Mejorar el diseño con frontend-design">
   <span class="kicker">Taller · paso 10</span>
-  <h2>Auditar el diseño con impeccable y aprobar</h2>
+  <h2>Mejorar el diseño con frontend-design</h2>
   <div class="cols wide-l">
     <div class="codewrap"><pre class="sh"><code># modo → Plan
-> /impeccable audit index.html
-│ ✗ contraste del botón «Copiar» 3,9:1 (mín. 4,5)
-│ ✗ sin foco visible en las soluciones
-│ ✗ en 360 px el YAML se sale de la pantalla
-│ Plan: 1. oscurecer el botón · 2. :focus-visible
-│ 3. overflow-x en los bloques de código
+> Mejora el diseño de index.html y css/estilos.css.
+  Dirección visual: un manual técnico impreso,
+  con el azul marino de los apuntes de Git.
+  Sin librerías; contraste AA; que se vea bien
+  en el proyector y en un móvil de 360 px.
+│ ● Skill frontend-design
+│ Dirección: «manual técnico»: tipografía de
+│ imprenta, numeración de tema, azul tinta…
+│ Plan: 1. tipografía y colores · 2. portada
+│ 3. bloques de código · 4. móvil
 │ [Approve and edit automatically] [Keep planning]
 # [clic] Approve and edit automatically
-> /impeccable audit index.html
-│ ✓ sin problemas
-> haz commit: «Auditoría de diseño»</code></pre></div>
+> haz commit: «Mejora del diseño»</code></pre></div>
     <div class="stack">
-      <div class="tw"><table>
-        <tr><th>Auditoría</th><th>Mira</th></tr>
-        <tr><td><code>/ponytail-review</code></td><td>El plan y el código: lo que sobra</td></tr>
-        <tr><td><code>/impeccable audit</code></td><td>El diseño: accesibilidad, contraste y móvil</td></tr>
-      </table></div>
+      <div class="card tint"><b>Cómo pedirlo</b><ul class="dots" style="margin-top:.4em"><li><b>Qué</b>: los archivos o la parte a mejorar</li><li><b>Dirección visual</b>: una idea («manual impreso», «terminal retro»…)</li><li><b>Límites</b>: sin librerías, contraste AA, móvil</li></ul></div>
+      <div class="callout">Se activa solo al pedir una interfaz. Para forzarlo: <code>/frontend-design</code>.</div>
       <div class="callout ok"><b>Decide tú:</b> antes de aprobar, quita del plan lo que no quieras.</div>
     </div>
   </div>
@@ -3062,7 +3061,6 @@ xdg-open index.html     # Linux · macOS: open
       <div class="callout"><b>Un fallo visual:</b> pega una captura con <kbd>Ctrl</kbd>+<kbd>V</kbd> y di qué esperabas.</div>
     </div>
     <div class="stack">
-      <div class="card tint"><b>Prueba tú</b><ul class="check" style="margin-top:.4em"><li>Proyector 1920×1080 y móvil de 360 px (<kbd>F12</kbd>)</li><li><kbd>P</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>Esc</kbd> y solo el teclado</li><li>Copiar, soluciones y tema oscuro</li><li>Un comando de cada tema, en tu WSL</li></ul></div>
       <div class="callout ok"><b>Cambio grande:</b> vuelve al modo Plan. <b>Pequeño:</b> pídelo sin más.</div>
     </div>
   </div>
